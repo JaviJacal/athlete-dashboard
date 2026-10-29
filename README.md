@@ -1,2 +1,253 @@
-# athlete-dashboard
-web application that analyzes athlete performance by comparing Garmin training data against a personalized training plan.
+# Athlete Performance Analyzer
+
+A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export** against a **personalised training plan (JSON)**. Everything runs locally in the browser. There's no backend and nothing is uploaded.
+
+| File | Purpose |
+|------|---------|
+| `index.html` | Dashboard layout (9 tabs) |
+| `styles.css` | Responsive dark theme |
+| `script.js` | Analysis engine + Chart.js rendering (modular, documented) |
+| `training_plan.json` | Sample plan for an IRONMAN 70.3 athlete |
+
+## Quick start
+
+1. Open `index.html` in a modern browser. Double-clicking it works. Chart.js loads from the jsDelivr CDN.
+2. Drop the Garmin CSV (Garmin Connect → Activities → **Export CSV**) into the first zone.
+3. Optionally drop a training plan JSON into the second zone.
+4. Click **Analyze performance**. Use **Window** to change the analysis window (14 / 28 / 42 / 90 days / all).
+
+The tabs are Overview · Readiness · Plan vs Actual · Training Load · Heart Rate · Running · Recovery · Insights · History.
+
+---
+
+## 1. Expected Garmin CSV format
+
+This is the standard *Activities* export from Garmin Connect. One row is one activity.
+
+* The delimiter is detected automatically (`,` or `;`). Quoted fields and a UTF-8 BOM are supported.
+* **Headers are matched by alias, not by position.** Spanish and English (plus some French and German) headers are mapped in `FIELD_ALIASES` in `script.js`. Header matching ignores case, accents and `®`.
+* **Numbers:** `1,276` is read as 1276 (thousands separator), `81.90` is a decimal, `4,5` is a decimal comma, and `--` means missing.
+* **Times:** `hh:mm:ss`, `mm:ss` or `hh:mm:ss.s`.
+* **Pace vs speed:** a value with `:` is treated as a pace (min/km for runs, min/100 m for swims). A plain number is km/h (bike).
+* **Pool swim distance** is exported in metres (e.g. `4,000`) and converted to km.
+* **GCT balance** like `52.1 % izquierda / 47.9 % derecha` is stored as the left-side % (52.1).
+
+| Internal field | Example Spanish header | Example English header | Required |
+|---|---|---|---|
+| `type` | Tipo de actividad | Activity Type | ✔ (or Title) |
+| `date` | Fecha | Date | ✔ |
+| `title`, `distance`, `calories`, `time` | Título, Distancia, Calorías, Tiempo | Title, Distance, Calories, Time | |
+| `avgHr`, `maxHr` | Frecuencia cardiaca media, FC máxima | Avg HR, Max HR | recommended |
+| `aerobicTE`, `anaerobicTE` | TE aeróbico, TE anaeróbico | Aerobic TE, Anaerobic TE | |
+| `avgCadence`, `maxCadence` | Cadencia media de pedaleo / de carrera | Avg Run Cadence, Avg Bike Cadence | |
+| `avgSpeed`, `maxSpeed` | Velocidad media, Velocidad máxima | Avg Speed / Avg Pace, Max Speed / Best Pace | |
+| `ascent`, `descent` | Ascenso total, Descenso total | Total Ascent, Total Descent | |
+| `strideLength`, `verticalRatio`, `verticalOscillation`, `gct`, `gctBalance` | Longitud media de zancada, Relación vertical media, Oscilación vertical media, Tiempo medio de contacto con el suelo, Equilibrio medio … | Avg Stride Length, Avg Vertical Ratio, Avg Vertical Oscillation, Avg Ground Contact Time, Avg GCT Balance | |
+| `tss`, `trainingLoad` | Training Stress Score®, Carga de entrenamiento | TSS, Training Load | |
+| `avgPower`, `maxPower`, `normPower` | Potencia media … | Avg Power, Max Power, Normalized Power | |
+| `avgSwolf`, `totalStrokes`, `avgStrokeRate` | Swolf medio, Pedaladas totales, Velocidad media de palada | Avg Swolf, Total Strokes, Avg Stroke Rate | |
+| `movingTime`, `elapsedTime`, `laps`, `bestLapTime`, `steps`, `min/maxElevation` | Tiempo en movimiento, … | Moving Time, … | |
+| `vo2max`, `performanceCondition`, `recoveryTime`, `trainingStatus`, `intensity` | — | VO2 Max, Performance Condition, Recovery Time, Training Status, Workout Intensity | optional* |
+| `zone1`…`zone5` | Tiempo en zona 1…5 | Time in Zone 1…5 | optional* |
+
+\* The standard *Activities* CSV doesn't contain these columns. If they're present (for example from a custom or third-party export), the Garmin values are used. Otherwise the app estimates them (see §3). Columns it doesn't recognise are listed under **Insights → Data notes** and kept in `activity.raw`.
+
+**Sport classification** is based on the activity type (and the title as a fallback): `swim`, `bike`, `run`, `strength`, `hike`, or `other`. Indoor rides (`sala`, `indoor`, `virtual`, `trainer`…) have no distance in the export. Their distance is estimated as duration × the athlete's outdoor speed × 0.95. You can override this with `athlete.indoor_bike_speed_kmh`.
+
+---
+
+## 2. Training plan structure (JSON)
+
+JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git, and needs no parser. Every section is **optional**. The app uses whatever is present, and the original season-plan format (`season_plan` + `weekly_progression` + `target_metrics`) works unchanged.
+
+```jsonc
+{
+  "athlete": {
+    "name": "Demo Athlete", "age": 35, "gender": "Female",
+    "max_hr": 185, "resting_hr": 58,
+    "lthr": { "run": 166, "bike": 158, "swim": 154, "default": 164 },  // or a single number
+    "hr_zones": [ { "zone": 1, "min": 93, "max": 110 }, … 5 zones ],  // or [[lo,hi],…]
+    "threshold_pace": "5:35",
+    "indoor_bike_speed_kmh": 30
+  },
+  "season_plan": {
+    "start_date": "2026-10-12", "race_date": "2027-02-21", "event": "IRONMAN 70.3",
+    "phases": [ { "name": "Base 1", "weeks": [1,2,3], "objective": "…", "target_hours": 13,
+                  "zone_distribution": { "z1_z2": 85, "z3": 10, "z4_z5": 5 } } ]   // or z1…z5
+  },
+  "recovery_targets": { "max_avg_recovery_hours": 36, "acwr_range": [0.8, 1.3],
+                        "tsb_range": [-30, 5], "min_rest_days": 1 },
+  "weekly_defaults": { "run_pace_range": ["5:20","5:50"], "run_cadence_range": [172,182] },
+  "weekly_progression": [
+    { "week": 1, "start": "2026-10-15",            // start optional → start_date + 7·(week-1)
+      "target_hours": 12, "swim_km": 14, "bike_km": 110, "run_km": 28,
+      "long_ride_km": 60, "long_run_km": 10, "expected_training_load": 650,
+      "elevation_gain_m": 600, "run_pace_range": ["5:20","5:50"], "run_cadence_range": [172,182],
+      "zone_distribution": { … },                  // overrides the phase
+      "recovery_targets": { … },                   // overrides the global targets
+      "recovery_week": false, "race_week": false, "goal_race_targets": { … } }
+  ],
+  "planned_workouts": [
+    { "date": "2026-10-16", "sport": "run", "workout_type": "Tempo", "title": "WU + 6 km tempo + CD",
+      "duration_min": 60, "distance_km": 11,
+      "pace_range": ["5:05","5:35"],               // run: min/km, swim: min/100 m
+      "speed_range_kmh": [24, 29],                 // bike
+      "hr_zone": "Z3-Z4",                          // or "hr_range": [150, 175]
+      "time_in_zones": { "z1": 5, "z2": 25, "z3": 40, "z4": 30, "z5": 0 },
+      "elevation_gain_m": 30, "training_load": 75, "cadence_range": [172, 182],
+      "expected_recovery_hours": 36, "key_session": true, "notes": "" }
+  ],
+  "target_metrics": {
+    "vo2max": { "october": 44, "november": 45, "race_day": 50 },             // month keys or ISO dates
+    "running_dynamics": { "cadence_target": 178, "ground_contact_time_target_ms": 235,
+      "vertical_oscillation_target_cm": 7.5, "vertical_ratio_target_percent": 7.0,
+      "stride_length_target_m": 1.25, "gct_balance_target_percent": 50 },
+    "cycling": { "ftp_october": 190, "ftp_december": 205, "ftp_february": 220 },
+    "swimming": { "css_october": "2:00", "css_december": "1:55", "css_february": "1:50" }
+  }
+}
+```
+
+**Resolution rules**
+
+* Week values are `weekly_defaults` merged with the week entry. The zone distribution comes from the week, falling back to the phase. Recovery targets come from the week, falling back to the global values and then to the built-in defaults.
+* Month-keyed targets are mapped to the 15th of that month within the season, and `race_day` to the race date. Values in between are interpolated linearly.
+* **Planned workouts** are matched to activities on the same date and sport. If only one workout is planned for that day and sport, all matching activities are merged (e.g. warm-up + main set + cool-down). If several are planned, each one takes the activity with the closest duration. Activities that match nothing are reported as *unplanned*.
+* Workouts in the past with no match are `missed`, today's are `today`, and future ones are `upcoming`.
+
+---
+
+## 3. Metrics calculation methodology
+
+### Athlete profile
+| Value | Source / fallback |
+|---|---|
+| Max HR | `athlete.max_hr` → max(highest recorded, Tanaka 208 − 0.7·age) |
+| Resting HR | `athlete.resting_hr` → 50 |
+| LTHR per sport | `athlete.lthr` → rest + 0.85·(max − rest), with offsets bike −6, swim −10 |
+| HR zones | `athlete.hr_zones` → Garmin default 50/60/70/80/90 % of max HR |
+
+### Per activity (`Metrics.enrich`)
+| Metric | Formula |
+|---|---|
+| Intensity factor (IF) | (avgHR − rest) / (LTHR_sport − rest), clamped 0.3–1.25. Without HR, a sport default is used (run 0.75, bike 0.65, swim 0.70 …) |
+| **Training load** | Garmin `Training Load` → `TSS` (if > 0) → **hrTSS = hours × IF² × 100** |
+| Workout intensity | IF < 0.65 Recovery · < 0.80 Endurance · < 0.90 Tempo · < 1.00 Threshold · ≥ 1.00 VO2max |
+| Training-effect label | Garmin scale: < 2 Recovery, < 3 Maintaining, < 4 Improving, < 5 Highly improving, 5 Overreaching |
+| Time in HR zones | Garmin zone columns, or an **estimate**: HR ~ Normal(avgHR, σ = (maxHR − avgHR)/2, clamped 4–15 bpm) integrated over the zone bounds × duration |
+| Efficiency factor (EF) | speed (m/min) / avgHR, for runs ≥ 8 min |
+| Performance condition | Garmin value, or **(EF / median EF − 1) × 100**, clamped −20…+20 |
+| VO2max | Garmin value, or **ACSM + Swain** for runs ≥ 15 min with 55–97 % HRR: VO2 = 3.5 + 0.2·v + 0.9·(ascent/min); VO2max = 3.5 + (VO2 − 3.5)/%HRR. Smoothed with a rolling median of the last 5 runs |
+| Recovery time | Garmin value, or **max(6·TE_aer^1.5, 0.4·load)** hours, clamped 2–96 |
+| Pace variability | (avg pace − best pace) / avg pace |
+
+### Daily load model (`LoadModel.build`)
+* **CTL (fitness)** = EWMA of daily load over 42 days. **ATL (fatigue)** = EWMA over 7 days. **TSB (form)** = CTL − ATL. Both are seeded with the mean daily load of the first 14 days, so they don't start from 0.
+* **ACWR** = 7-day load / (28-day load ÷ 4). Shown from day 14 onwards. Zones: < 0.8 under, 0.8–1.3 sweet spot, > 1.5 danger.
+* **Monotony** (Foster) = mean / SD of the last 7 daily loads. **Strain** = 7-day load × monotony.
+* **Recovery remaining** = max over past activities of (recovery hours − hours since the activity ended).
+* **Training status:** Detraining (no load or ACWR < 0.8 with CTL falling) · Overreaching (ACWR > 1.5) · Recovery · Productive (CTL ↑, EF not falling) · Unproductive (CTL ↑, EF falling) · Peaking (TSB > 5, EF ↑) · Maintaining.
+
+### Plan compliance (`Compare`)
+| Score function | Rule |
+|---|---|
+| `ratio(actual, planned, tol)` | 100 within ±tol (10 % by default). Otherwise 100 − (deviation − tol) × 150 |
+| `range(v, [lo,hi], scale)` | 100 inside the range, falling linearly to 0 at `scale` outside it (pace 30 s/km, swim 8 s/100 m, HR 8 bpm, cadence 5–8 spm) |
+| `dist(zones)` | 100 − 2 × misallocated % across Z1–2 / Z3 / Z4–5 |
+| `atLeast` | Long run/ride: ≥ 90 % of planned = 100 |
+
+* **Weekly scores** cover hours, distance per sport, long sessions, load (±15 %), elevation (±25 %), run pace, cadence, intensity distribution, and recovery (average recovery hours, ACWR range, TSB range, rest days). A **week in progress** has its volume targets prorated by elapsed days and is shown as *In progress*. Week status is `over` / `under` when the mean of the hours and load ratios is above 1.15 or below 0.85.
+* **Overall compliance** is a weighted mean of the following, where components without data are dropped:
+
+  | Component | Weight |
+  |---|---|
+  | Volume | 20 % |
+  | Distance | 15 % |
+  | Load | 20 % |
+  | Intensity distribution | 15 % |
+  | Workout execution (missed = 0) | 15 % |
+  | Recovery | 10 % |
+  | Running dynamics | 5 % |
+
+### Running economy
+Values are duration-weighted over the runs of the last 28 days. Each one is scored against its plan target (cadence and stride: higher is better; GCT, VO and VR: lower is better; balance: closest to 50 %). It's also classified into Garmin's colour bands:
+
+| | poor | fair | average | good | excellent |
+|---|---|---|---|---|---|
+| Cadence (spm) | < 153 | 153–164 | 164–174 | 174–183 | > 183 |
+| GCT (ms) | > 305 | 272–305 | 240–272 | 208–240 | < 208 |
+| Vertical oscillation (cm) | > 11.5 | 9.7–11.5 | 8.1–9.7 | 6.4–8.1 | < 6.4 |
+| Vertical ratio (%) | > 10.1 | 8.6–10.1 | 7.4–8.6 | 6.1–7.4 | < 6.1 |
+
+### Trends
+Each trend is a least-squares regression over the last 42 days, reported as change per week. A metric is marked *stable* when |Δ/week| is below a metric-specific epsilon. Otherwise it's *improving* or *declining*, depending on the desired direction.
+
+### Insights engine
+`Insights.generate` applies rule-based coaching logic. It produces **alerts** (ACWR > 1.5, TSB < −30, high overtraining risk, missed key sessions), **strengths**, **weaknesses** (volume, long sessions, sport balance, grey-zone intensity, adherence, HR discipline, EF decline, economy), and actionable **recommendations**. `Insights.sections` adds narrative sections on HR efficiency, aerobic and anaerobic development, pacing consistency and running economy.
+
+---
+
+## 4. Readiness score calculation (`Readiness.at`)
+
+All sub-scores range from 0 to 100 and are computed for every day, which is what produces the trend lines.
+
+| Score | Formula |
+|---|---|
+| **Fitness** | CTL / (planned weekly load ÷ 7) × 100. Uses the nearest plan week, or peak CTL when there's no plan |
+| **Fatigue** | ATL / CTL × 50 (ATL = CTL → 50; ATL = 2 × CTL → 100) |
+| Recovery-time score | 100 − remaining recovery hours / 72 × 100 |
+| Efficiency | 50 + 2.5 × mean performance condition of the last 10 days |
+| **Recovery** | 0.7 × recovery-time score + 0.3 × efficiency (recovery-time score only if there's no PC) |
+| Form | 100 − 2.5 × \|TSB − 10\| (best at TSB ≈ +10) |
+| **Overtraining risk** | 0.40 × ACWR risk + 0.20 × monotony risk + 0.25 × TSB risk + 0.15 × PC risk (re-weighted when there's no PC) |
+| **Readiness** | 0.35 × Recovery + 0.25 × Form + 0.20 × (100 − Fatigue) + 0.20 × (100 − Risk) |
+
+The risk components are:
+
+| Component | Mapping |
+|---|---|
+| ACWR | > 1.5 → 70–100 · 1.3–1.5 → 40–70 · < 0.8 → 15 · otherwise 10 |
+| Monotony | (monotony − 1) × 50 |
+| TSB | < −30 → 85 · < −20 → 55 · < −10 → 25 · otherwise 5 |
+| Performance condition | ≤ −10 → 80 · ≤ −5 → 50 · < 0 → 25 · otherwise 5 |
+
+Readiness bands are ≥ 75 High (key session) · ≥ 55 Moderate · ≥ 35 Low (easy only) · < 35 Very low (rest).
+
+The radar chart combines Fitness, Freshness (100 − fatigue), Recovery, Efficiency, Consistency (active days in the last 28 ÷ 24), Compliance, and Low OT risk. It compares now against 7 days ago.
+
+> All estimated metrics (hrTSS, VO2max, performance condition, recovery time, zone times) are transparent models, **not** Garmin/Firstbeat proprietary values. When Garmin provides the real value in the CSV, that value is always used.
+
+---
+
+## 5. Extension points
+
+| Goal | Where |
+|---|---|
+| Support a new Garmin column / language | Add aliases to `FIELD_ALIASES` and read the field in `Garmin.normalize` |
+| Use real Garmin Training Load / VO2max / Recovery / Performance Condition | Already wired up: add the column to the export and the alias picks it up |
+| Real time-in-zone data | Provide `Time in Zone 1..5` columns. The estimate is skipped automatically |
+| Running power, respiration, Body Battery | Fields `avgPower`, `normPower`, `avgRespiration`, `bodyBattery` are parsed already. Add a `TREND_DEFS` entry for trend tracking and a chart in `UI.renderRunning` |
+| New derived metric | Compute it in `Metrics.enrich` (one place for every activity) |
+| New trend indicator | Append to `TREND_DEFS` (`key`, `sport`, `better`, `eps`, `fmt`) |
+| New running-dynamics target | Add it to `CONFIG.dynamics` (bands, scale, direction) and to the plan's `running_dynamics` |
+| New compliance dimension | Add it to `scores` in `Compare.weeks` / `Compare.workouts` and a weight in `Compare.overall` |
+| New coaching rule | Add a rule in `Insights.generate` (`add('weaknesses' \| 'strengths' \| 'alerts' \| 'recommendations', category, text)`) |
+| Tune models | `CONFIG` (CTL/ATL constants, default IF, LTHR offsets, zone %, tolerances), `Readiness.at` weights |
+| FIT/TCX/GPX or the Garmin API | Write a new adapter that outputs the same activity object as `Garmin.normalize`. Everything downstream is source-agnostic |
+| Headless/unit testing | The core (`CONFIG`…`Engine`) has no DOM dependencies and is exported as `window.AthleteAnalyzer` / `module.exports`: `Engine.analyze(csvText, planJson, { now })` |
+
+### Normalized activity object (abridged)
+```js
+{ id, date, sport, indoor, title, duration, movingTime, distanceKm, distanceEstimated,
+  avgHr, maxHr, aerobicTE, anaerobicTE, paceSec, bestPaceSec, speedKmh, ascent, descent,
+  avgCadence, strideLength, verticalRatio, verticalOscillation, gct, gctBalance,
+  avgPower, normPower, avgSwolf, ...,
+  // derived
+  IF, load, loadSource, intensity, zoneTimes[5], zonesEstimated, teLabel,
+  recoveryH, ef, pc, vo2, vo2Smooth, paceVariability, raw }
+```
+
+## Security & privacy
+* Files are read with the `File` API and never leave the browser.
+* All CSV and JSON text is HTML-escaped before it's inserted into the DOM. Files larger than 25 MB are rejected.
+* The only external resource is Chart.js from the jsDelivr CDN. For fully offline use, download `chart.umd.min.js` next to `index.html` and update the `<script src>`.
