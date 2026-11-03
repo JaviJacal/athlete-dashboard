@@ -1442,10 +1442,319 @@
    * ===================================================================== */
   const $ = id => document.getElementById(id);
 
+  /* =====================================================================
+   * Help — Athlete Knowledge Center: tooltips, modals, smart links, guide.
+   * All content comes from window.METRICS_REFERENCE (metrics_reference.js).
+   * ===================================================================== */
+  const LEVELS = ['poor', 'average', 'good', 'excellent'];
+  const DYN_HELP = { avgCadence: 'cadence', strideLength: 'stride_length', gct: 'gct', verticalOscillation: 'vertical_oscillation', verticalRatio: 'vertical_ratio', gctBalance: 'gct_balance' };
+
+  const Help = {
+    ref: { metrics: [], charts: {}, ui_help: {}, categories: [] },
+    byId: {},
+    aliasIndex: {},
+    re: null,
+    values: {},
+    stack: [],
+    current: null,
+    guide: { q: '', cat: 'all', view: 'all' },
+
+    init() {
+      if (global.METRICS_REFERENCE) this.ref = Object.assign(this.ref, global.METRICS_REFERENCE);
+      this.ref.metrics.forEach(m => { this.byId[m.id] = m; });
+      this.buildAliases();
+      document.body.insertAdjacentHTML('beforeend', `
+        <div id="helpTip" class="help-tip" role="tooltip" hidden></div>
+        <div id="helpModal" class="modal" hidden>
+          <div class="modal-backdrop" data-close></div>
+          <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+            <div class="modal-bar">
+              <button type="button" class="btn ghost" id="helpBack" hidden>← Back</button>
+              <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+            </div>
+            <div id="helpBody" class="modal-body"></div>
+          </div>
+        </div>`);
+      this.bindEvents();
+    },
+
+    /** One regex over all names/aliases; short all-caps aliases (IF, HR, CSS) match case-sensitively. */
+    buildAliases() {
+      this.ref.metrics.forEach(m => {
+        const acr = m.acronym && (m.acronym.match(/[A-Z]/g) || []).length >= 2 ? [m.acronym] : [];
+        [m.full_name, ...acr, ...(m.aliases || [])].forEach(a => {
+          if (!a) return;
+          const k = String(a).toLowerCase();
+          if (!this.aliasIndex[k]) this.aliasIndex[k] = { id: m.id, cs: /^[A-Z0-9₂]{1,5}$/.test(a) ? a : null };
+        });
+      });
+      const keys = Object.keys(this.aliasIndex).sort((x, y) => y.length - x.length);
+      if (!keys.length) return;
+      const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      this.re = new RegExp(`(?<![\\p{L}\\p{N}_])(${keys.map(escRe).join('|')})(?![\\p{L}\\p{N}_])`, 'giu');
+    },
+
+    bindEvents() {
+      document.addEventListener('click', e => {
+        const t = e.target.closest('[data-help], [data-chart-help]');
+        if (t) {
+          e.preventDefault();
+          this.hideTip(true);
+          if (t.dataset.help) this.open(t.dataset.help); else this.openChart(t.dataset.chartHelp);
+          return;
+        }
+        if (e.target.closest('[data-close]')) this.close();
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { this.hideTip(true); this.close(); } });
+      $('helpBack').addEventListener('click', () => this.back());
+      document.addEventListener('mouseover', e => {
+        const t = e.target.closest('.info-icon, .term');
+        if (t) this.showTip(t);
+        else if (e.target.closest('#helpTip')) clearTimeout(this.tipTimer);
+        else if (!$('helpTip').hidden) this.hideTip();
+      });
+      document.addEventListener('focusin', e => {
+        const t = e.target.closest('.info-icon, .term');
+        if (t) this.showTip(t);
+      });
+    },
+
+    /** Escapes text and turns known metric names into clickable links (first occurrence per metric). */
+    linkify(text, exclude) {
+      const safe = U.esc(text);
+      if (!this.re) return safe;
+      const used = new Set(exclude ? [exclude] : []);
+      return safe.replace(this.re, m => {
+        const hit = this.aliasIndex[m.toLowerCase()];
+        if (!hit || (hit.cs && m !== hit.cs) || used.has(hit.id)) return m;
+        used.add(hit.id);
+        return `<a href="#" class="term" data-help="${hit.id}">${m}</a>`;
+      });
+    },
+    icon(id) {
+      const m = this.byId[id];
+      return m ? `<button type="button" class="info-icon" data-help="${id}" aria-label="What is ${U.esc(m.full_name)}?">ⓘ</button>` : '';
+    },
+    /** Adds ⓘ to static [data-help-icon] elements and chart titles (detected from their canvas). */
+    decorate(root = document) {
+      root.querySelectorAll('[data-help-icon]').forEach(el => {
+        if (el.querySelector('.info-icon')) return;
+        el.insertAdjacentHTML('beforeend', ` ${this.icon(el.dataset.helpIcon)}`);
+      });
+      root.querySelectorAll('canvas[id^="ch-"], canvas[id^="g-"]').forEach(cv => {
+        const card = cv.closest('.card');
+        const head = card && card.querySelector('h3, h4');
+        if (!head || head.dataset.helpDone) return;
+        head.dataset.helpDone = '1';
+        const id = cv.id, metric = this.ref.ui_help[id];
+        if (this.ref.charts[id]) {
+          head.insertAdjacentHTML('beforeend', ` <button type="button" class="info-icon" data-chart-help="${id}" aria-label="About this chart">ⓘ</button><a href="#" class="what-link" data-chart-help="${id}">What am I looking at?</a>`);
+        } else if (metric && this.byId[metric]) {
+          head.insertAdjacentHTML('beforeend', ` ${this.icon(metric)}<a href="#" class="what-link" data-help="${metric}">Learn more</a>`);
+        }
+      });
+    },
+
+    setValues(values) { this.values = values || {}; },
+    assess(m, v) {
+      const a = m.assessment;
+      if (!a || v == null || !isFinite(v)) return null;
+      if (a.better === 'higher') return LEVELS[a.bands.filter(b => v >= b).length];
+      if (a.better === 'lower') return LEVELS[3 - a.bands.filter(b => v > b).length];
+      if (a.better === 'center') { const d = Math.abs(v - a.center); return LEVELS[3 - a.bands.filter(b => d > b).length]; }
+      if (a.better === 'range') {
+        for (const lvl of ['excellent', 'good', 'average']) {
+          const r = a.ranges[lvl];
+          if (r && v >= r[0] && v <= r[1]) return lvl;
+        }
+        return 'poor';
+      }
+      return null;
+    },
+
+    /* ---------- tooltip ---------- */
+    showTip(t) {
+      clearTimeout(this.tipTimer);
+      const id = t.dataset.help, cid = t.dataset.chartHelp;
+      let title, text, link, extra = '';
+      if (id && this.byId[id]) {
+        const m = this.byId[id];
+        title = m.full_name + (m.acronym && m.acronym !== m.full_name ? ` (${m.acronym})` : '');
+        text = m.definition;
+        link = `<a href="#" data-help="${id}">Learn more →</a>`;
+        const v = this.values[id];
+        if (v) {
+          const lvl = this.assess(m, v.value);
+          extra = `<p class="tip-val">Your value: <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${lvl}</span>` : ''}</p>`;
+        }
+      } else if (cid && this.ref.charts[cid]) {
+        const c = this.ref.charts[cid];
+        title = c.title; text = c.represents;
+        link = `<a href="#" data-chart-help="${cid}">What am I looking at? →</a>`;
+      } else return;
+      const tip = $('helpTip');
+      tip.innerHTML = `<b>${U.esc(title)}</b><p>${U.esc(text)}</p>${extra}${link}`;
+      tip.hidden = false;
+      const r = t.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      const left = Math.min(global.innerWidth - tw - 8, Math.max(8, r.left + r.width / 2 - tw / 2));
+      let top = r.bottom + 8;
+      if (top + th > global.innerHeight - 8) top = Math.max(8, r.top - th - 8);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    },
+    hideTip(now) {
+      clearTimeout(this.tipTimer);
+      const hide = () => { $('helpTip').hidden = true; };
+      if (now) hide(); else this.tipTimer = setTimeout(hide, 300);
+    },
+
+    /* ---------- modal ---------- */
+    open(id, push = true) {
+      const m = this.byId[id];
+      if (!m) return;
+      this.beforeShow(push);
+      this.current = { kind: 'metric', id };
+      $('helpBody').innerHTML = this.metricHtml(m);
+      this.show();
+    },
+    openChart(id, push = true) {
+      const c = this.ref.charts[id];
+      if (!c) return;
+      this.beforeShow(push);
+      this.current = { kind: 'chart', id };
+      $('helpBody').innerHTML = this.chartHtml(c);
+      this.show();
+    },
+    beforeShow(push) {
+      const modal = $('helpModal');
+      if (modal.hidden) { this.stack = []; this.lastFocus = document.activeElement; }
+      else if (push && this.current) this.stack.push(this.current);
+    },
+    show() {
+      const modal = $('helpModal');
+      modal.hidden = false;
+      $('helpBack').hidden = !this.stack.length;
+      document.body.classList.add('modal-open');
+      modal.querySelector('.modal-dialog').scrollTop = 0;
+      modal.querySelector('.modal-close').focus();
+    },
+    close() {
+      const modal = $('helpModal');
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      this.stack = [];
+      this.current = null;
+      document.body.classList.remove('modal-open');
+      if (this.lastFocus && this.lastFocus.focus) this.lastFocus.focus();
+    },
+    back() {
+      const prev = this.stack.pop();
+      if (!prev) return;
+      if (prev.kind === 'metric') this.open(prev.id, false); else this.openChart(prev.id, false);
+    },
+    relatedHtml(ids) {
+      const r = (ids || []).filter(id => this.byId[id]);
+      return r.length ? `<section class="help-sec"><h4>Related</h4><div class="chips">${r.map(id => `<a href="#" class="chip" data-help="${id}">${U.esc(this.byId[id].full_name)}</a>`).join('')}</div></section>` : '';
+    },
+    metricHtml(m) {
+      const L = t => this.linkify(t, m.id);
+      const p = t => (t ? `<p>${L(t)}</p>` : '');
+      const sec = (title, body, cls = '') => (body ? `<section class="help-sec ${cls}"><h4>${title}</h4>${body}</section>` : '');
+      const v = this.values[m.id];
+      const level = v ? this.assess(m, v.value) : null;
+      const interp = m.interpretation ? `<div class="interp">${LEVELS.map(l => `
+        <div class="lvl lvl-${l} ${level === l ? 'is-you' : ''}"><b>${l}${level === l ? ' · you' : ''}</b><span>${L(m.interpretation[l] || '—')}</span></div>`).join('')}</div>` : '';
+      const tips = m.tips_to_improve && m.tips_to_improve.length ? `<ul>${m.tips_to_improve.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : '';
+      return `
+        <header class="help-head">
+          <div class="help-tags"><span class="badge info">${U.esc(m.category)}</span>${(m.tags || []).map(t => `<span class="badge">${U.esc(t)}</span>`).join('')}</div>
+          <h2 id="helpTitle">${U.esc(m.full_name)}${m.acronym && m.acronym !== m.full_name ? ` <small>${U.esc(m.acronym)}</small>` : ''}</h2>
+        </header>
+        ${v ? `<div class="your-value lvl-${level || 'none'}"><span>Your current value</span><b>${U.esc(v.display)}</b>${level ? `<em>${level}</em>` : ''}</div>` : ''}
+        ${sec('In simple terms', p(m.definition), 'lead')}
+        <div class="help-grid">
+          ${sec('Why it matters', p(m.why_it_matters))}
+          ${sec('Half Ironman 70.3 relevance', p(m.triathlon_relevance))}
+          ${sec('How coaches use it', p(m.coach_use))}
+          ${sec('Example', p(m.example))}
+        </div>
+        ${sec('Recommended range', p(m.recommended_range))}
+        ${sec('Is my value good or bad?', interp)}
+        ${sec('How to improve', tips)}
+        <details class="help-adv"><summary>For experienced athletes — how it is calculated</summary>${p(m.how_it_is_calculated)}${p(m.advanced)}</details>
+        ${this.relatedHtml(m.related_metrics)}`;
+    },
+    chartHtml(c) {
+      const L = t => this.linkify(t);
+      const list = arr => (arr && arr.length ? `<ul>${arr.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : '<p class="muted">—</p>');
+      return `
+        <header class="help-head">
+          <div class="help-tags"><span class="badge info">Chart guide</span></div>
+          <h2 id="helpTitle">${U.esc(c.title)}</h2>
+        </header>
+        <section class="help-sec lead"><h4>What am I looking at?</h4><p>${L(c.represents)}</p></section>
+        <section class="help-sec"><h4>How to read it</h4><p>${L(c.interpret)}</p></section>
+        <div class="help-grid">
+          <section class="help-sec warn"><h4>⚠ Warning signs</h4>${list(c.warning_signs)}</section>
+          <section class="help-sec good"><h4>✓ Positive indicators</h4>${list(c.positive_indicators)}</section>
+        </div>
+        <section class="help-sec"><h4>➜ Recommended actions</h4>${list(c.actions)}</section>
+        ${this.relatedHtml(c.related)}`;
+    },
+
+    /* ---------- Athlete Guide ---------- */
+    renderGuide() {
+      const cats = this.ref.categories.length ? this.ref.categories : [...new Set(this.ref.metrics.map(m => m.category))];
+      const { q, cat, view } = this.guide;
+      $('guideCats').innerHTML = ['all', ...cats].map(c => `<button type="button" class="chip ${cat === c ? 'active' : ''}" data-cat="${U.esc(c)}">${c === 'all' ? 'All categories' : U.esc(c)}</button>`).join('');
+      $('guideCats').hidden = view === 'charts';
+      const nq = U.normKey(q);
+      const out = $('guideResults');
+      out.classList.toggle('guide-grid', view !== 'acronyms');
+      if (view === 'charts') {
+        const charts = Object.entries(this.ref.charts).filter(([, c]) => !nq || U.normKey(`${c.title} ${c.represents}`).includes(nq));
+        out.innerHTML = charts.map(([id, c]) => `
+          <article class="guide-card"><div class="guide-card-head"><h4>${U.esc(c.title)}</h4><span class="badge info">chart</span></div>
+          <p>${U.esc(c.represents)}</p><a href="#" data-chart-help="${id}">What am I looking at? →</a></article>`).join('') || '<p class="muted">No charts match your search.</p>';
+        $('guideCount').textContent = `${charts.length} charts`;
+        return;
+      }
+      const views = {
+        all: () => true,
+        metrics: m => m.type !== 'concept',
+        training: m => m.type === 'concept',
+        acronyms: m => m.acronym && m.acronym !== m.full_name,
+        garmin: m => (m.tags || []).includes('garmin'),
+        triathlon: m => (m.tags || []).includes('triathlon')
+      };
+      const match = m => !nq || U.normKey([m.full_name, m.acronym, ...(m.aliases || []), m.definition, m.category].join(' ')).includes(nq);
+      const items = this.ref.metrics.filter(m => views[view](m) && (cat === 'all' || m.category === cat) && match(m))
+        .sort((a, b) => (view === 'acronyms' ? a.acronym.localeCompare(b.acronym) : a.full_name.localeCompare(b.full_name)));
+      if (!items.length) out.innerHTML = '<p class="muted">No entries match your search.</p>';
+      else if (view === 'acronyms') {
+        out.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>Acronym</th><th>Meaning</th><th>Category</th><th></th></tr></thead><tbody>${items.map(m => `
+          <tr><td><b>${U.esc(m.acronym)}</b></td><td>${U.esc(m.full_name)}</td><td>${U.esc(m.category)}</td><td><a href="#" data-help="${m.id}">Learn more →</a></td></tr>`).join('')}</tbody></table></div>`;
+      } else {
+        out.innerHTML = items.map(m => {
+          const v = this.values[m.id];
+          const lvl = v ? this.assess(m, v.value) : null;
+          return `<article class="guide-card">
+            <div class="guide-card-head"><h4>${U.esc(m.full_name)}</h4>${m.acronym && m.acronym !== m.full_name ? `<span class="badge info">${U.esc(m.acronym)}</span>` : ''}</div>
+            <small class="muted">${U.esc(m.category)}${m.type === 'concept' ? ' · concept' : ''}</small>
+            ${v ? `<div class="guide-val">Your value: <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${lvl}</span>` : ''}</div>` : ''}
+            <p>${U.esc(m.definition)}</p>
+            <a href="#" data-help="${m.id}">Learn more →</a></article>`;
+        }).join('');
+      }
+      $('guideCount').textContent = `${items.length} entries`;
+    }
+  };
+
   const UI = {
     state: { csvText: null, planJson: null, result: null, windowDays: 42, tab: 'overview', sort: { key: 'date', dir: -1 } },
 
     init() {
+      Help.init();
       if (typeof global.Chart === 'undefined') this.error('Chart.js could not be loaded (offline?). Charts will be unavailable.');
       else Charts.setup();
       this.setupDrop('dropCsv', 'fileCsv', f => this.loadCsv(f));
@@ -1458,6 +1767,29 @@
       $('histSport').addEventListener('change', () => this.renderHistory());
       $('histSearch').addEventListener('input', () => this.renderHistory());
       $('workoutMetric').addEventListener('change', () => this.renderWorkoutChart());
+      $('btnGuide').addEventListener('click', () => this.openGuide());
+      $('guideSearch').addEventListener('input', e => { Help.guide.q = e.target.value; Help.renderGuide(); });
+      $('guideViews').addEventListener('click', e => {
+        const b = e.target.closest('[data-view]');
+        if (!b) return;
+        Help.guide.view = b.dataset.view;
+        $('guideViews').querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === b));
+        Help.renderGuide();
+      });
+      $('guideCats').addEventListener('click', e => {
+        const b = e.target.closest('[data-cat]');
+        if (!b) return;
+        Help.guide.cat = b.dataset.cat;
+        Help.renderGuide();
+      });
+      Help.decorate();
+      Help.renderGuide();
+    },
+    openGuide() {
+      $('dashboard').hidden = false;
+      if (!this.state.result) { $('uploadPanel').hidden = true; $('btnFiles').hidden = false; }
+      this.showTab('guide');
+      $('guideSearch').focus();
     },
 
     /* ---------- file handling ---------- */
@@ -1502,6 +1834,7 @@
       const panel = $('uploadPanel');
       const show = force != null ? force : panel.hidden;
       panel.hidden = !show;
+      if (!this.state.result) $('dashboard').hidden = show;
     },
     analyze() {
       try {
@@ -1524,6 +1857,8 @@
       this.state.tab = name;
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tab === name));
+      $('dashboard').dataset.tab = name;
+      if (name === 'guide') Help.renderGuide();
       requestAnimationFrame(() => Charts.resizeAll());
     },
 
@@ -1566,6 +1901,7 @@
       const name = R.profile.name || (R.plan.event ? `${R.plan.event} athlete` : 'Athlete');
       $('athleteName').textContent = name;
       $('refDate').textContent = `Analysis date: ${U.fmtDateLong(R.ref)}${R.plan.raceDate ? ` · Race in ${Math.max(0, Math.ceil((R.plan.raceDate - R.ref) / DAY_MS))} days` : ''}`;
+      this.safe(() => Help.setValues(this.helpValues(R)), 'helpValues');
       const steps = [
         ['kpis', () => this.renderKpis(R)],
         ['overview', () => this.renderOverview(R)],
@@ -1576,9 +1912,65 @@
         ['running', () => this.renderRunning(R)],
         ['recovery', () => this.renderRecovery(R)],
         ['insights', () => this.renderInsights(R)],
-        ['history', () => this.renderHistory()]
+        ['history', () => this.renderHistory()],
+        ['guide', () => Help.renderGuide()]
       ];
       steps.forEach(([n, fn]) => this.safe(fn, n));
+    },
+
+    /** Athlete's own values per reference id, shown in tooltips, modals and the guide. */
+    helpValues(R) {
+      const d = R.lastDay || {}, rn = R.readinessNow;
+      const f = (v, dec = 0, unit = '') => (v == null || !isFinite(v) ? null : { value: v, display: `${(+v).toFixed(dec)}${unit}` });
+      const txt = display => ({ value: null, display });
+      const recent = R.acts.filter(a => a.date > U.addDays(R.ref, -28));
+      const runs = recent.filter(a => a.sport === 'run');
+      const swims = recent.filter(a => a.sport === 'swim');
+      const dyn = k => { const m = R.dyn.metrics.find(x => x.key === k); return m ? f(m.value, m.decimals, ` ${m.unit}`) : null; };
+      const last = key => [...R.acts].reverse().find(a => a[key] != null);
+      const zd = Compare.zoneDistFromTimes(Compare.sumZones(recent));
+      const zoneTxt = zd ? txt(`Z1–Z2 ${zd.z12.toFixed(0)} % · Z3 ${zd.z3.toFixed(0)} % · Z4–Z5 ${zd.z45.toFixed(0)} %`) : null;
+      const runPace = U.mean(runs.map(a => a.paceSec));
+      const swimPace = U.mean(swims.map(a => a.paceSec));
+      const cssT = Plan.targetAt(R.plan.targets.css, R.ref);
+      const lastPc = last('pc'), lastEf = last('ef');
+      const vals = {
+        vo2max: f(R.vo2Current, 1, ' ml/kg/min'),
+        resting_hr: f(R.profile.restHr, 0, ' bpm'),
+        max_hr: f(R.profile.maxHr, 0, ' bpm'),
+        lthr: txt(`run ${R.profile.lthr.run} · bike ${R.profile.lthr.bike} · swim ${R.profile.lthr.swim} bpm`),
+        hr_zones: txt(R.profile.zones.map((z, i) => `Z${i + 1} ${z[0]}–${z[1]}`).join(' · ')),
+        avg_hr: f(U.mean(runs.map(a => a.avgHr)), 0, ' bpm (runs, 28 d)'),
+        avg_pace: runPace ? txt(`${U.fmtPace(runPace)} /km (runs, 28 d)`) : null,
+        cadence: dyn('avgCadence'), stride_length: dyn('strideLength'), gct: dyn('gct'),
+        vertical_oscillation: dyn('verticalOscillation'), vertical_ratio: dyn('verticalRatio'), gct_balance: dyn('gctBalance'),
+        running_economy: f(R.dyn.score, 0, ' / 100'),
+        efficiency_factor: lastEf ? f(lastEf.ef, 2, ' m/min per bpm (last run)') : null,
+        performance_condition: lastPc ? { value: lastPc.pc, display: `${U.signed(lastPc.pc, 0)} (last run)` } : null,
+        aerobic_te: f(U.mean(recent.map(a => a.aerobicTE)), 1, ' (28-day average)'),
+        anaerobic_te: f(U.mean(recent.map(a => a.anaerobicTE)), 1, ' (28-day average)'),
+        training_load: f(d.acute7, 0, ' (last 7 days)'),
+        acute_load: f(d.atl, 1), chronic_load: f(d.ctl, 1),
+        tsb: d.tsb != null ? { value: d.tsb, display: U.signed(d.tsb, 1) } : null,
+        acwr: f(d.acwr, 2), monotony: f(d.monotony, 2), strain: f(d.strain, 0),
+        recovery_time: f(d.recoveryRemaining, 0, ' h remaining'),
+        readiness_score: rn && f(rn.readiness, 0, ' / 100'),
+        fitness_score: rn && f(rn.fitness, 0, ' / 100'),
+        fatigue_score: rn && f(rn.fatigue, 0, ' / 100'),
+        recovery_score: rn && f(rn.recovery, 0, ' / 100'),
+        overtraining_risk: rn && f(rn.risk, 0, ' / 100'),
+        compliance_score: f(R.compliance.score, 0, ' %'),
+        consistency: f(R.consistency, 0, ' / 100'),
+        training_status: R.status ? txt(R.status.label) : null,
+        swolf: f(U.mean(swims.map(a => a.avgSwolf)), 0, ' (28-day average)'),
+        stroke_rate: f(U.mean(swims.map(a => a.avgStrokeRate)), 0, ' strokes/min'),
+        swim_efficiency: swimPace ? txt(`${U.fmtPace(swimPace)} /100m average`) : null,
+        css: cssT ? txt(`current target ${U.fmtPace(cssT)} /100m${swimPace ? ` · avg swim pace ${U.fmtPace(swimPace)}` : ''}`) : null,
+        time_in_zone: zoneTxt, intensity_distribution: zoneTxt,
+        training_volume: txt(`${U.fmtHours(U.sum(recent.map(a => a.duration)))} in the last 28 days`)
+      };
+      Object.keys(vals).forEach(k => { if (!vals[k]) delete vals[k]; });
+      return vals;
     },
 
     /* ---------- KPI cards ---------- */
@@ -1592,22 +1984,22 @@
       const lastPc = [...R.acts].reverse().find(a => a.pc != null);
       const te = A => U.mean(A.map(a => a.aerobicTE));
       const cards = [
-        { label: 'Training time', value: U.fmtHours(sumDur(W)), sub: `${W.length} sessions`, trend: this.trendArrow(sumDur(W), sumDur(P)) },
-        { label: 'Run distance', value: `${km(W, 'run').toFixed(1)} km`, sub: `Swim ${km(W, 'swim').toFixed(1)} · Bike ${km(W, 'bike').toFixed(0)} km`, trend: this.trendArrow(km(W, 'run'), km(P, 'run')) },
-        { label: 'Acute load (7 d)', value: U.fmt(d.acute7, 0), sub: `ACWR ${U.fmt(d.acwr, 2)}`, cls: d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good' },
-        { label: 'Fitness (CTL)', value: U.fmt(d.ctl, 1), sub: `Fatigue ${U.fmt(d.atl, 1)} · Form ${U.signed(d.tsb, 1)}` },
-        { label: 'Plan compliance', value: R.compliance.score != null ? `${Math.round(R.compliance.score)} %` : '—', sub: R.plan.hasPlan ? 'weighted score' : 'no plan loaded', color: R.compliance.score != null ? this.scoreColor(R.compliance.score) : null },
-        { label: 'Readiness', value: rn ? Math.round(rn.readiness) : '—', sub: rn ? Readiness.label(rn.readiness).label : '', color: rn ? this.scoreColor(rn.readiness) : null },
-        { label: 'VO2max (est.)', value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? `Target ${R.vo2Target.toFixed(1)}` : 'from runs' },
-        { label: 'Avg run pace', value: `${U.fmtPace(runPace(W))} /km`, sub: `Avg HR ${U.fmt(U.mean(W.filter(a => a.sport === 'run').map(a => a.avgHr)), 0)} bpm`, trend: this.trendArrow(runPace(W), runPace(P), 'lower') },
-        { label: 'Performance cond.', value: lastPc ? U.signed(lastPc.pc, 0) : '—', sub: lastPc ? `last run ${U.fmtDate(lastPc.date)}` : 'no runs' },
-        { label: 'Recovery left', value: `${U.fmt(d.recoveryRemaining, 0)} h`, sub: d.recoveryRemaining > 24 ? 'still recovering' : 'recovered', cls: d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good' },
-        { label: 'Training status', value: R.status ? R.status.label : '—', sub: R.status ? R.status.text : '', cls: R.status ? R.status.cls : '', small: true },
-        { label: 'Avg aerobic TE', value: U.fmt(te(W), 1), sub: Metrics.teLabel(te(W)), trend: this.trendArrow(te(W), te(P), 'neutral') }
+        { label: 'Training time', help: 'training_volume', value: U.fmtHours(sumDur(W)), sub: `${W.length} sessions`, trend: this.trendArrow(sumDur(W), sumDur(P)) },
+        { label: 'Run distance', help: 'training_volume', value: `${km(W, 'run').toFixed(1)} km`, sub: `Swim ${km(W, 'swim').toFixed(1)} · Bike ${km(W, 'bike').toFixed(0)} km`, trend: this.trendArrow(km(W, 'run'), km(P, 'run')) },
+        { label: 'Acute load (7 d)', help: 'acute_load', value: U.fmt(d.acute7, 0), sub: `ACWR ${U.fmt(d.acwr, 2)}`, cls: d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good' },
+        { label: 'Fitness (CTL)', help: 'chronic_load', value: U.fmt(d.ctl, 1), sub: `Fatigue ${U.fmt(d.atl, 1)} · Form ${U.signed(d.tsb, 1)}` },
+        { label: 'Plan compliance', help: 'compliance_score', value: R.compliance.score != null ? `${Math.round(R.compliance.score)} %` : '—', sub: R.plan.hasPlan ? 'weighted score' : 'no plan loaded', color: R.compliance.score != null ? this.scoreColor(R.compliance.score) : null },
+        { label: 'Readiness', help: 'readiness_score', value: rn ? Math.round(rn.readiness) : '—', sub: rn ? Readiness.label(rn.readiness).label : '', color: rn ? this.scoreColor(rn.readiness) : null },
+        { label: 'VO2max (est.)', help: 'vo2max', value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? `Target ${R.vo2Target.toFixed(1)}` : 'from runs' },
+        { label: 'Avg run pace', help: 'avg_pace', value: `${U.fmtPace(runPace(W))} /km`, sub: `Avg HR ${U.fmt(U.mean(W.filter(a => a.sport === 'run').map(a => a.avgHr)), 0)} bpm`, trend: this.trendArrow(runPace(W), runPace(P), 'lower') },
+        { label: 'Performance cond.', help: 'performance_condition', value: lastPc ? U.signed(lastPc.pc, 0) : '—', sub: lastPc ? `last run ${U.fmtDate(lastPc.date)}` : 'no runs' },
+        { label: 'Recovery left', help: 'recovery_time', value: `${U.fmt(d.recoveryRemaining, 0)} h`, sub: d.recoveryRemaining > 24 ? 'still recovering' : 'recovered', cls: d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good' },
+        { label: 'Training status', help: 'training_status', value: R.status ? R.status.label : '—', sub: R.status ? R.status.text : '', cls: R.status ? R.status.cls : '', small: true },
+        { label: 'Avg aerobic TE', help: 'aerobic_te', value: U.fmt(te(W), 1), sub: Metrics.teLabel(te(W)), trend: this.trendArrow(te(W), te(P), 'neutral') }
       ];
       $('kpiGrid').innerHTML = cards.map(c => `
         <div class="kpi ${c.cls ? 'kpi-' + c.cls : ''}">
-          <div class="kpi-label">${U.esc(c.label)}</div>
+          <div class="kpi-label">${U.esc(c.label)} ${Help.icon(c.help)}</div>
           <div class="kpi-value ${c.small ? 'small' : ''}" ${c.color ? `style="color:${c.color}"` : ''}>${U.esc(c.value)}</div>
           <div class="kpi-sub">${U.esc(c.sub || '')} ${c.trend || ''}</div>
         </div>`).join('');
@@ -1620,7 +2012,7 @@
       $('gv-compliance').textContent = c.score != null ? `${Math.round(c.score)}%` : '—';
       $('complianceBreakdown').innerHTML = c.components.length ? c.components.map(x => `
         <div class="bar-row">
-          <span>${U.esc(x.name)} <small>${Math.round(x.weight * 100)} %</small></span>
+          <span>${Help.linkify(x.name)} <small>${Math.round(x.weight * 100)} %</small></span>
           <div class="bar"><div style="width:${x.score == null ? 0 : x.score}%;background:${x.score == null ? 'transparent' : this.scoreColor(x.score)}"></div></div>
           <b>${x.score == null ? 'n/a' : Math.round(x.score)}</b>
         </div>`).join('') : '<p class="muted">Load a training plan to compute compliance.</p>';
@@ -1631,12 +2023,12 @@
       if (rn) {
         const rl = Readiness.label(rn.readiness), rk = Readiness.riskLabel(rn.risk);
         $('readinessSummary').innerHTML = `
-          <p>${this.badge(rl.label, rl.cls)} ${U.esc(rl.advice)}</p>
+          <p>${this.badge(rl.label, rl.cls)} ${Help.linkify(rl.advice)}</p>
           <ul class="mini-stats">
-            <li><span>Fitness</span><b>${Math.round(rn.fitness)}</b></li>
-            <li><span>Fatigue</span><b>${Math.round(rn.fatigue)}</b></li>
-            <li><span>Recovery</span><b>${Math.round(rn.recovery)}</b></li>
-            <li><span>OT risk</span><b>${Math.round(rn.risk)} ${this.badge(rk.label, rk.cls)}</b></li>
+            <li><span>Fitness ${Help.icon('fitness_score')}</span><b>${Math.round(rn.fitness)}</b></li>
+            <li><span>Fatigue ${Help.icon('fatigue_score')}</span><b>${Math.round(rn.fatigue)}</b></li>
+            <li><span>Recovery ${Help.icon('recovery_score')}</span><b>${Math.round(rn.recovery)}</b></li>
+            <li><span>OT risk ${Help.icon('overtraining_risk')}</span><b>${Math.round(rn.risk)} ${this.badge(rk.label, rk.cls)}</b></li>
           </ul>`;
       }
 
@@ -1658,7 +2050,7 @@
         ...R.insights.strengths.slice(0, 3).map(i => ({ ...i, cls: 'good', icon: '▲' })),
         ...R.insights.recommendations.slice(0, 3).map(i => ({ ...i, cls: 'info', icon: '➜' }))
       ];
-      $('topInsights').innerHTML = top.map(i => `<li class="insight ${i.cls}"><span class="ico">${i.icon}</span><div><b>${U.esc(i.cat)}</b> ${U.esc(i.text)}</div></li>`).join('') || '<li class="muted">No insights.</li>';
+      $('topInsights').innerHTML = top.map(i => `<li class="insight ${i.cls}"><span class="ico">${i.icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || '<li class="muted">No insights.</li>';
     },
 
     weeklyHoursChart(id, R) {
@@ -1703,8 +2095,8 @@
           : `<span class="trend ${good ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)} vs 7 d ago</span>`;
       });
       const rl = Readiness.label(rn.readiness);
-      $('readinessAdvice').innerHTML = `${this.badge(rl.label, rl.cls)} <b>${U.esc(rl.advice)}</b>
-        <p class="muted">CTL ${rn.ctl.toFixed(1)} · ATL ${rn.atl.toFixed(1)} · TSB ${U.signed(rn.tsb, 1)} · ACWR ${U.fmt(rn.acwr, 2)} · monotony ${U.fmt(rn.monotony, 2)} · recovery remaining ${rn.recoveryRemaining.toFixed(0)} h${rn.efficiency != null ? ` · efficiency ${rn.efficiency.toFixed(0)}` : ''}</p>`;
+      $('readinessAdvice').innerHTML = `${this.badge(rl.label, rl.cls)} <b>${Help.linkify(rl.advice)}</b>
+        <p class="muted">${Help.linkify(`CTL ${rn.ctl.toFixed(1)} · ATL ${rn.atl.toFixed(1)} · TSB ${U.signed(rn.tsb, 1)} · ACWR ${U.fmt(rn.acwr, 2)} · monotony ${U.fmt(rn.monotony, 2)} · recovery remaining ${rn.recoveryRemaining.toFixed(0)} h${rn.efficiency != null ? ` · efficiency factor score ${rn.efficiency.toFixed(0)}` : ''}`)}</p>`;
 
       Charts.make('ch-radar', {
         type: 'radar',
@@ -1737,7 +2129,7 @@
 
       $('trendTable').innerHTML = R.trends.map(t => `
         <tr>
-          <td>${U.esc(t.label)}</td>
+          <td>${Help.linkify(t.label)}</td>
           <td>${U.esc(t.fmt(t.recent))}</td>
           <td>${U.signed(t.perWeek, t.d || 0)} ${U.esc(t.unit)}/wk</td>
           <td><span class="trend ${t.quality === 'good' ? 'up' : t.quality === 'bad' ? 'down' : 'flat'}">${t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '●'} ${t.dir === 'stable' ? 'stable' : t.quality === 'neutral' ? t.dir : t.quality === 'good' ? 'improving' : 'declining'}</span></td>
@@ -1912,7 +2304,7 @@
       const rt = R.plan.raceTargets;
       $('targetCards').innerHTML = cards.map(c => `
         <div class="target-card">
-          <div class="kpi-label">${U.esc(c.label)}</div>
+          <div class="kpi-label">${Help.linkify(c.label)}</div>
           <div class="target-vals"><b>${U.esc(c.actual)}</b><span>target ${U.esc(c.target)}</span></div>
           <div class="bar"><div style="width:${c.score || 0}%;background:${this.scoreColor(c.score || 0)}"></div></div>
           <small class="muted">${U.esc(c.note)}</small>
@@ -2108,11 +2500,11 @@
 
       const zd = Compare.zoneDistFromTimes(zt);
       $('hrSummary').innerHTML = `
-        <li><span>Max HR (${U.esc(R.profile.maxHrSource)})</span><b>${R.profile.maxHr} bpm</b></li>
-        <li><span>Resting HR</span><b>${R.profile.restHr} bpm</b></li>
-        <li><span>LTHR run / bike / swim</span><b>${R.profile.lthr.run} / ${R.profile.lthr.bike} / ${R.profile.lthr.swim}</b></li>
-        <li><span>Time Z1–Z2 / Z3 / Z4–Z5</span><b>${zd ? `${zd.z12.toFixed(0)} / ${zd.z3.toFixed(0)} / ${zd.z45.toFixed(0)} %` : '—'}</b></li>
-        <li><span>Sessions with HR</span><b>${W.filter(a => a.avgHr).length} / ${W.length}</b></li>`;
+        <li><span>Max HR ${Help.icon('max_hr')} (${U.esc(R.profile.maxHrSource)})</span><b>${R.profile.maxHr} bpm</b></li>
+        <li><span>Resting HR ${Help.icon('resting_hr')}</span><b>${R.profile.restHr} bpm</b></li>
+        <li><span>LTHR run / bike / swim ${Help.icon('lthr')}</span><b>${R.profile.lthr.run} / ${R.profile.lthr.bike} / ${R.profile.lthr.swim}</b></li>
+        <li><span>Time Z1–Z2 / Z3 / Z4–Z5 ${Help.icon('time_in_zone')}</span><b>${zd ? `${zd.z12.toFixed(0)} / ${zd.z3.toFixed(0)} / ${zd.z45.toFixed(0)} %` : '—'}</b></li>
+        <li><span>Sessions with HR ${Help.icon('hr')}</span><b>${W.filter(a => a.avgHr).length} / ${W.length}</b></li>`;
     },
 
     /* ---------- Running ---------- */
@@ -2184,7 +2576,7 @@
 
       $('economyCards').innerHTML = R.dyn.metrics.map(m => `
         <div class="eco-card band-${m.band || 'na'}">
-          <div class="kpi-label">${U.esc(m.label)}</div>
+          <div class="kpi-label">${U.esc(m.label)} ${Help.icon(DYN_HELP[m.key])}</div>
           <div class="eco-val">${m.value.toFixed(m.decimals)} <small>${U.esc(m.unit)}</small></div>
           <div class="eco-meta">${m.target != null ? `target ${m.target}` : 'no target'} · <span class="band">${U.esc(m.band || 'n/a')}</span></div>
           <div class="bar"><div style="width:${m.score || 0}%;background:${this.scoreColor(m.score || 0)}"></div></div>
@@ -2218,29 +2610,29 @@
       const rest7 = last7.filter(x => x.load === 0).length;
       const hrT = R.trends.find(t => t.key === 'avgHr' && t.sport === 'run');
       const items = [
-        ['Recovery remaining', `${Math.round(d.recoveryRemaining)} h`, d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good'],
-        ['Rest days (7 d)', `${rest7}`, rest7 === 0 ? 'bad' : rest7 >= 1 ? 'good' : 'warn'],
-        ['Form (TSB)', U.signed(d.tsb, 1), d.tsb < -30 ? 'bad' : d.tsb < -10 ? 'warn' : 'good'],
-        ['ACWR', U.fmt(d.acwr, 2), d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good'],
-        ['Monotony', U.fmt(d.monotony, 2), d.monotony > 2 ? 'bad' : d.monotony > 1.5 ? 'warn' : 'good'],
-        ['Strain (7 d)', U.fmt(d.strain, 0), 'info'],
-        ['Run HR trend', hrT ? `${U.signed(hrT.perWeek, 1)} bpm/wk` : '—', 'info'],
-        ['Hard sessions (TE ≥ 4, 7 d)', `${R.acts.filter(a => a.aerobicTE >= 4 && a.date > U.addDays(R.ref, -7)).length}`, 'info']
+        ['Recovery remaining', `${Math.round(d.recoveryRemaining)} h`, d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good', 'recovery_time'],
+        ['Rest days (7 d)', `${rest7}`, rest7 === 0 ? 'bad' : rest7 >= 1 ? 'good' : 'warn', 'rest_day'],
+        ['Form (TSB)', U.signed(d.tsb, 1), d.tsb < -30 ? 'bad' : d.tsb < -10 ? 'warn' : 'good', 'tsb'],
+        ['ACWR', U.fmt(d.acwr, 2), d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good', 'acwr'],
+        ['Monotony', U.fmt(d.monotony, 2), d.monotony > 2 ? 'bad' : d.monotony > 1.5 ? 'warn' : 'good', 'monotony'],
+        ['Strain (7 d)', U.fmt(d.strain, 0), 'info', 'strain'],
+        ['Run HR trend', hrT ? `${U.signed(hrT.perWeek, 1)} bpm/wk` : '—', 'info', 'hr_drift'],
+        ['Hard sessions (TE ≥ 4, 7 d)', `${R.acts.filter(a => a.aerobicTE >= 4 && a.date > U.addDays(R.ref, -7)).length}`, 'info', 'training_effect']
       ];
-      $('recoveryCards').innerHTML = items.map(([l, v, c]) => `<div class="kpi kpi-${c}"><div class="kpi-label">${U.esc(l)}</div><div class="kpi-value">${U.esc(v)}</div></div>`).join('');
+      $('recoveryCards').innerHTML = items.map(([l, v, c, h]) => `<div class="kpi kpi-${c}"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div></div>`).join('');
     },
 
     /* ---------- Insights ---------- */
     renderInsights(R) {
       const list = (id, arr, cls, icon) => {
-        $(id).innerHTML = arr.map(i => `<li class="insight ${cls}"><span class="ico">${icon}</span><div><b>${U.esc(i.cat)}</b> ${U.esc(i.text)}</div></li>`).join('') || '<li class="muted">None.</li>';
+        $(id).innerHTML = arr.map(i => `<li class="insight ${cls}"><span class="ico">${icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || '<li class="muted">None.</li>';
       };
       list('list-alerts', R.insights.alerts, 'bad', '⚠');
       list('list-strengths', R.insights.strengths, 'good', '▲');
       list('list-weaknesses', R.insights.weaknesses, 'warn', '▼');
       list('list-recs', R.insights.recommendations, 'info', '➜');
       $('analysisSections').innerHTML = R.sections.map(s => `
-        <div class="card"><h3>${U.esc(s.title)}</h3><ul class="plain">${s.items.map(i => `<li>${U.esc(i)}</li>`).join('')}</ul></div>`).join('');
+        <div class="card"><h3>${Help.linkify(s.title)}</h3><ul class="plain">${s.items.map(i => `<li>${Help.linkify(i)}</li>`).join('')}</ul></div>`).join('');
       const info = R.parsed;
       $('dataNotes').innerHTML = `
         <li>${R.allActs.length} activities parsed${info.skipped ? `, ${info.skipped} rows skipped` : ''}; ${Object.keys(info.map).length} Garmin columns recognised.</li>
@@ -2256,22 +2648,22 @@
       { key: 'title', label: 'Title', get: a => a.title, fmt: a => U.esc(a.title) },
       { key: 'duration', label: 'Time', get: a => a.duration, fmt: a => U.fmtHMS(a.duration) },
       { key: 'distanceKm', label: 'Dist km', get: a => a.distanceKm, fmt: a => `${U.fmt(a.distanceKm, a.sport === 'swim' ? 2 : 1)}${a.distanceEstimated ? '<sup title="estimated">e</sup>' : ''}` },
-      { key: 'paceSec', label: 'Pace/Speed', get: a => a.paceSec, fmt: a => UI.paceOf(a) },
-      { key: 'avgHr', label: 'HR avg/max', get: a => a.avgHr, fmt: a => `${U.fmt(a.avgHr, 0)}<small>/${U.fmt(a.maxHr, 0)}</small>` },
-      { key: 'aerobicTE', label: 'TE aer', get: a => a.aerobicTE, fmt: a => U.fmt(a.aerobicTE, 1) },
-      { key: 'anaerobicTE', label: 'TE an', get: a => a.anaerobicTE, fmt: a => U.fmt(a.anaerobicTE, 1) },
-      { key: 'load', label: 'Load', get: a => a.load, fmt: a => U.fmt(a.load, 0) },
-      { key: 'intensity', label: 'Intensity', get: a => a.IF, fmt: a => `${U.esc(a.intensity)} <small class="muted">${U.fmt(a.IF, 2)}</small>` },
-      { key: 'avgCadence', label: 'Cad', get: a => a.avgCadence, fmt: a => U.fmt(a.avgCadence, 0) },
-      { key: 'strideLength', label: 'Stride', get: a => a.strideLength, fmt: a => U.fmt(a.strideLength, 2) },
-      { key: 'gct', label: 'GCT', get: a => a.gct, fmt: a => U.fmt(a.gct, 0) },
-      { key: 'verticalOscillation', label: 'VO', get: a => a.verticalOscillation, fmt: a => U.fmt(a.verticalOscillation, 1) },
-      { key: 'verticalRatio', label: 'VR', get: a => a.verticalRatio, fmt: a => U.fmt(a.verticalRatio, 1) },
-      { key: 'gctBalance', label: 'Bal L%', get: a => a.gctBalance, fmt: a => U.fmt(a.gctBalance, 1) },
-      { key: 'ascent', label: 'Asc m', get: a => a.ascent, fmt: a => U.fmt(a.ascent, 0) },
-      { key: 'pc', label: 'PC', get: a => a.pc, fmt: a => U.signed(a.pc, 0) },
-      { key: 'recoveryH', label: 'Rec h', get: a => a.recoveryH, fmt: a => U.fmt(a.recoveryH, 0) },
-      { key: 'plan', label: 'Plan', get: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? w.score : -1; }, fmt: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? `<b style="color:${UI.scoreColor(w.score || 0)}">${U.fmt(w.score, 0)}</b>` : '<small class="muted">—</small>'; } }
+      { key: 'paceSec', label: 'Pace/Speed', help: 'pace', get: a => a.paceSec, fmt: a => UI.paceOf(a) },
+      { key: 'avgHr', label: 'HR avg/max', help: 'avg_hr', get: a => a.avgHr, fmt: a => `${U.fmt(a.avgHr, 0)}<small>/${U.fmt(a.maxHr, 0)}</small>` },
+      { key: 'aerobicTE', label: 'TE aer', help: 'aerobic_te', get: a => a.aerobicTE, fmt: a => U.fmt(a.aerobicTE, 1) },
+      { key: 'anaerobicTE', label: 'TE an', help: 'anaerobic_te', get: a => a.anaerobicTE, fmt: a => U.fmt(a.anaerobicTE, 1) },
+      { key: 'load', label: 'Load', help: 'training_load', get: a => a.load, fmt: a => U.fmt(a.load, 0) },
+      { key: 'intensity', label: 'Intensity', help: 'workout_intensity', get: a => a.IF, fmt: a => `${U.esc(a.intensity)} <small class="muted">${U.fmt(a.IF, 2)}</small>` },
+      { key: 'avgCadence', label: 'Cad', help: 'cadence', get: a => a.avgCadence, fmt: a => U.fmt(a.avgCadence, 0) },
+      { key: 'strideLength', label: 'Stride', help: 'stride_length', get: a => a.strideLength, fmt: a => U.fmt(a.strideLength, 2) },
+      { key: 'gct', label: 'GCT', help: 'gct', get: a => a.gct, fmt: a => U.fmt(a.gct, 0) },
+      { key: 'verticalOscillation', label: 'VO', help: 'vertical_oscillation', get: a => a.verticalOscillation, fmt: a => U.fmt(a.verticalOscillation, 1) },
+      { key: 'verticalRatio', label: 'VR', help: 'vertical_ratio', get: a => a.verticalRatio, fmt: a => U.fmt(a.verticalRatio, 1) },
+      { key: 'gctBalance', label: 'Bal L%', help: 'gct_balance', get: a => a.gctBalance, fmt: a => U.fmt(a.gctBalance, 1) },
+      { key: 'ascent', label: 'Asc m', help: 'elevation_gain', get: a => a.ascent, fmt: a => U.fmt(a.ascent, 0) },
+      { key: 'pc', label: 'PC', help: 'performance_condition', get: a => a.pc, fmt: a => U.signed(a.pc, 0) },
+      { key: 'recoveryH', label: 'Rec h', help: 'recovery_time', get: a => a.recoveryH, fmt: a => U.fmt(a.recoveryH, 0) },
+      { key: 'plan', label: 'Plan', help: 'compliance_score', get: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? w.score : -1; }, fmt: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? `<b style="color:${UI.scoreColor(w.score || 0)}">${U.fmt(w.score, 0)}</b>` : '<small class="muted">—</small>'; } }
     ],
     renderHistory() {
       const R = this.state.result;
@@ -2287,8 +2679,9 @@
           if (y == null) return -1;
           return (x > y ? 1 : x < y ? -1 : 0) * dir;
         });
-      $('histHead').innerHTML = `<tr>${this.historyCols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(c.label)}</th>`).join('')}</tr>`;
-      $('histHead').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+      $('histHead').innerHTML = `<tr>${this.historyCols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(c.label)}${c.help ? Help.icon(c.help) : ''}</th>`).join('')}</tr>`;
+      $('histHead').querySelectorAll('th').forEach(th => th.addEventListener('click', e => {
+        if (e.target.closest('.info-icon')) return;
         const k = th.dataset.key;
         this.state.sort = { key: k, dir: this.state.sort.key === k ? -this.state.sort.dir : -1 };
         this.renderHistory();
@@ -2302,7 +2695,7 @@
   /* =====================================================================
    * Exports / bootstrap
    * ===================================================================== */
-  const API = { CONFIG, U, CSV, Garmin, Plan, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score };
+  const API = { CONFIG, U, CSV, Garmin, Plan, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, Help };
   global.AthleteAnalyzer = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof document !== 'undefined') {

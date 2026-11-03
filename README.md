@@ -4,9 +4,10 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Dashboard layout (9 tabs) |
+| `index.html` | Dashboard layout (9 tabs + Athlete Guide) |
 | `styles.css` | Responsive dark theme |
-| `script.js` | Analysis engine + Chart.js rendering (modular, documented) |
+| `script.js` | Analysis engine + Chart.js rendering + help system (modular, documented) |
+| `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (data only) |
 | `training_plan.json` | Sample plan for an IRONMAN 70.3 athlete |
 
 ## Quick start
@@ -246,6 +247,43 @@ The radar chart combines Fitness, Freshness (100 − fatigue), Recovery, Efficie
   IF, load, loadSource, intensity, zoneTimes[5], zonesEstimated, teLabel,
   recoveryH, ef, pc, vo2, vo2Smooth, paceVariability, raw }
 ```
+
+## 6. Athlete Knowledge Center
+
+The dashboard explains itself. All of the content lives in `metrics_reference.js`: about 74 metric and concept entries plus about 33 chart guides. That file is plain JSON assigned to `window.METRICS_REFERENCE`, so it loads from `file://` without `fetch()`.
+
+* **ⓘ icons + tooltips:** KPI cards, gauges, table headers, economy cards and recovery cards each have an icon. Hovering shows a short definition, the athlete's own value with a grade (poor / average / good / excellent), and a *Learn more* link.
+* **Chart help:** the help icon and the *What am I looking at?* link are added automatically to every card that contains a chart. They open a modal covering what the chart represents, how to read it, warning signs, positive indicators and recommended actions.
+* **Smart links:** every alert, recommendation, strength, weakness, narrative analysis, trend label and modal text is scanned. Known metric names, acronyms and aliases (e.g. *cadence*, *VO2max*, *TSB*, *brick*) become clickable links.
+  * Short all-caps acronyms (`IF`, `HR`, `CSS`) are matched case-sensitively, so the word "if" is never linked.
+* **Athlete Guide:** available from the top bar or its tab, even before uploading data. It has search, category filters, and views for the metrics glossary, training glossary, acronym dictionary, Garmin terminology, triathlon terminology and the chart guide.
+
+### Adding or editing an entry (no code changes)
+```jsonc
+{
+  "id": "my_metric",                // unique key used by related_metrics and links
+  "acronym": "MM", "full_name": "My Metric", "category": "Running",
+  "type": "metric",                  // metric | score | concept (concepts appear in the Training glossary)
+  "tags": ["garmin", "triathlon"],   // drive the Garmin / Triathlon terminology views
+  "aliases": ["my metric", "mm"],    // extra words that become smart links
+  "definition": "…simple first…", "advanced": "…for experienced athletes…", "example": "…",
+  "why_it_matters": "…", "triathlon_relevance": "…", "coach_use": "…",
+  "how_it_is_calculated": "…", "recommended_range": "…",
+  "interpretation": { "poor": "…", "average": "…", "good": "…", "excellent": "…" },
+  "assessment": { "better": "higher", "bands": [40, 60, 80] },  // optional auto-grading of the athlete's value
+  "tips_to_improve": ["…"], "related_metrics": ["cadence"]
+}
+```
+`assessment.better` can take these values:
+
+| Value | Fields | How the athlete's value is graded |
+|---|---|---|
+| `higher` | `bands` | Above each threshold moves one level up (poor → average → good → excellent) |
+| `lower` | `bands` | Below each threshold moves one level up |
+| `center` | `center`, `bands` | Graded by how far the value is from `center` |
+| `range` | `ranges.excellent`, `ranges.good`, `ranges.average` | Graded by which range the value falls in |
+
+To add a chart guide, add a `charts["<canvas id>"]` entry with `title`, `represents`, `interpret`, `warning_signs`, `positive_indicators`, `actions` and `related`. To show the athlete's own value for a new metric, add one line to `UI.helpValues` in `script.js`.
 
 ## Security & privacy
 * Files are read with the `File` API and never leave the browser.

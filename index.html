@@ -6,6 +6,7 @@
   <title>Athlete Performance Analyzer</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="metrics_reference.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -28,6 +29,7 @@
           <option value="0">All</option>
         </select>
       </label>
+      <button id="btnGuide" class="btn ghost" title="Explanations of every metric, chart and training concept">📘 Athlete Guide</button>
       <button id="btnFiles" class="btn ghost" hidden>Files</button>
       <button id="btnPrint" class="btn ghost" hidden>Print / PDF</button>
     </div>
@@ -68,6 +70,7 @@
     <button class="tab" data-tab="recovery">Recovery</button>
     <button class="tab" data-tab="insights">Insights</button>
     <button class="tab" data-tab="history">History</button>
+    <button class="tab" data-tab="guide">📘 Athlete Guide</button>
   </nav>
 
   <main id="dashboard" hidden>
@@ -143,7 +146,7 @@
           <h3>Weekly compliance <small class="muted">(actual / planned)</small></h3>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Week</th><th>Phase</th><th>Start</th><th>Status</th><th>Hours</th><th>Swim km</th><th>Bike km</th><th>Run km</th><th>Load</th><th>Z1–Z2 %</th><th>Score</th></tr></thead>
+              <thead><tr><th>Week</th><th data-help-icon="base_phase">Phase</th><th>Start</th><th data-help-icon="compliance_score">Status</th><th data-help-icon="training_volume">Hours</th><th data-help-icon="swim_efficiency">Swim km</th><th data-help-icon="long_session">Bike km</th><th data-help-icon="long_session">Run km</th><th data-help-icon="training_load">Load</th><th data-help-icon="intensity_distribution">Z1–Z2 %</th><th data-help-icon="compliance_score">Score</th></tr></thead>
               <tbody id="weekTable"></tbody>
             </table>
           </div>
@@ -178,7 +181,7 @@
           <div class="chart-box tall"><canvas id="ch-workoutCmp"></canvas></div>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Date</th><th>Sport</th><th>Workout</th><th>Status</th><th>Min</th><th>Km</th><th>Pace/Speed</th><th>HR</th><th>Load</th><th>Score</th></tr></thead>
+              <thead><tr><th>Date</th><th>Sport</th><th data-help-icon="key_session">Workout</th><th data-help-icon="compliance_score">Status</th><th data-help-icon="training_volume">Min</th><th>Km</th><th data-help-icon="pace">Pace/Speed</th><th data-help-icon="hr_zones">HR</th><th data-help-icon="training_load">Load</th><th data-help-icon="compliance_score">Score</th></tr></thead>
               <tbody id="workoutTable"></tbody>
             </table>
           </div>
@@ -276,6 +279,26 @@
           </table>
         </div>
       </div>
+    </section>
+    <!-- ATHLETE GUIDE -->
+    <section class="tab-panel" data-tab="guide">
+      <div class="card guide-hero">
+        <h2>📘 Athlete Guide</h2>
+        <p class="muted">Plain-language explanations of every metric, score, chart and training concept in this dashboard — and what each one means for your Half Ironman 70.3. Click any ⓘ icon or underlined term anywhere in the app to jump straight here.</p>
+        <input id="guideSearch" type="search" placeholder="Search metrics, acronyms or concepts… (e.g. VO2max, CSS, brick, cadence)" aria-label="Search the athlete guide">
+        <div id="guideViews" class="seg" role="tablist">
+          <button type="button" data-view="all" class="active">All</button>
+          <button type="button" data-view="metrics">Metrics glossary</button>
+          <button type="button" data-view="training">Training glossary</button>
+          <button type="button" data-view="acronyms">Acronym dictionary</button>
+          <button type="button" data-view="garmin">Garmin terminology</button>
+          <button type="button" data-view="triathlon">Triathlon terminology</button>
+          <button type="button" data-view="charts">Chart guide</button>
+        </div>
+        <div id="guideCats" class="chips"></div>
+        <small id="guideCount" class="muted"></small>
+      </div>
+      <div id="guideResults" class="guide-grid"></div>
     </section>
   </main>
 
