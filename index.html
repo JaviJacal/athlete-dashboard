@@ -19,6 +19,8 @@
       </div>
     </div>
     <div class="top-actions">
+      <a class="btn ghost plan-interface-link" href="?view=plan">Plan-only interface</a>
+      <a class="btn ghost analysis-interface-link" href="index.html">Garmin analysis</a>
       <label id="windowWrap" class="select-wrap" hidden>
         <span>Window</span>
         <select id="windowSelect">
@@ -29,6 +31,7 @@
           <option value="0">All</option>
         </select>
       </label>
+      <button id="btnPlan" class="btn ghost" hidden title="Your season plan explained">🗓 Training Plan</button>
       <button id="btnGuide" class="btn ghost" title="Explanations of every metric, chart and training concept">📘 Athlete Guide</button>
       <button id="btnFiles" class="btn ghost" hidden>Files</button>
       <button id="btnPrint" class="btn ghost" hidden>Print / PDF</button>
@@ -62,6 +65,7 @@
 
   <nav id="tabs" class="tabs" hidden>
     <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="season">🗓 Training Plan</button>
     <button class="tab" data-tab="readiness">Readiness</button>
     <button class="tab" data-tab="plan">Plan vs Actual</button>
     <button class="tab" data-tab="load">Training Load</button>
@@ -280,6 +284,64 @@
         </div>
       </div>
     </section>
+    <!-- TRAINING PLAN (virtual coach) -->
+    <section class="tab-panel" data-tab="season">
+      <div id="planViewEmpty" class="card empty-state">
+        <h3>No training plan loaded</h3>
+        <p class="muted">Upload your <code>training_plan.json</code> on the start screen (button "Files") to see your season, phases and workouts explained.</p>
+      </div>
+      <div id="planView" hidden>
+        <div id="pvHeader" class="grid grid-3"></div>
+        <div class="card coach-card">
+          <h3>🧭 Your coach's answers</h3>
+          <dl id="pvCoach" class="coach-qa"></dl>
+        </div>
+        <div id="pvSummary" class="kpi-grid"></div>
+        <div class="card">
+          <h3>🗺 Your journey to race day <small class="muted">— click a phase or a week</small></h3>
+          <div id="pvTimeline"></div>
+        </div>
+        <div id="pvPhase" class="card phase-card"></div>
+        <div class="card">
+          <h3>Season overview — weekly hours &amp; load</h3>
+          <div class="chart-box"><canvas id="ch-plan-weeks"></canvas></div>
+        </div>
+        <div class="card" id="pvWeekCard">
+          <div class="card-head">
+            <h3>📅 Weekly plan explorer</h3>
+            <div class="filters">
+              <button type="button" id="pvPrev" class="btn ghost">‹ Prev</button>
+              <select id="pvWeekSelect" aria-label="Select week"></select>
+              <button type="button" id="pvNext" class="btn ghost">Next ›</button>
+              <button type="button" id="pvToday" class="btn ghost">Current week</button>
+            </div>
+          </div>
+          <div id="pvWeek"></div>
+          <div class="grid grid-2">
+            <div class="card inner"><h4>Volume by sport</h4><div class="chart-box"><canvas id="ch-week-dist"></canvas></div></div>
+            <div class="card inner"><h4>This week builds…</h4><div class="chart-box"><canvas id="ch-goal-map"></canvas></div></div>
+          </div>
+          <h3>🗒 Daily workouts</h3>
+          <div id="pvDays"></div>
+        </div>
+        <div class="card">
+          <h3>📖 What is pyramidal training?</h3>
+          <div class="grid grid-2">
+            <div id="pvPyramidText" class="pyr-text"></div>
+            <div class="card inner"><h4>The pyramid</h4><div class="chart-box tall"><canvas id="ch-pyramid"></canvas></div></div>
+          </div>
+          <div class="card inner"><h4>Training models compared with your plan</h4><div class="chart-box tall"><canvas id="ch-models"></canvas></div></div>
+        </div>
+        <div class="card">
+          <h3>🚀 Readiness journey — current state → race day</h3>
+          <div class="grid grid-2">
+            <div id="pvJourney" class="journey"></div>
+            <div class="chart-box tall"><canvas id="ch-journey"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ATHLETE GUIDE -->
     <section class="tab-panel" data-tab="guide">
       <div class="card guide-hero">

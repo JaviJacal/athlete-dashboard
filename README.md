@@ -285,6 +285,38 @@ The dashboard explains itself. All of the content lives in `metrics_reference.js
 
 To add a chart guide, add a `charts["<canvas id>"]` entry with `title`, `represents`, `interpret`, `warning_signs`, `positive_indicators`, `actions` and `related`. To show the athlete's own value for a new metric, add one line to `UI.helpValues` in `script.js`.
 
+## 7. Training Plan view (virtual coach)
+
+The **🗓 Training Plan** tab and top-bar button appear as soon as a plan is loaded. Garmin data is optional. Over `http(s)`, a `training_plan.json` next to `index.html` is loaded automatically. Under `file://` the browser blocks that, so the plan is uploaded instead.
+
+The tab contains:
+* Athlete profile, goal race and a countdown.
+* "Your coach's answers" to seven key questions.
+* Summary cards.
+* A clickable phase timeline with phase details.
+* A season chart.
+* A weekly explorer with a "why this week matters" section, key workouts, the change vs the previous week and the volume per sport.
+* Daily workout cards that explain *why* each workout is there and which race objectives it builds.
+* A pyramidal-training explainer and the readiness journey (current state → race day).
+
+**Everything is data-driven:**
+
+| Plan content | Where its explanations come from |
+|---|---|
+| Phases (matched by name, e.g. "Base 2" → base) | `phases` and `phase_keywords` in `metrics_reference.js` |
+| Workouts (`sport` + `workout_type`) | `workout_types`, falling back to `sport_defaults`. Workout entries carry the *why*, the race-day link, execution notes and `contributes_to` objectives |
+| Race objectives | `objectives` |
+| Training models and the pyramid | `training_models` |
+
+**Optional per-plan overrides (no code changes):**
+
+| Where | Fields |
+|---|---|
+| `planned_workouts[]` | `"purpose"` (custom "why"), `"contributes_to": ["half_marathon", "ftp"]` |
+| `weekly_progression[]` | `"objective"`, `"notes"` |
+
+Weeks without detailed workouts show representative sessions (long ride, long run, swim volume) derived from the weekly targets.
+
 ## Security & privacy
 * Files are read with the `File` API and never leave the browser.
 * All CSV and JSON text is HTML-escaped before it's inserted into the DOM. Files larger than 25 MB are rejected.
