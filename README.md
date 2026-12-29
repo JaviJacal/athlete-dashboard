@@ -32,6 +32,10 @@ relative, so the site works at a domain root or a subpath. Served over `http(s)`
 * `?view=plan` forces the plan-only interface (also useful locally under `file://` with a
   manually uploaded plan).
 
+GitHub Pages deployment is prepared in `.github/workflows/pages.yml`; enable it once under
+repository **Settings → Pages → Source: GitHub Actions**. Alternatively, publish from the
+`gh-pages` branch root. No build step or environment variables are required.
+
 ---
 
 ## 1. Expected Garmin CSV format

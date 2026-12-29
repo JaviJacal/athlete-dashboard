@@ -22,6 +22,8 @@ guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for stru
 | `script.js` | Analysis core + UI (single IIFE, classic script, no modules) |
 | `metrics_reference.js` | Data-only Athlete Knowledge Center content (`window.METRICS_REFERENCE`) |
 | `training_plan.json` | Sample IRONMAN 70.3 training plan / plan-schema fixture |
+| `favicon.svg` | Static site icon |
+| `.github/workflows/pages.yml` | GitHub Pages static deployment workflow |
 | `tests/regression.js` | Zero-dependency headless regression checks (Node built-ins only) |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format CSV fixture |
 | `README.md` | User/format/metric documentation (authoritative for formulas and schema) |

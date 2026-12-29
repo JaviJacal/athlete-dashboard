@@ -10,14 +10,14 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 - Session 2 (same date): added zero-dependency headless regression harness
   (`tests/regression.js`) with synthetic fixture
   (`tests/fixtures/sample_activities.csv`), and reconciled `README.md` count drift.
-  No `script.js`/`index.html`/`styles.css`/`metrics_reference.js`/`training_plan.json`
-  changes.
-- Repo started at branch `main`, clean tree, commit `6c25ae3`. Current changes are
-  uncommitted until the maintainer commits them.
+- Session 3 (same date): deployment preparation. Root HTTP URL now opens the Training Plan
+  view by default; `?view=analysis` is the full dashboard. Added `favicon.svg` and
+  `.github/workflows/pages.yml`; pushed `main` and `gh-pages` to origin. Verified locally
+  with headless Chrome desktop/mobile/subpath with no console errors.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
-- Latest feature before this work: Training Plan virtual coach view (`?view=plan`) and
-  Athlete Knowledge Center.
+- **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
+  hosting API token/CLI login is available in the environment. No live URL yet.
 
 ## Decisions made
 
@@ -32,6 +32,11 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   variant in-script.
 - Fixed README counts to measured values: 11 tabs and 102 reference entries + 39 chart
   guides; added tests files and `node tests/regression.js` to README.
+- Root static deployment behavior: over `http(s)`, no view param opens plan-only mode and
+  auto-loads `training_plan.json`; `?view=analysis` keeps full dashboard; file:// keeps
+  analysis default. Used relative asset paths everywhere; added SVG favicon.
+- Pages workflow artifact contains only static site files (`index.html`, `styles.css`,
+  `script.js`, `metrics_reference.js`, `training_plan.json`, `favicon.svg`), not tests/docs.
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
 
 ## Assumptions
@@ -48,7 +53,11 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   recorded in the repo.
 - `TODO:` Should CI (e.g. GitHub Actions) run `node tests/regression.js`? No CI exists.
 - `UNKNOWN:` Supported browser matrix / minimum browser versions.
-- `UNKNOWN:` Deployment target (local `file://`, static hosting, GitHub Pages, etc.).
+- `TODO:` **Enable hosting** — GitHub Pages is prepared but not enabled; user must choose
+  Settings → Pages → Source GitHub Actions (or `gh-pages` branch root). If repo plan lacks
+  Pages, make repo public or deploy the static files manually to Netlify/Vercel/Cloudflare.
+- `TODO:` Review `training_plan.json` privacy before making it public: it contains a named
+  athlete profile (name, age, gender, HR thresholds) already committed in the repo.
 - `TODO:` Is offline Chart.js bundling desired, or is the CDN acceptable?
 - `TODO:` Should UI/browser automation tests be added later? Current suite covers the
   headless analysis core only.
@@ -61,6 +70,10 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   - `metrics_reference.js` — data-only reference content (`window.METRICS_REFERENCE`).
   - `styles.css` — theme, responsive, `.plan-only`, print.
   - `training_plan.json` — sample plan / schema example.
+  - `favicon.svg` — relative-path site icon.
+- Deployment:
+  - `.github/workflows/pages.yml` — GitHub Pages artifact/deploy workflow.
+  - Remote branches `main` and `gh-pages` (both pushed to origin).
 - Tests:
   - `tests/regression.js` — zero-dependency headless regression checks (17 checks).
   - `tests/fixtures/sample_activities.csv` — synthetic non-sensitive fixture.
@@ -101,16 +114,21 @@ There is no test/build command.
 - Never commit real athlete CSVs, credentials or sensitive data.
 - Keep `tests/fixtures/sample_activities.csv` synthetic and non-sensitive.
 - Chart.js comes from CDN; offline environments show charts unavailable unless localized.
-- `script.js` remains unchanged by the session's test/README work; avoid unnecessary edits
-  to it when touching only docs/tests.
+- Do not attempt to print or commit credentials. GitHub SSH push works (`origin main`), but
+  HTTPS GitHub credential stored locally is invalid and Firebase login token is expired.
+- If changing static files, update/retire the `gh-pages` branch (or rely on the GitHub
+  Actions workflow, which deploys from `main` once Pages is enabled).
+- `training_plan.json` contains a demo/real named athlete profile; assess privacy before
+  exposing the site publicly.
 
 ## Next actions for the next AI partner
 
-1. Read `AGENTS.md` and `docs/ARCHITECTURE.md` before editing.
-2. Confirm with the user whether to:
-   - add CI running `node tests/regression.js`,
-   - extend regression coverage for any newly modified core rules, or
-   - implement a new feature/backlog item (not recorded in repo).
-3. After changes: run syntax checks, `node tests/regression.js`, do manual desktop + ~390 px
-   browser verification (CSV-only, CSV+plan, `?view=plan`), and update `README.md`,
-   `DEVELOPMENT_STATE.md` and `AI_HANDOVER.md`.
+1. Ask the maintainer to enable GitHub Pages (Settings → Pages → Source: GitHub Actions, or
+   deploy from `gh-pages` branch root). If unavailable on the repo plan, deploy the six
+   static files (`index.html`, `styles.css`, `script.js`, `metrics_reference.js`,
+   `training_plan.json`, `favicon.svg`) via Netlify/Vercel/Cloudflare manual upload.
+2. Verify `https://javijacal.github.io/athlete-dashboard/` on desktop and mobile after
+   deployment (root should render Training Plan; `?view=analysis` should show upload UI).
+3. Read `AGENTS.md` and `docs/ARCHITECTURE.md` before further edits; after changes run
+   syntax checks + `node tests/regression.js` + manual browser checks, and update
+   `README.md`, `DEVELOPMENT_STATE.md` and `AI_HANDOVER.md`.

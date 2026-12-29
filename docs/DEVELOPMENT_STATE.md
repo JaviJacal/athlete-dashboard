@@ -3,17 +3,21 @@
 Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [AI_HANDOVER.md](AI_HANDOVER.md) · [README.md](../README.md)
 
-Last updated: 2026-12-29 (regression harness + README drift + docs). Basis: git history on
-`main`, current files.
+Last updated: 2026-12-29 (deployment preparation + browser verification). Basis: git history
+on `main`, current files.
 
 ## Current repository state
 
-- Branch: `main`, last commit `6c25ae3` ("The 🗓 Training Plan section is built...").
-- Working tree contains uncommitted additions/updates from the current session: `AGENTS.md`,
-  `docs/`, `tests/`, and updated `README.md`.
-- Remote: `origin` → `git@github.com:JaviJacal/athlete-dashboard.git`.
-- No `package.json`, browser automation or CI configuration. A headless Node regression
-  suite now exists under `tests/`.
+- Branch: `main`, deployed content commit prep in progress; `gh-pages` branch mirrors main
+  (or is updated before push).
+- Remote: `origin` → `git@github.com:JaviJacal/athlete-dashboard.git` (private repo; SSH push
+  works from this environment, GitHub API has no valid token).
+- No `package.json`, browser automation or CI checks. A headless Node regression suite
+  exists under `tests/`. GitHub Pages deployment workflow is in `.github/workflows/pages.yml`.
+- Deployment status: **prepared, not yet live** — GitHub Pages is not enabled for the repo
+  (live URL returns 404) and no authenticated hosting CLI/token is available (`gh` absent;
+  GitHub HTTPS credentials invalid; Firebase token expired; no Netlify/Vercel/Cloudflare
+  auth).
 
 ## Completed work (from git history)
 
@@ -52,25 +56,45 @@ Last updated: 2026-12-29 (regression harness + README drift + docs). Basis: git 
    - Knowledge Center counts updated to actual: 102 entries (44 metrics, 24 concepts,
      9 dashboard scores, 5 race objectives, 20 workout types) and 39 chart guides.
    - Added `tests/` files and `node tests/regression.js` command to README.
+7. **Static deployment readiness** (current session):
+   - Root HTTP URL now opens the Training Plan view by default and auto-loads
+     `training_plan.json`; `?view=analysis` keeps the full Garmin interface; `?view=plan`
+     forces plan-only. Links updated accordingly.
+   - Added relative-path `favicon.svg` (fixes 404 console error).
+   - Added `.github/workflows/pages.yml` to deploy the static files to GitHub Pages.
+   - Pushed `main` and `gh-pages` branches to origin.
+   - Local Chrome (headless, desktop 1280×900 + mobile 390×844, root and subpath
+     `/athlete-dashboard/`) verified: plan renders (Base 1 through Taper, 46 canvases),
+     Chart.js loads, no console/network errors, no horizontal overflow.
 
 ## Work in progress
 
-- None in code; only documentation/tests/README updates from the current session are
-  uncommitted (ready for maintainer review/commit).
+- **Deployment blocked pending manual GitHub Pages enablement** (or another host auth).
+  See "Immediate next implementation step" and [AI_HANDOVER.md](AI_HANDOVER.md).
 
 ## Immediate next implementation step
 
-No product backlog is recorded in the repository. Recommended next step (evidence-based):
+**Enable hosting so the prepared site goes live** (manual, no secrets in chat/repo):
 
-1. **Extend regression coverage or add browser automation** as needed:
-   - Current suite covers the headless analysis core only; DOM rendering, tab behavior,
-     uploads and `?view=plan` are still validated manually.
-   - `UNKNOWN:` whether CI should run `tests/regression.js`; no CI config exists.
-   - `UNKNOWN:` desired next product feature; ask the maintainer.
+1. In GitHub repo Settings → Pages → Build and deployment:
+   - Source: **GitHub Actions** (runs `.github/workflows/pages.yml` from `main`), or
+   - Source: Deploy from a branch → `gh-pages` → `/ (root)`.
+   - Expected URL: `https://javijacal.github.io/athlete-dashboard/`.
+   - If the repository is private on a plan without Pages, either make the repo public
+     (after reviewing `training_plan.json` for personal data) or use Netlify/Vercel/
+     Cloudflare Pages manual upload of the static files.
+2. After Pages is enabled, re-run the workflow (or push any commit) and verify the live URL
+   on desktop and mobile.
+3. Optional next product step: ask the maintainer for the next feature/backlog item
+   (`UNKNOWN:` none recorded in repo) or add browser automation/CI for `tests/regression.js`.
 
 ## Blockers
 
-- No hard technical blockers.
+- **Deployment authentication:** GitHub Pages is not enabled and cannot be enabled without a
+  valid GitHub API token/repo admin UI; Git Credential Manager's HTTPS GitHub credential is
+  invalid (`Bad credentials`), `gh` is not installed, Firebase CLI's stored token is expired
+  (401), and no Netlify/Vercel/Cloudflare tokens or CLI logins exist. Manual hosting
+  enablement is required (see above).
 - Coverage gap: headless core regression exists, but there is still no browser automation,
   CI, or committed real-world-style CSV beyond the synthetic fixture; browser validation
   remains manual.
@@ -108,9 +132,18 @@ Performed in the current session (2026-12-29):
   headers/semicolon delimiter, load sources, indoor estimate, missing-HR fallback, zone
   estimation, reference date, analysis without plan, analysis with sample plan incl.
   weeks/compliance/dynamics/insights).
-- No browser run was performed in this pass; previous commits report manual browser testing
-  on desktop and 390 px width with both plan files, with and without CSV, no console errors
-  and no horizontal scrolling.
+- Headless Chrome local verification (Python static server, 2026-12-29):
+  - Desktop 1280×900 at `/`: plan-only view, Training Plan autoloads `training_plan.json`,
+    phases Base 1–Taper present, 46 canvases rendered, Chart.js loaded, no overflow, no
+    console/network errors.
+  - Mobile 390×844 at `/`: same content rendered, no horizontal overflow
+    (`scrollWidth = innerWidth = 390`), no console/network errors; screenshot inspected and
+    readable.
+  - Desktop 1280×900 at `/?view=analysis`: full upload/analysis interface shown, no errors.
+  - Subpath `/athlete-dashboard/` (both desktop/mobile): all assets and plan fetch work, no
+    console/network errors.
+- Public deployment NOT verified: `https://javijacal.github.io/athlete-dashboard/` returns
+  404 because Pages is not enabled in repository settings.
 
 ## Next steps
 
