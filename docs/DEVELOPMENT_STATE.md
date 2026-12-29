@@ -3,8 +3,8 @@
 Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [AI_HANDOVER.md](AI_HANDOVER.md) · [README.md](../README.md)
 
-Last updated: 2026-12-29 (deployment preparation + browser verification). Basis: git history
-on `main`, current files.
+Last updated: 2026-12-29 (Spanish/English i18n + desktop/mobile browser verification). Basis:
+git history on `main`, current files.
 
 ## Current repository state
 
@@ -76,6 +76,27 @@ on `main`, current files.
    - Updated `tests/regression.js` expectations for the demo plan's indoor speed (30) and
      recovery target (34), and updated the README plan example.
    - Force-pushed rewritten `main` and `gh-pages` to origin.
+9. **Full English/Spanish localization** (current session):
+   - Added `locales.js` (`window.APP_LOCALES`, 1007 `en` + 1007 `es` keys, parity verified),
+     `metrics_reference_es.js` (Spanish overlay for 102 metrics, 39 chart guides, 10
+     categories, 5 phase profiles, 9 objectives, 3 training models, race/recovery info,
+     localized acronym labels) and `plan_i18n_es.js` (overlay for demo plan phases, phase
+     objectives, 95 workout titles, 16 notes, 17 workout types, 8 race-target keys, gender).
+   - Added `I18N` to the DOM-free core (locale init/persistence via `localStorage`
+     `apa.locale`, `t`, `plural`, `num`, `localeTag`, plan/reference overlay helpers, status/
+     te/intensity/band/level label helpers). `U.fmt*` uses `Intl.NumberFormat`/
+     `Intl.DateTimeFormat` (`en-US`/`es-ES`).
+   - Wired all hardcoded UI, Help, PlanView, chart, tooltip, empty-state, error, history and
+     dynamic insight/section strings through the locale catalogue; added visible top-bar
+     language selector (`#langSelect`), static `data-i18n*` DOM pass, live `UI.setLocale`
+     with re-analysis of loaded CSV/plan and state/scroll preservation; added responsive
+     `.lang-wrap` styles and fixed mobile week-select overflow.
+   - Added 7 regression checks (now 24 total): catalogue parity/no-empty, all literal/static
+     keys exist, placeholder parity, locale number/date/plural/interpolation, plan overlay
+     coverage, reference overlay coverage, localized Spanish/English engine output.
+   - Updated `.github/workflows/pages.yml` artifact to include `locales.js`,
+     `metrics_reference_es.js` and `plan_i18n_es.js`; documented i18n in README §8,
+     AGENTS.md and docs.
 
 ## Work in progress
 
@@ -120,7 +141,13 @@ on `main`, current files.
 - **FTP in Training Plan view:** always shows plan targets because there is no power data
   in the current data path/plan (per commit `6c25ae3` notes).
 - **No browser automation / CI:** headless core regression exists (`tests/regression.js`),
-  but UI rendering and interactions are still verified manually.
+  but UI rendering and interactions are still verified manually. The English/Spanish browser
+  checks below were run ad hoc (headless Chrome + CDP), not committed as automation.
+- **Locale coverage:** English base content and plan schema stay unchanged; Spanish is a
+  display overlay. New plan strings must be added to `plan_i18n_es.js` (untracked plan
+  strings fall back to English). Intentionally untranslated technical terms/brands are
+  listed in README §8. `file://` blocks auto-fetch as before, so plan upload remains manual
+  there; only the locale choice is persisted (`localStorage`).
 - `UNKNOWN:` supported browser matrix beyond "a modern browser" (manual checks mentioned
   desktop and ~390 px mobile width).
 - `UNKNOWN:` deployment/hosting target (repo is currently usable as static files).
@@ -131,16 +158,17 @@ Performed in the current session (2026-12-29):
 
 - `node --version` → v22.18.0.
 - `node --check script.js`, `node --check metrics_reference.js`,
-  `node --check tests/regression.js` → pass.
+  `node --check metrics_reference_es.js`, `node --check locales.js`,
+  `node --check plan_i18n_es.js`, `node --check tests/regression.js` → pass.
 - `node -e "require('./script.js')"` → core API exports keys:
-  `CONFIG,U,CSV,Garmin,Plan,Metrics,LoadModel,Readiness,Compare,Insights,Engine,Score,Help,PlanView`.
+  `CONFIG,U,CSV,Garmin,Plan,Metrics,LoadModel,Readiness,Compare,Insights,Engine,Score,I18N,Help,PlanView`.
 - `metrics_reference.js` evaluated in a VM → `window.METRICS_REFERENCE` exposes:
   `version,categories,metrics,charts,ui_help,phase_keywords,phases,recovery_week_info,race_info,training_models,objectives,workout_types,sport_defaults`
   (102 entries: 44 metrics, 24 concepts, 9 scores, 5 objectives, 20 workout types; 39 charts).
-- `node tests/regression.js` → **17 checks passed** (core API, CSV parsing incl. Spanish
-  headers/semicolon delimiter, load sources, indoor estimate, missing-HR fallback, zone
-  estimation, reference date, analysis without plan, analysis with sample plan incl.
-  weeks/compliance/dynamics/insights).
+- `node tests/regression.js` → **24 checks passed** (the original 17 core checks plus 7 i18n
+  checks: `en`/`es` catalogue parity/no-empty values, all static/literal keys exist,
+  placeholder parity, locale number/date/plural/interpolation, plan overlay completeness,
+  reference overlay completeness, and localized Spanish/English engine output).
 - Headless Chrome local verification (Python static server, 2026-12-29):
   - Desktop 1280×900 at `/`: plan-only view, Training Plan autoloads `training_plan.json`,
     phases Base 1–Taper present, 46 canvases rendered, Chart.js loaded, no overflow, no
@@ -161,6 +189,20 @@ Performed in the current session (2026-12-29):
   `gh-pages` pushed; the old commit is no longer fetchable by SHA from the new remote.
 - Public deployment NOT verified: `https://javijacal.github.io/athlete-dashboard/` returns
   404 because Pages is not enabled in repository settings.
+- Headless Chrome (CDP) English/Spanish verification, 2026-12-29 (local static HTTP server):
+  - Desktop 1280×900 root plan-only: EN and ES render; auto-loaded JSON shows Demo Athlete;
+    live switch EN→ES updates title/HTML lang (`es`), Training Plan content, week explorer,
+    workout cards and charts; selected week preserved, scroll restored, `localStorage`
+    `apa.locale = es`; reload stays Spanish; switching back restores English. No console/page
+    errors, no failed requests, no raw translation keys/undefined/NaN, no overflow.
+  - Desktop `?view=analysis` with synthetic CSV + auto plan: all 11 tabs render; EN→ES
+    re-runs analysis, preserves active tab/plan/week, localizes KPIs, insights, sections,
+    Plan vs Actual, history columns, guide and help modal; ES tab leak scan clean; no errors.
+  - Mobile 390×844: root plan-only EN/ES and `?view=analysis` all 11 tabs in ES render with no
+    horizontal overflow (`scrollWidth = visualViewport width = 390`), language selector
+    visible, no console/page/network errors. Guide modal ES content verified (Spanish
+    heading/body; no English modal headings).
+  - Not verified live on the deployed GitHub Pages URL (Pages still not enabled).
 
 ## Next steps
 

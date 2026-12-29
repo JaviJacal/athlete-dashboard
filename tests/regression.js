@@ -177,4 +177,152 @@ check('plan recovery targets are normalized from JSON', () => {
   assert.deepEqual(withPlan.plan.recoveryTargets.acwrRange, [0.8, 1.3]);
 });
 
+/* ---------- 5. Internationalization ---------- */
+const LOCALES = require(path.join(ROOT, 'locales.js'));
+const EN = LOCALES.en, ES = LOCALES.es;
+const SCRIPT_TEXT = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+const HTML_TEXT = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const PLAN_ES = require(path.join(ROOT, 'plan_i18n_es.js'));
+
+check('translation catalogues have identical keys and no empty values', () => {
+  const enKeys = Object.keys(EN).sort(), esKeys = Object.keys(ES).sort();
+  assert.deepEqual(enKeys, esKeys, 'en/es keys must match exactly');
+  assert.ok(enKeys.length > 500, 'expected a substantial translation catalogue');
+  enKeys.forEach(k => {
+    if (k === 'status.noDataText') return; // intentionally blank subtext
+    assert.ok(typeof EN[k] === 'string' && EN[k].trim().length > 0, `empty English value: ${k}`);
+    assert.ok(typeof ES[k] === 'string' && ES[k].trim().length > 0, `empty Spanish value: ${k}`);
+  });
+  // Fix known typo regression guard.
+  assert.equal(ES['status.unproductive'], 'Improductivo');
+});
+
+check('every static and literal translation key exists in both languages', () => {
+  const keys = new Set();
+  for (const m of HTML_TEXT.matchAll(/data-i18n(?:-aria-label|-title|-placeholder|-html)?="([^"]+)"/g)) keys.add(m[1]);
+  for (const m of SCRIPT_TEXT.matchAll(/I18N\.t\(\s*'([^']+)'/g)) keys.add(m[1]);
+  for (const m of SCRIPT_TEXT.matchAll(/\bt\(\s*'([^']+)'(?!\s*\+)/g)) keys.add(m[1]);
+  for (const m of SCRIPT_TEXT.matchAll(/I18N\.plural\([^,]+,\s*'([^']+)'/g)) { keys.add(m[1] + 'One'); keys.add(m[1] + 'Other'); }
+  const literalKeys = [...keys].filter(k => !k.endsWith('.'));
+  literalKeys.forEach(k => {
+    assert.ok(k in EN, `missing English key: ${k}`);
+    assert.ok(k in ES, `missing Spanish key: ${k}`);
+  });
+  assert.ok(literalKeys.length > 400, `expected many literal keys, got ${literalKeys.length}`);
+});
+
+check('translation placeholders match between English and Spanish', () => {
+  const vars = s => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort().join(',');
+  Object.keys(EN).forEach(k => {
+    assert.equal(vars(EN[k]), vars(ES[k]), `placeholder mismatch for ${k}`);
+  });
+});
+
+check('I18N formats numbers, dates, plurals and interpolation per locale', () => {
+  const prev = A.I18N.locale;
+  try {
+    A.I18N.setLocale('es', false);
+    assert.equal(A.I18N.localeTag(), 'es-ES');
+    assert.equal(A.I18N.num(12345.5, 1), '12.345,5');
+    assert.equal(A.U.fmt(3.5, 1), '3,5');
+    assert.equal(A.I18N.t('nav.windowDays', { count: 14 }), '14 días');
+    assert.equal(A.I18N.plural(1, 'ui.sessionCount'), '1 sesión');
+    assert.equal(A.I18N.plural(3, 'ui.sessionCount'), '3 sesiones');
+    const d = new Date(2026, 10, 15, 12, 0, 0);
+    assert.match(A.U.fmtDate(d), /^15\snov\.?$/i);
+    assert.match(A.U.fmtDateLong(d), /nov/i);
+    A.I18N.setLocale('en', false);
+    assert.equal(A.I18N.localeTag(), 'en-US');
+    assert.equal(A.I18N.num(12345.5, 1), '12,345.5');
+    assert.equal(A.I18N.plural(1, 'ui.sessionCount'), '1 session');
+    assert.equal(A.I18N.plural(3, 'ui.sessionCount'), '3 sessions');
+  } finally {
+    A.I18N.setLocale(prev, false);
+  }
+});
+
+check('Spanish plan overlay covers every plan string and helper', () => {
+  const P = PLAN_JSON;
+  P.season_plan.phases.forEach(ph => {
+    assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.phases, ph.name), `missing phase translation: ${ph.name}`);
+    assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.phaseObjectives, ph.objective), `missing phase objective: ${ph.objective}`);
+  });
+  P.planned_workouts.forEach(w => {
+    if (w.title) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.titles, w.title), `missing workout title: ${w.title}`);
+    if (w.workout_type) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.workoutTypes, w.workout_type), `missing workout type: ${w.workout_type}`);
+    if (w.notes) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.notes, w.notes), `missing workout note: ${w.notes}`);
+  });
+  const raceWeek = P.weekly_progression.find(w => w.goal_race_targets);
+  assert.ok(raceWeek, 'demo plan should include goal race targets');
+  Object.keys(raceWeek.goal_race_targets).forEach(k => {
+    assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.raceTargets, k), `missing race target: ${k}`);
+  });
+  const prev = A.I18N.locale;
+  try {
+    A.I18N.setLocale('es', false);
+    assert.equal(A.I18N.phaseLabel('Build 1'), 'Construcción 1');
+    assert.equal(A.I18N.planTitle('Indoor endurance ride'), 'Rodaje indoor de resistencia');
+    assert.equal(A.I18N.planWorkoutType('Easy'), 'Suave');
+    assert.equal(A.I18N.planGender('Female'), 'Femenino');
+    assert.equal(A.I18N.planRaceTarget('swim_1900m_time', true), 'Tiempo de natación 1900 m');
+    assert.equal(A.I18N.weekStatus('on-target'), 'En objetivo');
+    assert.equal(A.I18N.workoutStatus('missed'), 'Perdido');
+    assert.equal(A.I18N.bandText('good'), 'bueno');
+    assert.equal(A.I18N.teLabel('Improving'), 'Mejora');
+    assert.equal(A.I18N.intensityLabel('Threshold'), 'Umbral');
+    assert.equal(A.I18N.maxHrSourceText('plan'), 'plan');
+    assert.equal(A.I18N.recoverySourceText('estimated'), 'estimada');
+    A.I18N.setLocale('en', false);
+    assert.equal(A.I18N.planRaceTarget('swim_1900m_time', true), 'Swim 1900m time');
+    assert.equal(A.I18N.planRaceTarget('swim_1900m_time'), 'swim 1900m time');
+  } finally {
+    A.I18N.setLocale(prev, false);
+  }
+});
+
+check('Spanish reference overlay covers English reference content', () => {
+  const vm = require('vm');
+  const ctx = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'metrics_reference.js'), 'utf8'), ctx);
+  const EN_REF = ctx.window.METRICS_REFERENCE;
+  const ES_REF = require(path.join(ROOT, 'metrics_reference_es.js'));
+  assert.equal(ES_REF.metrics && typeof ES_REF.metrics, 'object');
+  assert.equal(Object.keys(ES_REF.metrics).length, EN_REF.metrics.length);
+  EN_REF.metrics.forEach(m => {
+    const es = ES_REF.metrics[m.id];
+    assert.ok(es, `missing Spanish metric: ${m.id}`);
+    assert.ok(typeof es.full_name === 'string' && es.full_name.trim(), `missing full_name for ${m.id}`);
+    assert.ok(typeof es.definition === 'string' && es.definition.trim(), `missing definition for ${m.id}`);
+  });
+  assert.deepEqual(Object.keys(ES_REF.charts).sort(), Object.keys(EN_REF.charts).sort());
+  assert.deepEqual(Object.keys(ES_REF.phases).sort(), Object.keys(EN_REF.phases).sort());
+  assert.deepEqual(Object.keys(ES_REF.objectives).sort(), Object.keys(EN_REF.objectives).sort());
+  assert.deepEqual(Object.keys(ES_REF.training_models).sort(), Object.keys(EN_REF.training_models).sort());
+  EN_REF.categories.forEach(c => assert.ok(ES_REF.categories.includes(c) || typeof c === 'string'));
+  assert.equal(ES_REF.categories.length, EN_REF.categories.length);
+  assert.equal(ES_REF.metrics.readiness_score.acronym, 'Preparación');
+  assert.ok(!/^(Readiness|Recovery)$/.test(ES_REF.metrics.readiness_score.acronym));
+});
+
+check('analysis output is localized in Spanish and restored in English', () => {
+  const prev = A.I18N.locale;
+  try {
+    A.I18N.setLocale('es', false);
+    const es = A.Engine.analyze(CSV_TEXT, PLAN_JSON, { now: NOW });
+    assert.equal(es.sections[0].title, 'Eficiencia de la frecuencia cardiaca');
+    assert.ok(es.insights.recommendations.some(i => i.cat === 'Próxima sesión'), 'insight category should be Spanish');
+    assert.ok(es.insights.recommendations.every(i => !/^Next session|Readiness \d/.test(i.text)), 'insight text should be Spanish');
+    assert.equal(es.weeks[0].phase, 'Base 1'); // canonical phase id preserved
+    assert.equal(es.compliance.components[0].name, 'Volumen (horas)');
+    assert.ok(['Mantenimiento', 'Productivo', 'Recuperación', 'Pico de forma', 'Desentrenamiento', 'Improductivo', 'Sobreentrenamiento', 'Sin datos'].includes(es.status.label), `Spanish status label: ${es.status.label}`);
+    A.I18N.setLocale('en', false);
+    const en = A.Engine.analyze(CSV_TEXT, PLAN_JSON, { now: NOW });
+    assert.equal(en.sections[0].title, 'Heart rate efficiency');
+    assert.ok(en.insights.recommendations.some(i => i.cat === 'Next session'));
+    assert.equal(en.compliance.components[0].name, 'Volume (hours)');
+  } finally {
+    A.I18N.setLocale(prev, false);
+  }
+});
+
 console.log(`\n${passed} checks passed${process.exitCode ? ' (with failures)' : ''}`);

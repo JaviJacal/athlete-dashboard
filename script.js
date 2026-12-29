@@ -27,6 +27,120 @@
   const DAY_MS = 864e5;
 
   /* =====================================================================
+   * I18N — active locale, translations, interpolated templates, locale formatting.
+   * UI strings live in locales.js (single source of truth, en/es key parity).
+   * Spanish content overlays: metrics_reference_es.js and plan_i18n_es.js.
+   * ===================================================================== */
+  const I18N = {
+    supported: ['en', 'es'],
+    locale: 'en',
+    storageKey: 'apa.locale',
+    data: global.APP_LOCALES || (typeof require === 'function' ? require('./locales.js') : { en: {}, es: {} }),
+
+    init() {
+      let stored = null;
+      try { stored = global.localStorage && global.localStorage.getItem(this.storageKey); } catch (e) { /* storage blocked */ }
+      const nav = (global.navigator && (global.navigator.language || (global.navigator.languages && global.navigator.languages[0]))) || 'en';
+      const candidate = String(stored || nav).slice(0, 2).toLowerCase();
+      this.setLocale(this.supported.includes(candidate) ? candidate : 'en', false);
+      return this.locale;
+    },
+    setLocale(locale, persist = true) {
+      this.locale = this.supported.includes(locale) ? locale : 'en';
+      if (persist) {
+        try { global.localStorage && global.localStorage.setItem(this.storageKey, this.locale); } catch (e) { /* storage blocked */ }
+      }
+      return this.locale;
+    },
+    localeTag() { return this.locale === 'es' ? 'es-ES' : 'en-US'; },
+    has(key) {
+      const cur = this.data[this.locale] || {}, en = this.data.en || {};
+      return cur[key] != null || en[key] != null;
+    },
+    /** Template lookup with `{placeholder}` interpolation. */
+    t(key, vars) {
+      const cur = this.data[this.locale] || {}, en = this.data.en || {};
+      let s = cur[key];
+      if (s == null) s = en[key];
+      if (s == null) s = key;
+      if (vars) {
+        Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(String(vars[k])); });
+      }
+      return s;
+    },
+    /** Plural template lookup: uses `<base>One` / `<base>Other` with Intl.PluralRules. */
+    plural(n, base, vars) {
+      let cat = 'Other';
+      try { cat = new Intl.PluralRules(this.localeTag()).select(n) === 'one' ? 'One' : 'Other'; } catch (e) { /* fallback */ }
+      return this.t(base + cat, Object.assign({ count: n }, vars || {}));
+    },
+    /** Localized number formatting (decimal and thousands separators). */
+    num(v, d = 0) {
+      if (v == null || !isFinite(v)) return '—';
+      try {
+        return new Intl.NumberFormat(this.localeTag(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(+v);
+      } catch (e) {
+        return (+v).toFixed(d);
+      }
+    },
+    planOverlay() {
+      if (global.PLAN_I18N_ES) return global.PLAN_I18N_ES;
+      if (typeof require === 'function') {
+        try { return require('./plan_i18n_es.js'); } catch (e) { /* optional overlay */ }
+      }
+      return null;
+    },
+    plan(kind, value) {
+      if (value == null) return value;
+      if (this.locale !== 'es') return value;
+      const overlay = this.planOverlay();
+      return overlay && overlay[kind] && overlay[kind][value] != null ? overlay[kind][value] : value;
+    },
+    refOverlay() {
+      if (global.METRICS_REFERENCE_ES) return global.METRICS_REFERENCE_ES;
+      if (typeof require === 'function') {
+        try { return require('./metrics_reference_es.js'); } catch (e) { /* optional overlay */ }
+      }
+      return null;
+    },
+    phaseLabel(name) { return this.plan('phases', name) || name; },
+    phaseObjective(text) { return this.plan('phaseObjectives', text) || text; },
+    planObjective(text) { return this.plan('phaseObjectives', text) || text; },
+    planTitle(text) { return this.plan('titles', text) || text; },
+    planNote(text) { return this.plan('notes', text) || text; },
+    planWorkoutType(text) { return this.plan('workoutTypes', text) || text; },
+    planRaceTarget(key, capitalize = false) {
+      if (this.locale === 'es') {
+        const overlay = this.planOverlay();
+        if (overlay && overlay.raceTargets && overlay.raceTargets[key] != null) return overlay.raceTargets[key];
+      }
+      const s = String(key).replace(/_/g, ' ');
+      return capitalize ? s.replace(/^\w/, c => c.toUpperCase()) : s;
+    },
+    planGender(value) { return this.plan('athleteGender', value) || value; },
+    planAthleteName(value) { return this.plan('athleteName', value) || value; },
+    teLabel(label) {
+      const map = { 'No benefit': 'noBenefit', 'Recovery': 'recovery', 'Maintaining': 'maintaining', 'Improving': 'improving', 'Highly improving': 'highlyImproving', 'Overreaching': 'overreaching' };
+      return map[label] ? this.t('te.' + map[label]) : label;
+    },
+    intensityLabel(label) { return this.t('intensity.' + label); },
+    maxHrSourceText(src) { return this.t('value.maxHrSource.' + src); },
+    loadSourceText(src) { return this.t('value.loadSource.' + src); },
+    recoverySourceText(src) { return this.t('value.recoverySource.' + src); },
+    weekStatus(status) {
+      const map = { over: 'over', under: 'under', 'on-target': 'onTarget', 'in-progress': 'inProgress', 'n/a': 'na' };
+      return this.t('weekStatus.' + (map[status] || 'na'));
+    },
+    workoutStatus(status) {
+      const map = { completed: 'completed', partial: 'partial', 'off-target': 'offTarget', missed: 'missed', upcoming: 'upcoming', today: 'today' };
+      return this.t('workoutStatus.' + (map[status] || 'upcoming'));
+    },
+    bandText(band) { return band ? this.t('band.' + band) : this.t('band.na'); },
+    levelText(level) { return this.t('level.' + level); },
+    validCount(m, n, oneKey, otherKey) { return m === 1 ? this.t(oneKey, { count: m }) : this.t(otherKey, { count: m }); }
+  };
+
+  /* =====================================================================
    * CONFIG
    * ===================================================================== */
   const CONFIG = {
@@ -46,14 +160,21 @@
     defaultRecoveryTargets: { maxAvgRecoveryHours: 36, acwrRange: [0.8, 1.3], tsbRange: [-30, 5], minRestDays: 1 },
     // Running dynamics: Garmin colour-band thresholds and scoring scales
     dynamics: {
-      avgCadence:          { label: 'Cadence', unit: 'spm', target: 'cadence', better: 'higher', scale: 20, bands: [153, 164, 174, 183], decimals: 0 },
-      strideLength:        { label: 'Stride length', unit: 'm', target: 'stride', better: 'higher', scale: 0.25, decimals: 2 },
-      gct:                 { label: 'Ground contact time', unit: 'ms', target: 'gct', better: 'lower', scale: 60, bands: [208, 240, 272, 305], decimals: 0 },
-      verticalOscillation: { label: 'Vertical oscillation', unit: 'cm', target: 'vo', better: 'lower', scale: 3, bands: [6.4, 8.1, 9.7, 11.5], decimals: 1 },
-      verticalRatio:       { label: 'Vertical ratio', unit: '%', target: 'vr', better: 'lower', scale: 3, bands: [6.1, 7.4, 8.6, 10.1], decimals: 1 },
-      gctBalance:          { label: 'GCT balance (left)', unit: '%', target: 'gctBalance', better: 'center', scale: 3, decimals: 1 }
+      avgCadence:          { get label() { return I18N.t('dyn.avgCadence'); }, unit: 'spm', target: 'cadence', better: 'higher', scale: 20, bands: [153, 164, 174, 183], decimals: 0 },
+      strideLength:        { get label() { return I18N.t('dyn.strideLength'); }, unit: 'm', target: 'stride', better: 'higher', scale: 0.25, decimals: 2 },
+      gct:                 { get label() { return I18N.t('dyn.gct'); }, unit: 'ms', target: 'gct', better: 'lower', scale: 60, bands: [208, 240, 272, 305], decimals: 0 },
+      verticalOscillation: { get label() { return I18N.t('dyn.verticalOscillation'); }, unit: 'cm', target: 'vo', better: 'lower', scale: 3, bands: [6.4, 8.1, 9.7, 11.5], decimals: 1 },
+      verticalRatio:       { get label() { return I18N.t('dyn.verticalRatio'); }, unit: '%', target: 'vr', better: 'lower', scale: 3, bands: [6.1, 7.4, 8.6, 10.1], decimals: 1 },
+      gctBalance:          { get label() { return I18N.t('dyn.gctBalance'); }, unit: '%', target: 'gctBalance', better: 'center', scale: 3, decimals: 1 }
     },
-    sportLabels: { run: 'Run', bike: 'Bike', swim: 'Swim', strength: 'Strength', hike: 'Hike/Walk', other: 'Other' },
+    sportLabels: {
+      get run() { return I18N.t('sport.run'); },
+      get bike() { return I18N.t('sport.bike'); },
+      get swim() { return I18N.t('sport.swim'); },
+      get strength() { return I18N.t('sport.strength'); },
+      get hike() { return I18N.t('sport.hike'); },
+      get other() { return I18N.t('sport.other'); }
+    },
     sportColors: { run: '#f87171', bike: '#60a5fa', swim: '#34d399', strength: '#fbbf24', hike: '#a78bfa', other: '#94a3b8' },
     zoneColors: ['#7dd3fc', '#34d399', '#facc15', '#fb923c', '#ef4444']
   };
@@ -110,22 +231,22 @@
     endOfDay(d) { const x = new Date(d); x.setHours(23, 59, 59, 999); return x; },
     addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; },
     dayKey(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; },
-    fmtDate(d) { return d ? d.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }) : '—'; },
-    fmtDateLong(d) { return d ? d.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) : '—'; },
+    fmtDate(d) { return d ? d.toLocaleDateString(I18N.localeTag(), { day: '2-digit', month: 'short' }) : '—'; },
+    fmtDateLong(d) { return d ? d.toLocaleDateString(I18N.localeTag(), { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) : '—'; },
     fmtHMS(sec) {
       if (sec == null || !isFinite(sec)) return '—';
       sec = Math.round(sec);
       const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
       return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
     },
-    fmtHours(sec) { return sec == null ? '—' : `${(sec / 3600).toFixed(1)} h`; },
+    fmtHours(sec) { return sec == null || !isFinite(sec) ? '—' : `${I18N.num(sec / 3600, 1)} ${I18N.t('unit.h')}`; },
     fmtPace(sec) {
       if (sec == null || !isFinite(sec) || sec <= 0) return '—';
       sec = Math.round(sec);
       return `${Math.floor(sec / 60)}:${pad2(sec % 60)}`;
     },
-    fmt(v, d = 0, unit = '') { return v == null || !isFinite(v) ? '—' : `${(+v).toFixed(d)}${unit}`; },
-    signed(v, d = 0) { return v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}`; },
+    fmt(v, d = 0, unit = '') { return v == null || !isFinite(v) ? '—' : `${I18N.num(v, d)}${unit}`; },
+    signed(v, d = 0) { return v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${I18N.num(v, d)}`; },
     clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); },
     valid(arr) { return arr.filter(v => v != null && isFinite(v)); },
     sum(arr) { return arr.reduce((s, v) => s + (v != null && isFinite(v) ? v : 0), 0); },
@@ -296,11 +417,11 @@
     },
     parse(text) {
       const rows = CSV.parse(text);
-      if (rows.length < 2) throw new Error('The CSV file contains no activity rows.');
+      if (rows.length < 2) throw new Error(I18N.t('error.csvNoRows'));
       const headers = rows[0].map(h => h.trim());
       const map = this.buildColumnMap(headers);
       if (map.date == null || (map.type == null && map.title == null)) {
-        throw new Error('Unrecognised CSV: expected a Garmin Connect "Activities" export with at least Date and Activity Type columns.');
+        throw new Error(I18N.t('error.csvUnrecognised'));
       }
       const mapped = new Set(Object.values(map));
       const unmapped = headers.filter((_, i) => !mapped.has(i));
@@ -476,7 +597,7 @@
       return series[series.length - 1].value;
     },
     normalize(json) {
-      if (!json || typeof json !== 'object') throw new Error('Training plan must be a JSON object.');
+      if (!json || typeof json !== 'object') throw new Error(I18N.t('error.planNotObject'));
       const plan = this.empty();
       plan.hasPlan = true;
       const sp = json.season_plan || {};
@@ -549,7 +670,7 @@
           date: U.parseDate(w.date),
           sport: Garmin.classifySport(w.sport || w.type || ''),
           type: w.workout_type || w.type || '',
-          title: w.title || w.workout_type || w.sport || 'Workout',
+          title: w.title || w.workout_type || w.sport || I18N.t('plan.workoutFallback'),
           durationMin: U.num(w.duration_min),
           distanceKm: U.num(w.distance_km),
           paceRange: U.range(w.pace_range),
@@ -728,23 +849,24 @@
     /** Garmin-like training status from load dynamics and efficiency trend. */
     status(lm, i, efSlope) {
       const d = lm.days[i];
-      if (!d) return { label: 'No data', cls: 'info', text: '' };
+      const st = (key, cls, textKey) => ({ label: I18N.t('status.' + key), cls, text: I18N.t(textKey) });
+      if (!d) return st('noData', 'info', 'status.noDataText');
       const prev = lm.days[Math.max(0, i - 7)];
       const ctlDelta = d.ctl - prev.ctl;
-      if (d.acute7 === 0) return { label: 'Detraining', cls: 'bad', text: 'No training load in the last 7 days.' };
-      if (d.acwr != null && d.acwr > 1.5) return { label: 'Overreaching', cls: 'bad', text: 'Acute load far above chronic load.' };
+      if (d.acute7 === 0) return st('detraining', 'bad', 'status.noLoad7');
+      if (d.acwr != null && d.acwr > 1.5) return st('overreaching', 'bad', 'status.overreachingText');
       if (d.acwr != null && d.acwr < 0.8) {
         return ctlDelta < 0
-          ? { label: 'Detraining', cls: 'warn', text: 'Load dropped well below usual levels; fitness is declining.' }
-          : { label: 'Recovery', cls: 'info', text: 'Lighter load allows the body to recover.' };
+          ? st('detraining', 'warn', 'status.detrainingText')
+          : st('recovery', 'info', 'status.recoveryText');
       }
       if (ctlDelta > 0.5) {
         return efSlope != null && efSlope < 0
-          ? { label: 'Unproductive', cls: 'warn', text: 'Load rising but aerobic efficiency declining — possible fatigue.' }
-          : { label: 'Productive', cls: 'good', text: 'Fitness increasing with current load.' };
+          ? st('unproductive', 'warn', 'status.unproductiveText')
+          : st('productive', 'good', 'status.productiveText');
       }
-      if (d.tsb > 5 && efSlope > 0) return { label: 'Peaking', cls: 'good', text: 'Fresh and efficient — ideal race condition.' };
-      return { label: 'Maintaining', cls: 'info', text: 'Current load maintains fitness.' };
+      if (d.tsb > 5 && efSlope > 0) return st('peaking', 'good', 'status.peakingText');
+      return st('maintaining', 'info', 'status.maintainingText');
     }
   };
 
@@ -786,13 +908,13 @@
       return lm.days.slice(start).map((_, k) => this.at(lm, start + k, ctx));
     },
     label(score) {
-      if (score >= 75) return { label: 'High', cls: 'good', advice: 'Ready for a key session (intervals, long workout or race-pace work).' };
-      if (score >= 55) return { label: 'Moderate', cls: 'info', advice: 'Normal training is fine; keep intensity controlled.' };
-      if (score >= 35) return { label: 'Low', cls: 'warn', advice: 'Prefer an easy aerobic session (Z1–Z2) or technique work.' };
-      return { label: 'Very low', cls: 'bad', advice: 'Take a rest day or active recovery only.' };
+      if (score >= 75) return { label: I18N.t('readiness.labelHigh'), cls: 'good', advice: I18N.t('readiness.adviceHigh') };
+      if (score >= 55) return { label: I18N.t('readiness.labelModerate'), cls: 'info', advice: I18N.t('readiness.adviceModerate') };
+      if (score >= 35) return { label: I18N.t('readiness.labelLow'), cls: 'warn', advice: I18N.t('readiness.adviceLow') };
+      return { label: I18N.t('readiness.labelVeryLow'), cls: 'bad', advice: I18N.t('readiness.adviceVeryLow') };
     },
     riskLabel(r) {
-      return r >= 60 ? { label: 'High', cls: 'bad' } : r >= 35 ? { label: 'Moderate', cls: 'warn' } : { label: 'Low', cls: 'good' };
+      return r >= 60 ? { label: I18N.t('readiness.labelHigh'), cls: 'bad' } : r >= 35 ? { label: I18N.t('readiness.labelModerate'), cls: 'warn' } : { label: I18N.t('readiness.labelLow'), cls: 'good' };
     }
   };
 
@@ -1041,13 +1163,13 @@
       const wavgMany = keys => U.wmean(weeks.map(w => U.mean(keys.map(k => w.scores[k]))), weeks.map(w => w.frac));
       const judged = workouts.list.filter(w => !['upcoming', 'today'].includes(w.status));
       const comps = [
-        { name: 'Volume (hours)', score: wavg('hours'), weight: 0.20 },
-        { name: 'Distance by sport', score: wavgMany(['swim', 'bike', 'run', 'longRide', 'longRun']), weight: 0.15 },
-        { name: 'Training load', score: wavg('load'), weight: 0.20 },
-        { name: 'Intensity distribution', score: wavg('zones'), weight: 0.15 },
-        { name: 'Workout execution', score: judged.length ? U.mean(judged.map(w => (w.actual ? w.score : 0))) : null, weight: 0.15 },
-        { name: 'Recovery targets', score: wavg('recovery'), weight: 0.10 },
-        { name: 'Running dynamics', score: dyn.score, weight: 0.05 }
+        { name: I18N.t('compliance.volumeHours'), score: wavg('hours'), weight: 0.20 },
+        { name: I18N.t('compliance.distanceBySport'), score: wavgMany(['swim', 'bike', 'run', 'longRide', 'longRun']), weight: 0.15 },
+        { name: I18N.t('compliance.trainingLoad'), score: wavg('load'), weight: 0.20 },
+        { name: I18N.t('compliance.intensityDistribution'), score: wavg('zones'), weight: 0.15 },
+        { name: I18N.t('compliance.workoutExecution'), score: judged.length ? U.mean(judged.map(w => (w.actual ? w.score : 0))) : null, weight: 0.15 },
+        { name: I18N.t('compliance.recoveryTargets'), score: wavg('recovery'), weight: 0.10 },
+        { name: I18N.t('compliance.runningDynamics'), score: dyn.score, weight: 0.05 }
       ];
       const valid = comps.filter(c => c.score != null);
       const score = valid.length ? U.wmean(valid.map(c => c.score), valid.map(c => c.weight)) : null;
@@ -1059,29 +1181,29 @@
    * Insights — trends and coaching rules
    * ===================================================================== */
   const TREND_DEFS = [
-    { key: 'paceSec', label: 'Run pace', sport: 'run', better: 'lower', eps: 2, fmt: v => `${U.fmtPace(v)} /km`, unit: 's/km' },
-    { key: 'avgHr', label: 'Run avg HR', sport: 'run', better: 'neutral', eps: 1, fmt: v => U.fmt(v, 0, ' bpm'), unit: 'bpm' },
-    { key: 'ef', label: 'Efficiency factor (m/min/bpm)', sport: 'run', better: 'higher', eps: 0.01, fmt: v => U.fmt(v, 2), unit: '', d: 3 },
-    { key: 'pc', label: 'Performance condition', sport: 'run', better: 'higher', eps: 1, fmt: v => U.signed(v, 0), unit: '' },
-    { key: 'vo2', label: 'VO2max (est.)', sport: 'run', better: 'higher', eps: 0.3, fmt: v => U.fmt(v, 1), unit: '', d: 1 },
-    { key: 'avgCadence', label: 'Run cadence', sport: 'run', better: 'higher', eps: 0.5, fmt: v => U.fmt(v, 0, ' spm'), unit: 'spm', d: 1 },
-    { key: 'strideLength', label: 'Stride length', sport: 'run', better: 'higher', eps: 0.01, fmt: v => U.fmt(v, 2, ' m'), unit: 'm', d: 3 },
-    { key: 'gct', label: 'Ground contact time', sport: 'run', better: 'lower', eps: 2, fmt: v => U.fmt(v, 0, ' ms'), unit: 'ms', d: 1 },
-    { key: 'verticalOscillation', label: 'Vertical oscillation', sport: 'run', better: 'lower', eps: 0.1, fmt: v => U.fmt(v, 1, ' cm'), unit: 'cm', d: 2 },
-    { key: 'verticalRatio', label: 'Vertical ratio', sport: 'run', better: 'lower', eps: 0.1, fmt: v => U.fmt(v, 1, ' %'), unit: '%', d: 2 },
-    { key: 'paceSec', label: 'Swim pace', sport: 'swim', better: 'lower', eps: 1, fmt: v => `${U.fmtPace(v)} /100m`, unit: 's/100m' },
-    { key: 'avgSwolf', label: 'Swim SWOLF', sport: 'swim', better: 'lower', eps: 0.3, fmt: v => U.fmt(v, 0), unit: '', d: 1 },
-    { key: 'avgHr', label: 'Bike avg HR', sport: 'bike', better: 'neutral', eps: 1, fmt: v => U.fmt(v, 0, ' bpm'), unit: 'bpm' },
-    { key: 'aerobicTE', label: 'Aerobic TE (all)', sport: null, better: 'neutral', eps: 0.1, fmt: v => U.fmt(v, 1), unit: '', d: 2 }
+    { key: 'paceSec', get label() { return I18N.t('trend.runPace'); }, sport: 'run', better: 'lower', eps: 2, fmt: v => `${U.fmtPace(v)} ${I18N.t('unit.perKm')}`, get unit() { return I18N.t('unit.sPerKm'); } },
+    { key: 'avgHr', get label() { return I18N.t('trend.runAvgHr'); }, sport: 'run', better: 'neutral', eps: 1, fmt: v => U.fmt(v, 0, ` ${I18N.t('unit.bpm')}`), get unit() { return I18N.t('unit.bpm'); } },
+    { key: 'ef', get label() { return I18N.t('trend.ef'); }, sport: 'run', better: 'higher', eps: 0.01, fmt: v => U.fmt(v, 2), get unit() { return ''; }, d: 3 },
+    { key: 'pc', get label() { return I18N.t('trend.pc'); }, sport: 'run', better: 'higher', eps: 1, fmt: v => U.signed(v, 0), get unit() { return ''; } },
+    { key: 'vo2', get label() { return I18N.t('trend.vo2'); }, sport: 'run', better: 'higher', eps: 0.3, fmt: v => U.fmt(v, 1), get unit() { return ''; }, d: 1 },
+    { key: 'avgCadence', get label() { return I18N.t('trend.runCadence'); }, sport: 'run', better: 'higher', eps: 0.5, fmt: v => U.fmt(v, 0, ` ${I18N.t('unit.spm')}`), get unit() { return I18N.t('unit.spm'); }, d: 1 },
+    { key: 'strideLength', get label() { return I18N.t('trend.strideLength'); }, sport: 'run', better: 'higher', eps: 0.01, fmt: v => U.fmt(v, 2, ` ${I18N.t('unit.m')}`), get unit() { return I18N.t('unit.m'); }, d: 3 },
+    { key: 'gct', get label() { return I18N.t('trend.gct'); }, sport: 'run', better: 'lower', eps: 2, fmt: v => U.fmt(v, 0, ` ${I18N.t('unit.ms')}`), get unit() { return I18N.t('unit.ms'); }, d: 1 },
+    { key: 'verticalOscillation', get label() { return I18N.t('trend.verticalOscillation'); }, sport: 'run', better: 'lower', eps: 0.1, fmt: v => U.fmt(v, 1, ` ${I18N.t('unit.cm')}`), get unit() { return I18N.t('unit.cm'); }, d: 2 },
+    { key: 'verticalRatio', get label() { return I18N.t('trend.verticalRatio'); }, sport: 'run', better: 'lower', eps: 0.1, fmt: v => U.fmt(v, 1, ` ${I18N.t('unit.percent')}`), get unit() { return I18N.t('unit.percent'); }, d: 2 },
+    { key: 'paceSec', get label() { return I18N.t('trend.swimPace'); }, sport: 'swim', better: 'lower', eps: 1, fmt: v => `${U.fmtPace(v)} ${I18N.t('unit.per100m')}`, get unit() { return I18N.t('unit.sPer100m'); } },
+    { key: 'avgSwolf', get label() { return I18N.t('trend.swolf'); }, sport: 'swim', better: 'lower', eps: 0.3, fmt: v => U.fmt(v, 0), get unit() { return ''; }, d: 1 },
+    { key: 'avgHr', get label() { return I18N.t('trend.bikeAvgHr'); }, sport: 'bike', better: 'neutral', eps: 1, fmt: v => U.fmt(v, 0, ` ${I18N.t('unit.bpm')}`), get unit() { return I18N.t('unit.bpm'); } },
+    { key: 'aerobicTE', get label() { return I18N.t('trend.aerobicTE'); }, sport: null, better: 'neutral', eps: 0.1, fmt: v => U.fmt(v, 1), get unit() { return ''; }, d: 2 }
   ];
 
   const ECONOMY_TIPS = {
-    avgCadence: t => `Raise cadence gradually toward ${t || 178} spm (+3–5 % per block): metronome runs, 6–8 × 20 s strides, short hill reps.`,
-    strideLength: () => 'Develop stride length via power, not over-striding: hill sprints, bounding, glute/hip-extensor strength and hip-flexor mobility.',
-    gct: t => `Reduce ground contact time${t ? ` toward ${t} ms` : ''}: plyometrics (pogo jumps, skipping, line hops) 2×/week and calf/foot strength.`,
-    verticalOscillation: t => `Lower vertical oscillation${t ? ` toward ${t} cm` : ''}: A/B-skips, core stability, cue "run forward, not up".`,
-    verticalRatio: t => `Improve vertical ratio${t ? ` toward ${t} %` : ''}: combine cadence work with reduced bounce; strides at race pace focusing on smooth hips.`,
-    gctBalance: () => 'Ground-contact asymmetry detected: add single-leg strength (split squats, step-ups, single-leg RDL) and monitor for niggles.'
+    avgCadence: t => I18N.t('tip.cadenceTarget', { target: I18N.num(t || 178, 0) }),
+    strideLength: () => I18N.t('tip.stride'),
+    gct: t => (t ? I18N.t('tip.gctTarget', { target: I18N.num(t, 0) }) : I18N.t('tip.gct')),
+    verticalOscillation: t => (t ? I18N.t('tip.voTarget', { target: I18N.num(t, 0) }) : I18N.t('tip.verticalOscillation')),
+    verticalRatio: t => (t ? I18N.t('tip.vrTarget', { target: I18N.num(t, 1) }) : I18N.t('tip.verticalRatio')),
+    gctBalance: () => I18N.t('tip.balance')
   };
 
   const Insights = {
@@ -1107,61 +1229,65 @@
 
     generate(R) {
       const out = { alerts: [], strengths: [], weaknesses: [], recommendations: [] };
-      const add = (list, cat, text) => out[list].push({ cat, text });
+      const t = (k, v) => I18N.t(k, v);
+      const cat = k => t('insightCat.' + k);
+      const add = (list, catKey, text) => out[list].push({ cat: cat(catKey), text });
       const { weeks, workouts, readinessNow, lastDay, dyn, trends, acts, profile, plan, ref, status } = R;
       const tr = (key, sport) => trends.find(t => t.key === key && t.sport === sport);
       const runs = acts.filter(a => a.sport === 'run' && a.date <= ref);
       const recent = acts.filter(a => a.date > U.addDays(ref, -28) && a.date <= ref);
-      const pct = v => `${Math.round(v * 100)} %`;
+      const pct = v => `${I18N.num(Math.round(v * 100), 0)} ${t('unit.percent')}`;
+      const sportLower = s => t('sportLower.' + s);
 
       // --- Readiness & load safety
       if (readinessNow) {
         const rl = Readiness.label(readinessNow.readiness);
-        add('recommendations', 'Next session', `Readiness ${Math.round(readinessNow.readiness)}/100 (${rl.label}): ${rl.advice}`);
-        if (readinessNow.risk >= 60) add('alerts', 'Overtraining', `Overtraining risk is high (${Math.round(readinessNow.risk)}/100). Reduce volume 30–40 % for 3–5 days.`);
+        add('recommendations', 'nextSession', t('insight.readiness', { score: I18N.num(Math.round(readinessNow.readiness), 0), label: rl.label, advice: rl.advice }));
+        if (readinessNow.risk >= 60) add('alerts', 'overtraining', t('insight.overtrainingAlert', { score: I18N.num(Math.round(readinessNow.risk), 0) }));
       }
       if (lastDay) {
         if (lastDay.acwr != null) {
-          if (lastDay.acwr > 1.5) add('alerts', 'Load spike', `Acute:chronic workload ratio ${lastDay.acwr.toFixed(2)} (> 1.5) — injury risk zone. Cap this week's load.`);
-          else if (lastDay.acwr > 1.3) add('weaknesses', 'Load ramp', `ACWR ${lastDay.acwr.toFixed(2)} is above the 0.8–1.3 sweet spot; load is ramping quickly.`);
-          else if (lastDay.acwr < 0.8) add('weaknesses', 'Undertraining', `ACWR ${lastDay.acwr.toFixed(2)} (< 0.8): recent load well below your usual — fitness may stagnate.`);
-          else add('strengths', 'Load management', `ACWR ${lastDay.acwr.toFixed(2)} sits in the 0.8–1.3 sweet spot — progression is well controlled.`);
+          const acwr = I18N.num(lastDay.acwr, 2);
+          if (lastDay.acwr > 1.5) add('alerts', 'loadSpike', t('insight.acwrSpike', { acwr }));
+          else if (lastDay.acwr > 1.3) add('weaknesses', 'loadRamp', t('insight.acwrRamp', { acwr }));
+          else if (lastDay.acwr < 0.8) add('weaknesses', 'undertraining', t('insight.acwrUnder', { acwr }));
+          else add('strengths', 'loadManagement', t('insight.acwrGood', { acwr }));
         }
-        if (lastDay.tsb < -30) add('alerts', 'Fatigue', `Form (TSB) is ${lastDay.tsb.toFixed(0)} — deep fatigue. Schedule recovery before the next key session.`);
-        else if (lastDay.tsb > 15 && !weeks.some(w => w.inProgress && w.plan.raceWeek)) add('weaknesses', 'Freshness', `Form (TSB) +${lastDay.tsb.toFixed(0)}: very fresh, training stimulus may be insufficient.`);
+        if (lastDay.tsb < -30) add('alerts', 'fatigue', t('insight.tsbDeep', { tsb: I18N.num(lastDay.tsb, 0) }));
+        else if (lastDay.tsb > 15 && !weeks.some(w => w.inProgress && w.plan.raceWeek)) add('weaknesses', 'freshness', t('insight.tsbFresh', { tsb: I18N.num(lastDay.tsb, 0) }));
         if (lastDay.monotony != null && lastDay.monotony > 2) {
-          add('weaknesses', 'Monotony', `Training monotony ${lastDay.monotony.toFixed(1)} (> 2.0): days are too similar.`);
-          add('recommendations', 'Variation', 'Alternate hard and easy days and include at least one full rest or very easy day per week to reduce monotony.');
+          add('weaknesses', 'monotony', t('insight.monotony', { value: I18N.num(lastDay.monotony, 1) }));
+          add('recommendations', 'variation', t('insight.monotonyRec'));
         }
-        if (lastDay.recoveryRemaining > 24) add('recommendations', 'Recovery', `Estimated ${Math.round(lastDay.recoveryRemaining)} h of recovery remaining — keep the next 24 h easy.`);
+        if (lastDay.recoveryRemaining > 24) add('recommendations', 'recovery', t('insight.recoveryRemaining', { hours: I18N.num(Math.round(lastDay.recoveryRemaining), 0) }));
       }
-      if (status && status.cls === 'bad') add('alerts', 'Training status', `${status.label}: ${status.text}`);
+      if (status && status.cls === 'bad') add('alerts', 'trainingStatus', t('insight.statusAlert', { label: status.label, text: status.text }));
 
       // --- Plan compliance (weekly)
       const full = weeks.filter(w => !w.inProgress);
       full.forEach(w => {
-        if (w.status === 'over') add('weaknesses', 'Volume', `Week ${w.week}: ${pct(w.ratio)} of planned volume/load — exceeding the plan raises fatigue.`);
-        if (w.status === 'under') add('weaknesses', 'Volume', `Week ${w.week}: only ${pct(w.ratio)} of planned volume/load.`);
+        if (w.status === 'over') add('weaknesses', 'volume', t('insight.weekOver', { week: w.week, pct: pct(w.ratio) }));
+        if (w.status === 'under') add('weaknesses', 'volume', t('insight.weekUnder', { week: w.week, pct: pct(w.ratio) }));
         if (w.plan.longRunKm && w.actual.longRunKm < w.plan.longRunKm * 0.9) {
-          add('weaknesses', 'Long run', `Week ${w.week}: long run ${w.actual.longRunKm.toFixed(1)} km vs ${w.plan.longRunKm} km planned.`);
+          add('weaknesses', 'longRun', t('insight.longRunShort', { week: w.week, actual: I18N.num(w.actual.longRunKm, 1), planned: I18N.num(w.plan.longRunKm, 0) }));
         }
         if (w.plan.longRideKm && w.actual.longRideKm < w.plan.longRideKm * 0.9) {
-          add('weaknesses', 'Long ride', `Week ${w.week}: longest ride ${w.actual.longRideKm.toFixed(0)} km vs ${w.plan.longRideKm} km planned.`);
+          add('weaknesses', 'longRide', t('insight.longRideShort', { week: w.week, actual: I18N.num(w.actual.longRideKm, 0), planned: I18N.num(w.plan.longRideKm, 0) }));
         } else if (w.plan.longRideKm && w.actual.longRideKm > w.plan.longRideKm * 1.2) {
-          add('weaknesses', 'Long ride', `Week ${w.week}: longest ride ${w.actual.longRideKm.toFixed(0)} km exceeded the planned ${w.plan.longRideKm} km by ${pct(w.actual.longRideKm / w.plan.longRideKm - 1)}.`);
+          add('weaknesses', 'longRide', t('insight.longRideOver', { week: w.week, actual: I18N.num(w.actual.longRideKm, 0), planned: I18N.num(w.plan.longRideKm, 0), pct: pct(w.actual.longRideKm / w.plan.longRideKm - 1) }));
         }
       });
-      if (full.length && full.every(w => w.status === 'on-target')) add('strengths', 'Consistency', 'Every completed week landed within ±15 % of the planned volume/load.');
+      if (full.length && full.every(w => w.status === 'on-target')) add('strengths', 'consistency', t('insight.consistencyAll'));
       if (weeks.length) {
         ['swim', 'bike', 'run'].forEach(s => {
           const a = U.sum(weeks.map(w => w.actual[s + 'Km'])), p = U.sum(weeks.map(w => w.planned[s + 'Km']));
           if (!p) return;
-          const r = a / p, lbl = CONFIG.sportLabels[s];
+          const r = a / p, lbl = CONFIG.sportLabels[s], sl = sportLower(s);
           if (r < 0.8) {
-            add('weaknesses', `${lbl} volume`, `${lbl} distance is ${pct(r)} of plan (${a.toFixed(1)} / ${p.toFixed(1)} km).`);
-            add('recommendations', `${lbl} volume`, `Prioritise ${lbl.toLowerCase()} sessions: reach ≥ 90 % of the planned ${lbl.toLowerCase()} km before adding extra volume elsewhere.`);
-          } else if (r > 1.2) add('weaknesses', `${lbl} volume`, `${lbl} distance is ${pct(r)} of plan — over-delivery in one discipline can compromise the others.`);
-          else add('strengths', `${lbl} volume`, `${lbl} distance on target (${pct(r)} of plan).`);
+            add('weaknesses', 'sportVolume', t('insight.sportUnder', { sport: lbl, pct: pct(r), actual: I18N.num(a, 1), planned: I18N.num(p, 1) }));
+            add('recommendations', 'sportVolume', t('insight.sportUnderRec', { sportLower: sl }));
+          } else if (r > 1.2) add('weaknesses', 'sportVolume', t('insight.sportOver', { sport: lbl, pct: pct(r) }));
+          else add('strengths', 'sportVolume', t('insight.sportGood', { sport: lbl, pct: pct(r) }));
         });
       }
 
@@ -1171,11 +1297,11 @@
       const zP = plannedZ.length ? { z12: U.mean(plannedZ.map(z => z.z12)), z3: U.mean(plannedZ.map(z => z.z3)), z45: U.mean(plannedZ.map(z => z.z45)) } : null;
       if (zA && zP) {
         if (zA.z12 < zP.z12 - 10) {
-          add('weaknesses', 'Intensity', `Only ${zA.z12.toFixed(0)} % of time in Z1–Z2 vs ${zP.z12.toFixed(0)} % planned — too much moderate "grey-zone" intensity.`);
-          add('recommendations', 'Intensity', `Slow easy sessions down: keep HR below the Z2 ceiling (${profile.zones[1][1]} bpm). Easy should feel conversational.`);
-        } else add('strengths', 'Intensity', `Intensity distribution close to plan (${zA.z12.toFixed(0)} % Z1–Z2 vs ${zP.z12.toFixed(0)} %).`);
-        if (zA.z45 < zP.z45 - 4) add('recommendations', 'Intensity', 'High-intensity time is below plan: add one structured VO2max/threshold session (e.g. 5 × 4 min Z4–Z5) per week.');
-        if (zA.z45 > zP.z45 + 8) add('weaknesses', 'Intensity', `High-intensity time (${zA.z45.toFixed(0)} %) well above plan (${zP.z45.toFixed(0)} %).`);
+          add('weaknesses', 'intensity', t('insight.intensityLow', { actual: I18N.num(zA.z12, 0), planned: I18N.num(zP.z12, 0) }));
+          add('recommendations', 'intensity', t('insight.intensityLowRec', { z2max: I18N.num(profile.zones[1][1], 0) }));
+        } else add('strengths', 'intensity', t('insight.intensityGood', { actual: I18N.num(zA.z12, 0), planned: I18N.num(zP.z12, 0) }));
+        if (zA.z45 < zP.z45 - 4) add('recommendations', 'intensity', t('insight.intensityHighRec'));
+        if (zA.z45 > zP.z45 + 8) add('weaknesses', 'intensity', t('insight.intensityHigh', { actual: I18N.num(zA.z45, 0), planned: I18N.num(zP.z45, 0) }));
       }
 
       // --- Workouts
@@ -1185,68 +1311,68 @@
         const done = judged.filter(w => w.actual);
         if (judged.length) {
           const rate = done.length / judged.length;
-          if (rate >= 0.85) add('strengths', 'Adherence', `${pct(rate)} of planned workouts completed.`);
-          else add('weaknesses', 'Adherence', `${pct(rate)} of planned workouts completed (${missed.length} missed).`);
+          if (rate >= 0.85) add('strengths', 'adherence', t('insight.adherenceGood', { pct: pct(rate) }));
+          else add('weaknesses', 'adherence', t('insight.adherenceBad', { pct: pct(rate), missed: I18N.num(missed.length, 0) }));
         }
         const missedKey = missed.filter(w => w.key);
         if (missedKey.length) {
-          add('alerts', 'Key sessions', `Missed key session(s): ${missedKey.map(w => `${U.fmtDate(w.date)} ${w.title}`).join(', ')}.`);
-          add('recommendations', 'Key sessions', 'Reschedule missed key sessions within the next 3–4 days if readiness allows; drop junk volume instead.');
+          add('alerts', 'keySessions', t('insight.missedKey', { list: missedKey.map(w => `${U.fmtDate(w.date)} ${I18N.planTitle(w.title)}`).join(', ') }));
+          add('recommendations', 'keySessions', t('insight.missedKeyRec'));
         }
         const bySport = {};
         missed.forEach(w => { bySport[w.sport] = (bySport[w.sport] || 0) + 1; });
-        Object.entries(bySport).forEach(([s, n]) => { if (n >= 2) add('weaknesses', 'Missed sessions', `${n} planned ${CONFIG.sportLabels[s].toLowerCase()} sessions missed.`); });
+        Object.entries(bySport).forEach(([s, n]) => { if (n >= 2) add('weaknesses', 'missedSessions', I18N.plural(n, 'insight.missedSport', { sport: sportLower(s) })); });
         const offPace = done.filter(w => w.scores.pace != null && w.scores.pace < 70);
-        if (offPace.length) add('weaknesses', 'Pacing vs plan', `${offPace.length} workout(s) outside the planned pace/speed range.`);
+        if (offPace.length) add('weaknesses', 'pacingVsPlan', I18N.plural(offPace.length, 'insight.offPace'));
         const hrHigh = done.filter(w => w.hrBounds && w.actual.avgHr > w.hrBounds[1] + 3);
-        if (hrHigh.length) add('weaknesses', 'HR discipline', `${hrHigh.length} workout(s) averaged above the planned HR zone.`);
+        if (hrHigh.length) add('weaknesses', 'hrDiscipline', I18N.plural(hrHigh.length, 'insight.hrHigh'));
         if (workouts.unplanned.length) {
           const un = workouts.unplanned.filter(a => a.sport !== 'strength');
-          if (un.length) add('weaknesses', 'Unplanned', `${un.length} unplanned endurance session(s) added (${U.fmt(U.sum(un.map(a => a.load)), 0)} load).`);
+          if (un.length) add('weaknesses', 'unplanned', I18N.plural(un.length, 'insight.unplanned', { load: U.fmt(U.sum(un.map(a => a.load)), 0) }));
         }
       }
 
       // --- HR efficiency / aerobic development
       const ef = tr('ef', 'run');
       if (ef && ef.dir !== 'stable') {
-        if (ef.quality === 'good') add('strengths', 'Aerobic efficiency', `Running efficiency factor improving ${U.signed(ef.perWeek / ef.mean * 100, 1)} %/week (more speed per heartbeat).`);
-        else add('weaknesses', 'Aerobic efficiency', `Running efficiency factor declining ${U.signed(ef.perWeek / ef.mean * 100, 1)} %/week — fatigue or too much intensity.`);
+        if (ef.quality === 'good') add('strengths', 'aerobicEfficiency', t('insight.efGood', { value: U.signed(ef.perWeek / ef.mean * 100, 1) }));
+        else add('weaknesses', 'aerobicEfficiency', t('insight.efBad', { value: U.signed(ef.perWeek / ef.mean * 100, 1) }));
       }
       const z2hi = profile.zones[1][1];
       const steadyRuns = runs.filter(a => a.date > U.addDays(ref, -28) && a.duration >= 1200 && a.avgHr);
       if (steadyRuns.length >= 2) {
         const aboveZ2 = steadyRuns.filter(a => a.avgHr > z2hi).length / steadyRuns.length;
         if (aboveZ2 > 0.6) {
-          add('weaknesses', 'Aerobic base', `${pct(aboveZ2)} of runs ≥ 20 min averaged above Z2 (${z2hi} bpm).`);
-          add('recommendations', 'Aerobic base', `Make ~80 % of runs truly easy (HR ≤ ${z2hi} bpm), even if pace must slow 30–45 s/km initially.`);
+          add('weaknesses', 'aerobicBase', t('insight.aboveZ2', { pct: pct(aboveZ2), z2max: I18N.num(z2hi, 0) }));
+          add('recommendations', 'aerobicBase', t('insight.aboveZ2Rec', { z2max: I18N.num(z2hi, 0) }));
         }
       }
       const te = recent.map(a => a.aerobicTE).filter(v => v != null);
       if (te.length) {
         const hi = te.filter(v => v >= 4).length / te.length, imp = te.filter(v => v >= 3).length / te.length;
-        if (hi > 0.3) add('weaknesses', 'Training effect', `${pct(hi)} of sessions had aerobic TE ≥ 4.0 — too many hard days.`);
-        if (imp >= 0.25 && hi <= 0.3) add('strengths', 'Training effect', `${pct(imp)} of sessions produce an improving aerobic stimulus (TE ≥ 3.0).`);
-        if (imp < 0.15) add('recommendations', 'Training effect', 'Few sessions reach TE ≥ 3.0: make 2 sessions/week purposeful (tempo, long run/ride).');
+        if (hi > 0.3) add('weaknesses', 'trainingEffect', t('insight.teHigh', { pct: pct(hi) }));
+        if (imp >= 0.25 && hi <= 0.3) add('strengths', 'trainingEffect', t('insight.teImproving', { pct: pct(imp) }));
+        if (imp < 0.15) add('recommendations', 'trainingEffect', t('insight.teRec'));
       }
-      if (!acts.some(a => a.anaerobicTE != null)) add('recommendations', 'Data', 'Anaerobic TE is not in this export — enable the "Anaerobic TE" column in Garmin Connect to track anaerobic development.');
+      if (!acts.some(a => a.anaerobicTE != null)) add('recommendations', 'data', t('insight.noAnaerobic'));
 
       // --- Pacing consistency
       const easyRuns = runs.filter(a => a.date > U.addDays(ref, -42) && a.duration >= 1200 && a.paceSec && a.IF < 0.9);
       if (easyRuns.length >= 3) {
         const cv = U.sd(easyRuns.map(a => a.paceSec)) / U.mean(easyRuns.map(a => a.paceSec));
-        if (cv < 0.05) add('strengths', 'Pacing', `Steady-run pacing very consistent between sessions (CV ${(cv * 100).toFixed(1)} %).`);
-        else if (cv > 0.1) add('weaknesses', 'Pacing', `Steady-run pace varies a lot between sessions (CV ${(cv * 100).toFixed(1)} %).`);
+        if (cv < 0.05) add('strengths', 'pacing', t('insight.pacingConsistent', { cv: I18N.num(cv * 100, 1) }));
+        else if (cv > 0.1) add('weaknesses', 'pacing', t('insight.pacingVariable', { cv: I18N.num(cv * 100, 1) }));
       }
 
       // --- Running economy
       dyn.metrics.forEach(m => {
         if (m.score == null) return;
-        const val = `${m.value.toFixed(m.decimals)} ${m.unit}`;
-        const tgt = m.target != null ? ` (target ${m.target} ${m.unit})` : '';
-        if (m.score >= 90) add('strengths', 'Running economy', `${m.label} ${val}${tgt} — ${m.band || 'on target'}.`);
+        const value = I18N.num(m.value, m.decimals);
+        const target = m.target != null ? t('insight.targetSuffix', { value: I18N.num(m.target, m.decimals), unit: m.unit }) : '';
+        if (m.score >= 90) add('strengths', 'runningEconomy', t('insight.economyItem', { label: m.label, value, unit: m.unit, target, band: m.band ? I18N.bandText(m.band) : t('insight.onTarget') }));
         else if (m.score < 75) {
-          add('weaknesses', 'Running economy', `${m.label} ${val}${tgt} — ${m.band || 'off target'}.`);
-          add('recommendations', 'Running economy', ECONOMY_TIPS[m.key](m.target));
+          add('weaknesses', 'runningEconomy', t('insight.economyItem', { label: m.label, value, unit: m.unit, target, band: m.band ? I18N.bandText(m.band) : t('insight.offTarget') }));
+          add('recommendations', 'runningEconomy', ECONOMY_TIPS[m.key](m.target));
         }
       });
 
@@ -1254,76 +1380,85 @@
       const vo2 = R.vo2Current;
       const vo2T = Plan.targetAt(plan.targets.vo2max, ref);
       if (vo2 != null && vo2T != null) {
-        if (vo2 >= vo2T) add('strengths', 'VO2max', `Estimated VO2max ${vo2.toFixed(1)} meets the current target (${vo2T.toFixed(1)}).`);
-        else add('weaknesses', 'VO2max', `Estimated VO2max ${vo2.toFixed(1)} below the current target (${vo2T.toFixed(1)}).`);
+        if (vo2 >= vo2T) add('strengths', 'vo2max', t('insight.vo2Good', { value: I18N.num(vo2, 1), target: I18N.num(vo2T, 1) }));
+        else add('weaknesses', 'vo2max', t('insight.vo2Bad', { value: I18N.num(vo2, 1), target: I18N.num(vo2T, 1) }));
       }
       const swims = acts.filter(a => a.sport === 'swim' && a.paceSec && a.date > U.addDays(ref, -28));
       const cssT = Plan.targetAt(plan.targets.css, ref);
       if (swims.length && cssT) {
         const p = U.mean(swims.map(a => a.paceSec));
-        if (p <= cssT) add('strengths', 'Swim', `Average swim pace ${U.fmtPace(p)}/100m is at or faster than the CSS target ${U.fmtPace(cssT)}.`);
-        else add('weaknesses', 'Swim', `Average swim pace ${U.fmtPace(p)}/100m slower than the CSS target ${U.fmtPace(cssT)}.`);
+        if (p <= cssT) add('strengths', 'swim', t('insight.swimGood', { pace: U.fmtPace(p), target: U.fmtPace(cssT) }));
+        else add('weaknesses', 'swim', t('insight.swimBad', { pace: U.fmtPace(p), target: U.fmtPace(cssT) }));
       }
       const sw = tr('avgSwolf', 'swim');
-      if (sw && sw.quality === 'good') add('strengths', 'Swim technique', `SWOLF improving (${U.signed(sw.perWeek, 1)}/week).`);
-      if (sw && sw.quality === 'bad') add('weaknesses', 'Swim technique', `SWOLF worsening (${U.signed(sw.perWeek, 1)}/week) — add drill sets.`);
+      if (sw && sw.quality === 'good') add('strengths', 'swimTechnique', t('insight.swolfGood', { value: U.signed(sw.perWeek, 1) }));
+      if (sw && sw.quality === 'bad') add('weaknesses', 'swimTechnique', t('insight.swolfBad', { value: U.signed(sw.perWeek, 1) }));
 
       // --- Strength consistency
       const str = recent.filter(a => a.sport === 'strength').length;
-      if (str >= 6) add('strengths', 'Strength', `${str} strength sessions in 28 days — good injury-prevention routine.`);
-      else if (str < 3) add('recommendations', 'Strength', 'Add 2 strength sessions/week (hip, glute, calf, core) to support load tolerance.');
+      if (str >= 6) add('strengths', 'strength', t('insight.strengthGood', { count: I18N.num(str, 0) }));
+      else if (str < 3) add('recommendations', 'strength', t('insight.strengthRec'));
 
       // --- Data quality
       const noHr = recent.filter(a => !a.avgHr && ['swim', 'run', 'bike'].includes(a.sport));
-      if (noHr.length) add('recommendations', 'Data', `${noHr.length} recent endurance session(s) without HR — load was estimated. Wear the HR strap (e.g. HRM-Swim/Pro) for accurate load.`);
-      if (acts.some(a => a.distanceEstimated)) add('recommendations', 'Data', 'Indoor rides have no distance: pair a speed sensor or smart trainer for accurate bike volume.');
-      if (!acts.some(a => a.avgPower)) add('recommendations', 'Data', 'No power data: a power meter / smart trainer would enable FTP tracking against the plan targets.');
+      if (noHr.length) add('recommendations', 'data', I18N.plural(noHr.length, 'insight.noHr'));
+      if (acts.some(a => a.distanceEstimated)) add('recommendations', 'data', t('insight.indoorNoDist'));
+      if (!acts.some(a => a.avgPower)) add('recommendations', 'data', t('insight.noPower'));
 
       return out;
     },
 
     /** Narrative analysis blocks for the Insights tab. */
     sections(R) {
+      const t = (k, v) => I18N.t(k, v);
       const { acts, ref, profile, trends, dyn, lastDay } = R;
       const recent = acts.filter(a => a.date > U.addDays(ref, -28) && a.date <= ref);
       const runs = recent.filter(a => a.sport === 'run');
       const zt = Compare.sumZones(recent);
       const zd = Compare.zoneDistFromTimes(zt);
-      const t = k => trends.find(x => x.key === k && x.sport === 'run');
+      const tr = k => trends.find(x => x.key === k && x.sport === 'run');
       const te = recent.map(a => a.aerobicTE).filter(v => v != null);
-      const teBins = ['Recovery', 'Maintaining', 'Improving', 'Highly improving', 'Overreaching'].map(l => `${l}: ${recent.filter(a => a.teLabel === l).length}`);
+      const teBins = ['Recovery', 'Maintaining', 'Improving', 'Highly improving', 'Overreaching'].map(l => `${I18N.teLabel(l)}: ${I18N.num(recent.filter(a => a.teLabel === l).length, 0)}`);
       const easy = runs.filter(a => a.duration >= 1200 && a.paceSec);
       const varAvg = U.mean(runs.map(a => a.paceVariability));
+      const efT = tr('ef'), vo2T = tr('vo2'), paceT = tr('paceSec');
       return [
         {
-          title: 'Heart-rate efficiency', items: [
-            `Average run HR (28 d): ${U.fmt(U.mean(runs.map(a => a.avgHr)), 0, ' bpm')} at ${U.fmtPace(U.mean(runs.map(a => a.paceSec)))} /km.`,
-            t('ef') ? `Efficiency factor trend: ${U.signed(t('ef').perWeek, 3)} per week (${t('ef').dir}).` : 'Not enough runs to compute an efficiency-factor trend.',
-            zd ? `Estimated time in zones: Z1–Z2 ${zd.z12.toFixed(0)} %, Z3 ${zd.z3.toFixed(0)} %, Z4–Z5 ${zd.z45.toFixed(0)} %.` : 'No HR zone data.',
-            `HR zones used: ${profile.zones.map((z, i) => `Z${i + 1} ${z[0]}–${z[1]}`).join(' · ')} (max HR ${profile.maxHr}, ${profile.maxHrSource}).`
+          title: t('section.hrEfficiency'), items: [
+            t('section.avgRunHr', { hr: U.fmt(U.mean(runs.map(a => a.avgHr)), 0), pace: U.fmtPace(U.mean(runs.map(a => a.paceSec))) }),
+            efT ? t('section.efTrend', { value: U.signed(efT.perWeek, 3), dir: t('trend.direction' + (efT.dir === 'up' ? 'Up' : efT.dir === 'down' ? 'Down' : 'Stable')) }) : t('section.efInsufficient'),
+            zd ? t('section.zones', { z12: I18N.num(zd.z12, 0), z3: I18N.num(zd.z3, 0), z45: I18N.num(zd.z45, 0) }) : t('section.noZoneData'),
+            t('section.zonesUsed', { zones: profile.zones.map((z, i) => `Z${i + 1} ${z[0]}–${z[1]}`).join(' · '), maxHr: I18N.num(profile.maxHr, 0), source: I18N.maxHrSourceText(profile.maxHrSource) })
           ]
         },
         {
-          title: 'Aerobic & anaerobic development', items: [
-            `Fitness (CTL) ${U.fmt(lastDay && lastDay.ctl, 1)}, fatigue (ATL) ${U.fmt(lastDay && lastDay.atl, 1)}, form (TSB) ${U.signed(lastDay && lastDay.tsb, 1)}.`,
-            te.length ? `Mean aerobic TE ${U.mean(te).toFixed(1)} over ${te.length} sessions — ${teBins.join(', ')}.` : 'No Training Effect data.',
+          title: t('section.aerobicDev'), items: [
+            t('section.load', { ctl: U.fmt(lastDay && lastDay.ctl, 1), atl: U.fmt(lastDay && lastDay.atl, 1), tsb: U.signed(lastDay && lastDay.tsb, 1) }),
+            te.length ? I18N.plural(te.length, 'section.teMean', { mean: U.fmt(U.mean(te), 1), bins: teBins.join(', ') }) : t('section.noTe'),
             acts.some(a => a.anaerobicTE != null)
-              ? `Mean anaerobic TE ${U.fmt(U.mean(recent.map(a => a.anaerobicTE)), 1)}.`
-              : `Anaerobic stimulus inferred from Z4–Z5 time: ${zd ? zd.z45.toFixed(0) + ' %' : '—'} of training time.`,
-            t('vo2') ? `Estimated VO2max trend: ${U.signed(t('vo2').perWeek, 2)} per week.` : 'VO2max trend needs ≥ 3 qualifying runs (≥ 15 min with HR).'
+              ? t('section.anaerobicMean', { value: U.fmt(U.mean(recent.map(a => a.anaerobicTE)), 1) })
+              : t('section.anaerobicInferred', { value: zd ? `${I18N.num(zd.z45, 0)} ${t('unit.percent')}` : '—' }),
+            vo2T ? t('section.vo2Trend', { value: U.signed(vo2T.perWeek, 2) }) : t('section.vo2Insufficient')
           ]
         },
         {
-          title: 'Pacing consistency', items: [
-            easy.length >= 2 ? `Between-session pace CV (runs ≥ 20 min): ${(U.sd(easy.map(a => a.paceSec)) / U.mean(easy.map(a => a.paceSec)) * 100).toFixed(1)} %.` : 'Not enough runs ≥ 20 min.',
-            varAvg != null ? `Within-session variability (avg vs best pace): ${(varAvg * 100).toFixed(0)} % — ${varAvg > 0.2 ? 'surges/interval content present' : 'steady execution'}.` : 'No best-pace data.',
-            t('paceSec') ? `Run pace trend: ${U.signed(t('paceSec').perWeek, 1)} s/km per week (${t('paceSec').quality === 'good' ? 'getting faster' : t('paceSec').quality === 'bad' ? 'getting slower' : 'stable'}).` : 'No pace trend available.'
+          title: t('section.pacingConsistency'), items: [
+            easy.length >= 2 ? t('section.paceCv', { value: I18N.num(U.sd(easy.map(a => a.paceSec)) / U.mean(easy.map(a => a.paceSec)) * 100, 1) }) : t('section.paceCvInsufficient'),
+            varAvg != null ? t('section.paceVariability', { value: I18N.num(varAvg * 100, 0), note: varAvg > 0.2 ? t('section.surges') : t('section.steady') }) : t('section.noBestPace'),
+            paceT ? t('section.paceTrend', { value: U.signed(paceT.perWeek, 1), unit: t('unit.sPerKm'), quality: paceT.quality === 'good' ? t('section.gettingFaster') : paceT.quality === 'bad' ? t('section.gettingSlower') : t('trend.directionStable') }) : t('section.noPaceTrend')
           ]
         },
         {
-          title: 'Running economy', items: dyn.metrics.length
-            ? dyn.metrics.map(m => `${m.label}: ${m.value.toFixed(m.decimals)} ${m.unit}${m.target != null ? ` vs target ${m.target}` : ''} — ${m.band || 'n/a'}${m.score != null ? ` (score ${m.score})` : ''}.`)
-            : ['No running dynamics in the export (requires HRM-Pro/HRM-Run or compatible watch).']
+          title: t('section.runningEconomy'), items: dyn.metrics.length
+            ? dyn.metrics.map(m => t('section.economyItem', {
+                label: m.label,
+                value: I18N.num(m.value, m.decimals),
+                unit: m.unit,
+                target: m.target != null ? t('section.vsTarget', { value: I18N.num(m.target, m.decimals) }) : '',
+                band: m.band ? I18N.bandText(m.band) : t('band.na'),
+                score: m.score != null ? t('section.scoreSuffix', { score: I18N.num(Math.round(m.score), 0) }) : ''
+              }))
+            : [t('section.noDynamics')]
         }
       ];
     }
@@ -1343,7 +1478,7 @@
     analyze(csvText, planJson, opts = {}) {
       const parsed = Garmin.parse(csvText);
       const acts = parsed.activities;
-      if (!acts.length) throw new Error('No valid activities found in the CSV.');
+      if (!acts.length) throw new Error(I18N.t('error.noActivities'));
       const plan = planJson ? Plan.normalize(planJson) : Plan.empty();
       const profile = Plan.resolveProfile(plan, acts);
       const enrichInfo = Metrics.enrich(acts, profile);
@@ -1419,7 +1554,7 @@
       this.registry[id] = new global.Chart(el, config);
       return this.registry[id];
     },
-    empty(id, msg = 'No data available') {
+    empty(id, msg = I18N.t('empty.noData')) {
       const el = document.getElementById(id);
       if (!el) return;
       if (this.registry[id]) { this.registry[id].destroy(); delete this.registry[id]; }
@@ -1464,23 +1599,73 @@
     current: null,
     guide: { q: '', cat: 'all', view: 'all' },
 
-    init() {
-      if (global.METRICS_REFERENCE) this.ref = Object.assign(this.ref, global.METRICS_REFERENCE);
-      this.ref.metrics.forEach(m => { this.byId[m.id] = m; });
+    /** Merge English reference data with the Spanish overlay (display text only). */
+    localizedRef() {
+      const base = global.METRICS_REFERENCE || { metrics: [], charts: {}, ui_help: {}, categories: [], phases: {}, objectives: {}, training_models: {} };
+      if (I18N.locale !== 'es') return base;
+      const es = I18N.refOverlay();
+      if (!es) return base;
+      const mergeById = (list, overlay, keyField) => list.map(item => {
+        const t = overlay && (keyField ? overlay[item[keyField]] : overlay[item.id]);
+        return t ? Object.assign({}, item, t) : item;
+      });
+      const mergeMap = (baseMap, overlay) => {
+        const out = {};
+        Object.keys(baseMap || {}).forEach(k => { out[k] = overlay && overlay[k] ? Object.assign({}, baseMap[k], overlay[k]) : baseMap[k]; });
+        return out;
+      };
+      const esMetrics = es.metrics || {};
+      const mergeMetric = item => {
+        const o = esMetrics[item.id];
+        if (!o) return item;
+        const merged = Object.assign({}, item, o);
+        // Labels such as "Race Readiness" or "Recovery Swim" use the same value in
+        // acronym and full_name in English; keep the localized label as the badge text.
+        if (!Object.prototype.hasOwnProperty.call(o, 'acronym') && item.acronym && item.acronym === item.full_name && o.full_name) {
+          merged.acronym = o.full_name;
+        }
+        return merged;
+      };
+      return Object.assign({}, base, {
+        categories: Array.isArray(es.categories) && es.categories.length ? es.categories : base.categories,
+        metrics: (base.metrics || []).map(mergeMetric),
+        charts: mergeMap(base.charts, es.charts),
+        phases: mergeMap(base.phases, es.phases),
+        objectives: mergeMap(base.objectives, es.objectives),
+        training_models: mergeMap(base.training_models, es.training_models),
+        race_info: Object.assign({}, base.race_info, es.race_info || {}),
+        recovery_week_info: Object.assign({}, base.recovery_week_info, es.recovery_week_info || {})
+      });
+    },
+    loadRef() {
+      this.ref = this.localizedRef();
+      this.byId = {};
+      this.aliasIndex = {};
+      this.re = null;
+      (this.ref.metrics || []).forEach(m => { this.byId[m.id] = m; });
       this.buildAliases();
+    },
+    init() {
+      this.loadRef();
       document.body.insertAdjacentHTML('beforeend', `
         <div id="helpTip" class="help-tip" role="tooltip" hidden></div>
         <div id="helpModal" class="modal" hidden>
           <div class="modal-backdrop" data-close></div>
           <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
             <div class="modal-bar">
-              <button type="button" class="btn ghost" id="helpBack" hidden>← Back</button>
-              <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+              <button type="button" class="btn ghost" id="helpBack" hidden>${U.esc(I18N.t('help.back'))}</button>
+              <button type="button" class="modal-close" data-close aria-label="${U.esc(I18N.t('help.close'))}">×</button>
             </div>
             <div id="helpBody" class="modal-body"></div>
           </div>
         </div>`);
       this.bindEvents();
+    },
+    refreshOpen() {
+      if (!this.current) return;
+      const c = this.current;
+      if (c.kind === 'metric') this.open(c.id, false);
+      else if (c.kind === 'chart') this.openChart(c.id, false);
     },
 
     /** One regex over all names/aliases; short all-caps aliases (IF, HR, CSS) match case-sensitively. */
@@ -1538,24 +1723,24 @@
     },
     icon(id) {
       const m = this.byId[id];
-      return m ? `<button type="button" class="info-icon" data-help="${id}" aria-label="What is ${U.esc(m.full_name)}?">ⓘ</button>` : '';
+      return m ? `<button type="button" class="info-icon" data-help="${id}" aria-label="${U.esc(I18N.t('help.ariaWhatIs', { name: m.full_name }))}">ⓘ</button>` : '';
     },
     /** Adds ⓘ to static [data-help-icon] elements and chart titles (detected from their canvas). */
     decorate(root = document) {
       root.querySelectorAll('[data-help-icon]').forEach(el => {
-        if (el.querySelector('.info-icon')) return;
+        el.querySelectorAll(':scope > .info-icon').forEach(n => n.remove());
         el.insertAdjacentHTML('beforeend', ` ${this.icon(el.dataset.helpIcon)}`);
       });
       root.querySelectorAll('canvas[id^="ch-"], canvas[id^="g-"]').forEach(cv => {
         const card = cv.closest('.card');
         const head = card && card.querySelector('h3, h4');
-        if (!head || head.dataset.helpDone) return;
-        head.dataset.helpDone = '1';
-        const id = cv.id, metric = this.ref.ui_help[id];
+        if (!head) return;
+        head.querySelectorAll('[data-help-decor]').forEach(n => n.remove());
+        const id = cv.id, metric = this.ref.ui_help && this.ref.ui_help[id];
         if (this.ref.charts[id]) {
-          head.insertAdjacentHTML('beforeend', ` <button type="button" class="info-icon" data-chart-help="${id}" aria-label="About this chart">ⓘ</button><a href="#" class="what-link" data-chart-help="${id}">What am I looking at?</a>`);
+          head.insertAdjacentHTML('beforeend', ` <button type="button" class="info-icon" data-help-decor data-chart-help="${id}" aria-label="${U.esc(I18N.t('help.ariaAboutChart'))}">ⓘ</button><a href="#" class="what-link" data-help-decor data-chart-help="${id}">${U.esc(I18N.t('help.whatLookingAt'))}</a>`);
         } else if (metric && this.byId[metric]) {
-          head.insertAdjacentHTML('beforeend', ` ${this.icon(metric)}<a href="#" class="what-link" data-help="${metric}">Learn more</a>`);
+          head.insertAdjacentHTML('beforeend', ` <span data-help-decor>${this.icon(metric)}</span><a href="#" class="what-link" data-help-decor data-help="${metric}">${U.esc(I18N.t('help.learnMore'))}</a>`);
         }
       });
     },
@@ -1586,16 +1771,16 @@
         const m = this.byId[id];
         title = m.full_name + (m.acronym && m.acronym !== m.full_name ? ` (${m.acronym})` : '');
         text = m.definition;
-        link = `<a href="#" data-help="${id}">Learn more →</a>`;
+        link = `<a href="#" data-help="${id}">${U.esc(I18N.t('help.learnMoreArrow'))}</a>`;
         const v = this.values[id];
         if (v) {
           const lvl = this.assess(m, v.value);
-          extra = `<p class="tip-val">Your value: <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${lvl}</span>` : ''}</p>`;
+          extra = `<p class="tip-val">${U.esc(I18N.t('help.yourValue'))} <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${U.esc(I18N.levelText(lvl))}</span>` : ''}</p>`;
         }
       } else if (cid && this.ref.charts[cid]) {
         const c = this.ref.charts[cid];
         title = c.title; text = c.represents;
-        link = `<a href="#" data-chart-help="${cid}">What am I looking at? →</a>`;
+        link = `<a href="#" data-chart-help="${cid}">${U.esc(I18N.t('help.whatLookingAtArrow'))}</a>`;
       } else return;
       const tip = $('helpTip');
       tip.innerHTML = `<b>${U.esc(title)}</b><p>${U.esc(text)}</p>${extra}${link}`;
@@ -1659,58 +1844,58 @@
     },
     relatedHtml(ids) {
       const r = (ids || []).filter(id => this.byId[id]);
-      return r.length ? `<section class="help-sec"><h4>Related</h4><div class="chips">${r.map(id => `<a href="#" class="chip" data-help="${id}">${U.esc(this.byId[id].full_name)}</a>`).join('')}</div></section>` : '';
+      return r.length ? `<section class="help-sec"><h4>${U.esc(I18N.t('help.related'))}</h4><div class="chips">${r.map(id => `<a href="#" class="chip" data-help="${id}">${U.esc(this.byId[id].full_name)}</a>`).join('')}</div></section>` : '';
     },
     metricHtml(m) {
       const L = t => this.linkify(t, m.id);
       const p = t => (t ? `<p>${L(t)}</p>` : '');
-      const sec = (title, body, cls = '') => (body ? `<section class="help-sec ${cls}"><h4>${title}</h4>${body}</section>` : '');
+      const sec = (title, body, cls = '') => (body ? `<section class="help-sec ${cls}"><h4>${U.esc(title)}</h4>${body}</section>` : '');
       const v = this.values[m.id];
       const level = v ? this.assess(m, v.value) : null;
       const interp = m.interpretation ? `<div class="interp">${LEVELS.map(l => `
-        <div class="lvl lvl-${l} ${level === l ? 'is-you' : ''}"><b>${l}${level === l ? ' · you' : ''}</b><span>${L(m.interpretation[l] || '—')}</span></div>`).join('')}</div>` : '';
+        <div class="lvl lvl-${l} ${level === l ? 'is-you' : ''}"><b>${U.esc(I18N.levelText(l))}${level === l ? ` · ${U.esc(I18N.t('help.you'))}` : ''}</b><span>${L(m.interpretation[l] || '—')}</span></div>`).join('')}</div>` : '';
       const tips = m.tips_to_improve && m.tips_to_improve.length ? `<ul>${m.tips_to_improve.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : '';
       const list = arr => (arr && arr.length ? `<ul>${arr.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : '');
       const objs = this.ref.objectives || {};
       const contrib = (m.contributes_to || []).filter(k => objs[k]).map(k => `<a href="#" class="goal-chip term" data-help="${objs[k].help}" style="--c:${objs[k].color}">${objs[k].icon} ${U.esc(objs[k].label)}</a>`).join('');
       return `
         <header class="help-head">
-          <div class="help-tags"><span class="badge info">${U.esc(m.category)}</span>${(m.tags || []).map(t => `<span class="badge">${U.esc(t)}</span>`).join('')}</div>
+          <div class="help-tags"><span class="badge info">${U.esc(m.category)}</span>${(m.tags || []).map(t => `<span class="badge">${U.esc(I18N.t('refTag.' + t))}</span>`).join('')}</div>
           <h2 id="helpTitle">${U.esc(m.full_name)}${m.acronym && m.acronym !== m.full_name ? ` <small>${U.esc(m.acronym)}</small>` : ''}</h2>
         </header>
-        ${v ? `<div class="your-value lvl-${level || 'none'}"><span>Your current value</span><b>${U.esc(v.display)}</b>${level ? `<em>${level}</em>` : ''}</div>` : ''}
-        ${sec('In simple terms', p(m.definition), 'lead')}
+        ${v ? `<div class="your-value lvl-${level || 'none'}"><span>${U.esc(I18N.t('help.yourCurrentValue'))}</span><b>${U.esc(v.display)}</b>${level ? `<em>${U.esc(I18N.levelText(level))}</em>` : ''}</div>` : ''}
+        ${sec(I18N.t('help.inSimpleTerms'), p(m.definition), 'lead')}
         <div class="help-grid">
-          ${sec(m.type === 'workout' ? 'Why am I doing this workout?' : 'Why it matters', p(m.why_it_matters), m.type === 'workout' ? 'lead' : '')}
-          ${sec('Half Ironman 70.3 relevance', p(m.triathlon_relevance))}
-          ${sec('How coaches use it', p(m.coach_use))}
-          ${sec('Example', p(m.example))}
+          ${sec(I18N.t(m.type === 'workout' ? 'help.whyWorkout' : 'help.whyMatters'), p(m.why_it_matters), m.type === 'workout' ? 'lead' : '')}
+          ${sec(I18N.t('help.triathlonRelevance'), p(m.triathlon_relevance))}
+          ${sec(I18N.t('help.coachUse'), p(m.coach_use))}
+          ${sec(I18N.t('help.example'), p(m.example))}
         </div>
-        ${sec('How to execute it', p(m.execution))}
-        ${sec('This workout contributes to', contrib ? `<div class="chips">${contrib}</div>` : '')}
-        ${sec('Key principles', list(m.principles))}
-        ${sec('Benefits for Half Ironman athletes', list(m.benefits))}
-        ${sec('Recommended range', p(m.recommended_range))}
-        ${sec('Is my value good or bad?', interp)}
-        ${sec('How to improve', tips)}
-        <details class="help-adv"><summary>For experienced athletes — how it is calculated</summary>${p(m.how_it_is_calculated)}${p(m.advanced)}</details>
+        ${sec(I18N.t('help.execution'), p(m.execution))}
+        ${sec(I18N.t('help.contributesTo'), contrib ? `<div class="chips">${contrib}</div>` : '')}
+        ${sec(I18N.t('help.principles'), list(m.principles))}
+        ${sec(I18N.t('help.benefits'), list(m.benefits))}
+        ${sec(I18N.t('help.recommendedRange'), p(m.recommended_range))}
+        ${sec(I18N.t('help.valueGoodBad'), interp)}
+        ${sec(I18N.t('help.howToImprove'), tips)}
+        <details class="help-adv"><summary>${U.esc(I18N.t('help.advanced'))}</summary>${p(m.how_it_is_calculated)}${p(m.advanced)}</details>
         ${this.relatedHtml(m.related_metrics)}`;
     },
     chartHtml(c) {
       const L = t => this.linkify(t);
-      const list = arr => (arr && arr.length ? `<ul>${arr.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : '<p class="muted">—</p>');
+      const list = arr => (arr && arr.length ? `<ul>${arr.map(t => `<li>${L(t)}</li>`).join('')}</ul>` : `<p class="muted">${U.esc(I18N.t('help.noData'))}</p>`);
       return `
         <header class="help-head">
-          <div class="help-tags"><span class="badge info">Chart guide</span></div>
+          <div class="help-tags"><span class="badge info">${U.esc(I18N.t('help.chartGuideBadge'))}</span></div>
           <h2 id="helpTitle">${U.esc(c.title)}</h2>
         </header>
-        <section class="help-sec lead"><h4>What am I looking at?</h4><p>${L(c.represents)}</p></section>
-        <section class="help-sec"><h4>How to read it</h4><p>${L(c.interpret)}</p></section>
+        <section class="help-sec lead"><h4>${U.esc(I18N.t('help.whatLookingAt'))}</h4><p>${L(c.represents)}</p></section>
+        <section class="help-sec"><h4>${U.esc(I18N.t('help.howRead'))}</h4><p>${L(c.interpret)}</p></section>
         <div class="help-grid">
-          <section class="help-sec warn"><h4>⚠ Warning signs</h4>${list(c.warning_signs)}</section>
-          <section class="help-sec good"><h4>✓ Positive indicators</h4>${list(c.positive_indicators)}</section>
+          <section class="help-sec warn"><h4>${U.esc(I18N.t('help.warningSigns'))}</h4>${list(c.warning_signs)}</section>
+          <section class="help-sec good"><h4>${U.esc(I18N.t('help.positiveIndicators'))}</h4>${list(c.positive_indicators)}</section>
         </div>
-        <section class="help-sec"><h4>➜ Recommended actions</h4>${list(c.actions)}</section>
+        <section class="help-sec"><h4>${U.esc(I18N.t('help.recommendedActions'))}</h4>${list(c.actions)}</section>
         ${this.relatedHtml(c.related)}`;
     },
 
@@ -1718,7 +1903,7 @@
     renderGuide() {
       const cats = this.ref.categories.length ? this.ref.categories : [...new Set(this.ref.metrics.map(m => m.category))];
       const { q, cat, view } = this.guide;
-      $('guideCats').innerHTML = ['all', ...cats].map(c => `<button type="button" class="chip ${cat === c ? 'active' : ''}" data-cat="${U.esc(c)}">${c === 'all' ? 'All categories' : U.esc(c)}</button>`).join('');
+      $('guideCats').innerHTML = ['all', ...cats].map(c => `<button type="button" class="chip ${cat === c ? 'active' : ''}" data-cat="${U.esc(c)}">${c === 'all' ? U.esc(I18N.t('guide.allCategories')) : U.esc(c)}</button>`).join('');
       $('guideCats').hidden = view === 'charts';
       const nq = U.normKey(q);
       const out = $('guideResults');
@@ -1726,9 +1911,9 @@
       if (view === 'charts') {
         const charts = Object.entries(this.ref.charts).filter(([, c]) => !nq || U.normKey(`${c.title} ${c.represents}`).includes(nq));
         out.innerHTML = charts.map(([id, c]) => `
-          <article class="guide-card"><div class="guide-card-head"><h4>${U.esc(c.title)}</h4><span class="badge info">chart</span></div>
-          <p>${U.esc(c.represents)}</p><a href="#" data-chart-help="${id}">What am I looking at? →</a></article>`).join('') || '<p class="muted">No charts match your search.</p>';
-        $('guideCount').textContent = `${charts.length} charts`;
+          <article class="guide-card"><div class="guide-card-head"><h4>${U.esc(c.title)}</h4><span class="badge info">${U.esc(I18N.t('guide.chartBadge'))}</span></div>
+          <p>${U.esc(c.represents)}</p><a href="#" data-chart-help="${id}">${U.esc(I18N.t('help.whatLookingAtArrow'))}</a></article>`).join('') || `<p class="muted">${U.esc(I18N.t('guide.noCharts'))}</p>`;
+        $('guideCount').textContent = I18N.plural(charts.length, 'guide.chartCount');
         return;
       }
       const views = {
@@ -1742,23 +1927,23 @@
       const match = m => !nq || U.normKey([m.full_name, m.acronym, ...(m.aliases || []), m.definition, m.category].join(' ')).includes(nq);
       const items = this.ref.metrics.filter(m => views[view](m) && (cat === 'all' || m.category === cat) && match(m))
         .sort((a, b) => (view === 'acronyms' ? a.acronym.localeCompare(b.acronym) : a.full_name.localeCompare(b.full_name)));
-      if (!items.length) out.innerHTML = '<p class="muted">No entries match your search.</p>';
+      if (!items.length) out.innerHTML = `<p class="muted">${U.esc(I18N.t('guide.noEntries'))}</p>`;
       else if (view === 'acronyms') {
-        out.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>Acronym</th><th>Meaning</th><th>Category</th><th></th></tr></thead><tbody>${items.map(m => `
-          <tr><td><b>${U.esc(m.acronym)}</b></td><td>${U.esc(m.full_name)}</td><td>${U.esc(m.category)}</td><td><a href="#" data-help="${m.id}">Learn more →</a></td></tr>`).join('')}</tbody></table></div>`;
+        out.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>${U.esc(I18N.t('guide.acronymCol'))}</th><th>${U.esc(I18N.t('guide.meaningCol'))}</th><th>${U.esc(I18N.t('guide.categoryCol'))}</th><th></th></tr></thead><tbody>${items.map(m => `
+          <tr><td><b>${U.esc(m.acronym)}</b></td><td>${U.esc(m.full_name)}</td><td>${U.esc(m.category)}</td><td><a href="#" data-help="${m.id}">${U.esc(I18N.t('help.learnMoreArrow'))}</a></td></tr>`).join('')}</tbody></table></div>`;
       } else {
         out.innerHTML = items.map(m => {
           const v = this.values[m.id];
           const lvl = v ? this.assess(m, v.value) : null;
           return `<article class="guide-card">
             <div class="guide-card-head"><h4>${U.esc(m.full_name)}</h4>${m.acronym && m.acronym !== m.full_name ? `<span class="badge info">${U.esc(m.acronym)}</span>` : ''}</div>
-            <small class="muted">${U.esc(m.category)}${m.type === 'concept' ? ' · concept' : ''}</small>
-            ${v ? `<div class="guide-val">Your value: <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${lvl}</span>` : ''}</div>` : ''}
+            <small class="muted">${U.esc(m.category)}${m.type === 'concept' ? U.esc(I18N.t('guide.conceptSuffix')) : ''}</small>
+            ${v ? `<div class="guide-val">${U.esc(I18N.t('help.yourValue'))} <b>${U.esc(v.display)}</b>${lvl ? ` <span class="lvl-tag lvl-${lvl}">${U.esc(I18N.levelText(lvl))}</span>` : ''}</div>` : ''}
             <p>${U.esc(m.definition)}</p>
-            <a href="#" data-help="${m.id}">Learn more →</a></article>`;
+            <a href="#" data-help="${m.id}">${U.esc(I18N.t('help.learnMoreArrow'))}</a></article>`;
         }).join('');
       }
-      $('guideCount').textContent = `${items.length} entries`;
+      $('guideCount').textContent = I18N.plural(items.length, 'guide.entryCount');
     }
   };
 
@@ -1774,7 +1959,7 @@
 
     ref(key) { return Help.ref[key] || {}; },
     today() { return U.startOfDay(new Date()); },
-    fmtDay(d) { return d.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short' }); },
+    fmtDay(d) { return d.toLocaleDateString(I18N.localeTag(), { weekday: 'short', day: '2-digit', month: 'short' }); },
     family(name) {
       const k = U.normKey(name);
       for (const [fam, words] of Object.entries(this.ref('phase_keywords'))) if (words.some(w => k.includes(w))) return fam;
@@ -1883,47 +2068,50 @@
       const cur = this.currentWeek(), N = P.weeks.length;
       const toRace = P.raceDate ? Math.ceil((U.startOfDay(P.raceDate) - t) / DAY_MS) : null;
       const totalDays = P.raceDate && P.startDate ? Math.round((P.raceDate - P.startDate) / DAY_MS) : null;
-      const where = cur ? `Week ${cur.week} of ${N}` : t < P.weeks[0].start ? `Starts in ${Math.ceil((P.weeks[0].start - t) / DAY_MS)} days` : 'Plan completed';
+      const where = cur ? I18N.t('planView.whereWeekOf', { week: cur.week, total: N })
+        : t < P.weeks[0].start ? I18N.t('planView.startsIn', { days: Math.ceil((P.weeks[0].start - t) / DAY_MS) })
+        : I18N.t('planView.planCompleted');
       const info = cur ? this.phaseInfo(cur.phase) : null;
-      const lthr = pf.lthr ? `run ${pf.lthr.run} · bike ${pf.lthr.bike} · swim ${pf.lthr.swim} bpm` : '—';
+      const lthr = pf.lthr ? I18N.t('planView.lthrValue', { run: pf.lthr.run, bike: pf.lthr.bike, swim: pf.lthr.swim }) : '—';
       const zones = pf.zones.map((z, i) => `<span class="zone-chip z${i + 1}">Z${i + 1} ${z[0]}–${z[1]}</span>`).join('');
       const rt = P.raceTargets || {};
       const goalRows = Object.entries(rt).map(([k, v]) => {
         const ico = (GOAL_ICONS.find(([re]) => re.test(k)) || [, '🎯'])[1];
-        const label = k.replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase());
-        return `<li><span>${ico} ${U.esc(label)}</span><b>${U.esc(v)}</b></li>`;
+        const label = I18N.planRaceTarget(k, true);
+        return `<li><span>${ico} ${U.esc(label)}</span><b>${U.esc(String(v))}</b></li>`;
       }).join('');
+      const progress = P.raceDate && P.startDate ? U.clamp((t - P.startDate) / (P.raceDate - P.startDate) * 100, 0, 100) : null;
       $('pvHeader').innerHTML = `
         <div class="card">
-          <h3>👤 Athlete profile</h3>
+          <h3>${U.esc(I18N.t('planView.profileTitle'))}</h3>
           <ul class="mini-stats col">
-            <li><span>Name</span><b>${U.esc(a.name || '—')}</b></li>
-            <li><span>Age · gender</span><b>${U.esc([a.age, a.gender].filter(Boolean).join(' · ') || '—')}</b></li>
-            <li><span>Max HR ${Help.icon('max_hr')}</span><b>${pf.maxHr} bpm</b></li>
-            <li><span>Resting HR ${Help.icon('resting_hr')}</span><b>${pf.restHr} bpm</b></li>
-            <li><span>LTHR ${Help.icon('lthr')}</span><b>${lthr}</b></li>
-            ${a.thresholdPace ? `<li><span>Threshold pace ${Help.icon('threshold_training')}</span><b>${U.fmtPace(a.thresholdPace)} /km</b></li>` : ''}
+            <li><span>${U.esc(I18N.t('planView.name'))}</span><b>${U.esc(I18N.planAthleteName(a.name) || '—')}</b></li>
+            <li><span>${U.esc(I18N.t('planView.ageGender'))}</span><b>${U.esc([a.age, I18N.planGender(a.gender)].filter(Boolean).join(' · ') || '—')}</b></li>
+            <li><span>${U.esc(I18N.t('planView.maxHr'))} ${Help.icon('max_hr')}</span><b>${pf.maxHr} ${U.esc(I18N.t('unit.bpm'))}</b></li>
+            <li><span>${U.esc(I18N.t('planView.restingHr'))} ${Help.icon('resting_hr')}</span><b>${pf.restHr} ${U.esc(I18N.t('unit.bpm'))}</b></li>
+            <li><span>${U.esc(I18N.t('planView.lthr'))} ${Help.icon('lthr')}</span><b>${U.esc(lthr)}</b></li>
+            ${a.thresholdPace ? `<li><span>${U.esc(I18N.t('planView.thresholdPace'))} ${Help.icon('threshold_training')}</span><b>${U.fmtPace(a.thresholdPace)} ${U.esc(I18N.t('unit.perKm'))}</b></li>` : ''}
           </ul>
           <div class="zone-row">${zones} ${Help.icon('hr_zones')}</div>
         </div>
         <div class="card race-card">
-          <h3>🏁 Goal race ${Help.icon('half_ironman')}</h3>
-          <div class="race-name">${U.esc(P.event || 'Goal race')}</div>
-          <div class="race-date">${P.raceDate ? U.fmtDateLong(P.raceDate) : 'Race date not set'}</div>
-          ${toRace != null && toRace >= 0 ? `<div class="countdown"><b>${toRace}</b><span>days to race day</span></div>` : ''}
-          <ul class="mini-stats col">${goalRows || '<li class="muted">No goal times in the plan.</li>'}</ul>
+          <h3>${U.esc(I18N.t('planView.goalRace'))} ${Help.icon('half_ironman')}</h3>
+          <div class="race-name">${U.esc(P.event || I18N.t('planView.goalRaceFallback'))}</div>
+          <div class="race-date">${P.raceDate ? U.fmtDateLong(P.raceDate) : U.esc(I18N.t('planView.raceDateNotSet'))}</div>
+          ${toRace != null && toRace >= 0 ? `<div class="countdown"><b>${I18N.num(toRace, 0)}</b><span>${U.esc(I18N.t('planView.daysToRace'))}</span></div>` : ''}
+          <ul class="mini-stats col">${goalRows || `<li class="muted">${U.esc(I18N.t('planView.noGoalTimes'))}</li>`}</ul>
         </div>
         <div class="card">
-          <h3>📍 Where am I?</h3>
+          <h3>${U.esc(I18N.t('planView.whereAmI'))}</h3>
           <ul class="mini-stats col">
-            <li><span>Training start</span><b>${P.startDate ? U.fmtDateLong(P.startDate) : U.fmtDateLong(P.weeks[0].start)}</b></li>
-            <li><span>Race date</span><b>${P.raceDate ? U.fmtDateLong(P.raceDate) : '—'}</b></li>
-            <li><span>Plan duration</span><b>${N} weeks${totalDays ? ` · ${totalDays} days` : ''}</b></li>
-            <li><span>Current week</span><b>${where}</b></li>
-            <li><span>Current phase</span><b>${info ? `<span class="phase-badge" style="--c:${info.color}">${U.esc(cur.phase)}</span> ${Help.icon(info.help)}` : '—'}</b></li>
-            <li><span>Days remaining</span><b>${toRace != null ? Math.max(0, toRace) : '—'}</b></li>
+            <li><span>${U.esc(I18N.t('planView.trainingStart'))}</span><b>${P.startDate ? U.fmtDateLong(P.startDate) : U.fmtDateLong(P.weeks[0].start)}</b></li>
+            <li><span>${U.esc(I18N.t('planView.raceDate'))}</span><b>${P.raceDate ? U.fmtDateLong(P.raceDate) : '—'}</b></li>
+            <li><span>${U.esc(I18N.t('planView.planDuration'))}</span><b>${U.esc(I18N.t(totalDays ? 'planView.weeksDays' : 'planView.weeksOnly', { weeks: N, days: totalDays }))}</b></li>
+            <li><span>${U.esc(I18N.t('planView.currentWeek'))}</span><b>${U.esc(where)}</b></li>
+            <li><span>${U.esc(I18N.t('planView.currentPhase'))}</span><b>${info ? `<span class="phase-badge" style="--c:${info.color}">${U.esc(I18N.phaseLabel(cur.phase))}</span> ${Help.icon(info.help)}` : '—'}</b></li>
+            <li><span>${U.esc(I18N.t('planView.daysRemaining'))}</span><b>${toRace != null ? I18N.num(Math.max(0, toRace), 0) : '—'}</b></li>
           </ul>
-          ${P.raceDate && P.startDate ? `<div class="bar plan-progress"><div style="width:${U.clamp((t - P.startDate) / (P.raceDate - P.startDate) * 100, 0, 100)}%;background:linear-gradient(90deg,#34d399,#60a5fa,#f97316,#a78bfa)"></div></div><small class="muted">${U.clamp((t - P.startDate) / (P.raceDate - P.startDate) * 100, 0, 100).toFixed(0)} % of the journey completed</small>` : ''}
+          ${progress != null ? `<div class="bar plan-progress"><div style="width:${progress}%;background:linear-gradient(90deg,#34d399,#60a5fa,#f97316,#a78bfa)"></div></div><small class="muted">${U.esc(I18N.t('planView.journeyCompleted', { percent: I18N.num(progress, 0) }))}</small>` : ''}
         </div>`;
     },
 
@@ -1933,20 +2121,39 @@
       const w = cur || this.weekOf(this.week);
       const info = this.phaseInfo(w.phase);
       const rt = P.raceTargets || {};
-      const goal = rt.overall_finish_time ? ` with a goal time of ${rt.overall_finish_time}` : '';
+      const goal = rt.overall_finish_time;
       const toRace = P.raceDate ? Math.max(0, Math.ceil((U.startOfDay(P.raceDate) - t) / DAY_MS)) : null;
       const next = P.workouts.find(x => x.date >= t);
       const ne = next && this.workoutEntry(next);
       const prev = P.weeks[P.weeks.indexOf(w) - 1];
       const why = this.whyWeek(w, prev, this.workoutsOf(w));
+      const eventName = P.event || I18N.t('planView.yourGoalRace');
+      let answerTrainingFor;
+      if (P.raceDate && goal) answerTrainingFor = I18N.t('planView.aEventDateGoal', { event: eventName, date: U.fmtDateLong(P.raceDate), goal });
+      else if (P.raceDate) answerTrainingFor = I18N.t('planView.aEventDate', { event: eventName, date: U.fmtDateLong(P.raceDate) });
+      else if (goal) answerTrainingFor = I18N.t('planView.aEventGoal', { event: eventName, goal });
+      else answerTrainingFor = I18N.t('planView.aEvent', { event: eventName });
+      let answerWhere;
+      if (cur) {
+        const vars = { week: cur.week, total: P.weeks.length, phase: I18N.phaseLabel(cur.phase), days: toRace };
+        answerWhere = toRace != null ? I18N.t('planView.aWhereWeek', vars) : I18N.t('planView.aWhereWeekNoDays', vars);
+      } else answerWhere = I18N.t('planView.aOutsideDates', { week: w.week });
+      let answerNext;
+      if (next) {
+        answerNext = I18N.t('planView.aNextWorkout', {
+          day: this.fmtDay(next.date),
+          title: I18N.planTitle(next.title),
+          purpose: I18N.planNote(next.purpose) || (ne ? ne.why_it_matters : '')
+        });
+      } else answerNext = I18N.t('planView.noMoreWorkouts');
       const qa = [
-        ['What am I training for?', `${P.event || 'Your goal race'}${P.raceDate ? ` on ${U.fmtDateLong(P.raceDate)}` : ''}${goal}.`, 'half_ironman'],
-        ['Where am I in the plan?', cur ? `Week ${cur.week} of ${P.weeks.length}, ${cur.phase} phase${toRace != null ? ` — ${toRace} days to race day` : ''}.` : `Outside the plan dates (showing week ${w.week}).`, null],
-        ['Why does this phase matter?', `${info.purpose || ''} ${info.race_connection || ''}`, info.help],
-        ['Why is this week important?', why.slice(0, 2).join(' '), w.recoveryWeek ? 'recovery_week' : null],
-        ['What adaptations should I expect?', (info.adaptations || []).slice(0, 3).join(' '), null],
-        ['Why am I doing my next workout?', next ? `${this.fmtDay(next.date)} — ${next.title}: ${next.purpose || (ne ? ne.why_it_matters : '')}` : 'No more scheduled workouts in the plan.', ne && ne.id],
-        ['How does this help me on race day?', ne && ne.triathlon_relevance ? ne.triathlon_relevance : info.race_connection || '', null]
+        [I18N.t('planView.qWhatTrainingFor'), answerTrainingFor, 'half_ironman'],
+        [I18N.t('planView.qWhereInPlan'), answerWhere, null],
+        [I18N.t('planView.qPhaseMatter'), `${info.purpose || ''} ${info.race_connection || ''}`.trim(), info.help],
+        [I18N.t('planView.qWeekImportant'), why.slice(0, 2).join(' '), w.recoveryWeek ? 'recovery_week' : null],
+        [I18N.t('planView.qAdaptations'), (info.adaptations || []).slice(0, 3).join(' '), null],
+        [I18N.t('planView.qNextWorkout'), answerNext, ne && ne.id],
+        [I18N.t('planView.qRaceDay'), ne && ne.triathlon_relevance ? ne.triathlon_relevance : info.race_connection || '', null]
       ];
       $('pvCoach').innerHTML = qa.map(([q, a, h]) => `<div class="qa"><dt>${U.esc(q)}</dt><dd>${Help.linkify(a)} ${h ? Help.icon(h) : ''}</dd></div>`).join('');
     },
@@ -1961,15 +2168,16 @@
       const rec = W.filter(w => w.recoveryWeek);
       const taper = W.filter(w => this.family(w.phase) === 'taper');
       const peakW = W.reduce((b, w) => ((w.targetHours || 0) > (b.targetHours || 0) ? w : b), W[0]);
+      const wk = n => I18N.t('chart.weekShort', { week: n });
       const cards = [
-        ['Weekly training hours', `${U.fmt(cur.targetHours, 0)} h`, `this week · range ${Math.min(...hours)}–${Math.max(...hours)} h · peak W${peakW.week}`, 'training_volume'],
-        ['Swim volume', `${U.fmt(cur.swimKm, 1)} km`, `this week · ${sum('swimKm').toFixed(0)} km total`, 'swim_efficiency'],
-        ['Bike volume', `${U.fmt(cur.bikeKm, 0)} km`, `long ride ${U.fmt(cur.longRideKm, 0)} km · ${sum('bikeKm').toFixed(0)} km total`, 'obj_bike_endurance'],
-        ['Run volume', `${U.fmt(cur.runKm, 0)} km`, `long run ${U.fmt(cur.longRunKm, 0)} km · ${sum('runKm').toFixed(0)} km total`, 'obj_half_marathon'],
-        ['Gym sessions', strength.length ? `${curStrength} this week` : '—', strength.length ? `${strength.length} scheduled in the plan` : 'not scheduled yet', 'wo_strength'],
-        ['Recovery weeks', `${rec.length}`, rec.map(w => `W${w.week}`).join(' · ') || 'none planned', 'recovery_week'],
-        ['Taper period', taper.length ? `W${taper[0].week}–W${taper[taper.length - 1].week}` : '—', taper.length ? `${U.fmtDate(taper[0].start)} → ${P.raceDate ? U.fmtDate(P.raceDate) : U.fmtDate(taper[taper.length - 1].end)}` : 'not defined', 'taper_phase'],
-        ['Total planned load', U.fmt(sum('load'), 0), `${W.length} weeks · avg ${U.fmt(sum('load') / W.length, 0)} / week`, 'training_load']
+        [I18N.t('planView.weeklyHours'), `${U.fmt(cur.targetHours, 0)} ${I18N.t('unit.h')}`, I18N.t('planView.thisWeekRangePeak', { min: U.fmt(Math.min(...hours), 0), max: U.fmt(Math.max(...hours), 0), peak: I18N.num(peakW.week, 0) }), 'training_volume'],
+        [I18N.t('planView.swimVolume'), `${U.fmt(cur.swimKm, 1)} ${I18N.t('unit.km')}`, I18N.t('planView.thisWeekTotalKm', { total: U.fmt(sum('swimKm'), 0) }), 'swim_efficiency'],
+        [I18N.t('planView.bikeVolume'), `${U.fmt(cur.bikeKm, 0)} ${I18N.t('unit.km')}`, I18N.t('planView.longRideThisWeek', { ride: U.fmt(cur.longRideKm, 0), total: U.fmt(sum('bikeKm'), 0) }), 'obj_bike_endurance'],
+        [I18N.t('planView.runVolume'), `${U.fmt(cur.runKm, 0)} ${I18N.t('unit.km')}`, I18N.t('planView.longRunThisWeek', { run: U.fmt(cur.longRunKm, 0), total: U.fmt(sum('runKm'), 0) }), 'obj_half_marathon'],
+        [I18N.t('planView.gymSessions'), strength.length ? I18N.t('planView.thisWeekCount', { count: I18N.num(curStrength, 0) }) : '—', strength.length ? I18N.t('planView.scheduledInPlan', { count: I18N.num(strength.length, 0) }) : I18N.t('planView.notScheduledYet'), 'wo_strength'],
+        [I18N.t('planView.recoveryWeeks'), I18N.num(rec.length, 0), rec.map(w => wk(w.week)).join(' · ') || I18N.t('planView.nonePlanned'), 'recovery_week'],
+        [I18N.t('planView.taperPeriod'), taper.length ? `${wk(taper[0].week)}–${wk(taper[taper.length - 1].week)}` : '—', taper.length ? `${U.fmtDate(taper[0].start)} → ${P.raceDate ? U.fmtDate(P.raceDate) : U.fmtDate(taper[taper.length - 1].end)}` : I18N.t('planView.notDefined'), 'taper_phase'],
+        [I18N.t('planView.totalPlannedLoad'), U.fmt(sum('load'), 0), I18N.t('planView.weeksAvgWeek', { weeks: I18N.num(W.length, 0), avg: U.fmt(sum('load') / W.length, 0) }), 'training_load']
       ];
       $('pvSummary').innerHTML = cards.map(([l, v, s, h]) => `
         <div class="kpi"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div><div class="kpi-sub">${U.esc(s)}</div></div>`).join('');
@@ -1983,27 +2191,29 @@
       const raceDays = P.raceDate ? Math.max(2, (U.startOfDay(P.raceDate) - lastEnd) / DAY_MS + 1) : 3;
       const totalDays = (lastEnd - start) / DAY_MS + raceDays;
       const cur = this.currentWeek();
+      const weekLabel = n => I18N.t('chart.weekShort', { week: n });
       const segHtml = segs.map(s => {
         const info = this.phaseInfo(s.name), days = (s.end - s.start) / DAY_MS;
-        return `<button type="button" class="tl-seg ${this.phase === s.name ? 'active' : ''}" data-phase="${U.esc(s.name)}" style="flex:${days};--c:${info.color}" title="${U.esc(info.purpose || s.name)}">
-          <b>${U.esc(s.name)}</b><small>W${s.weeks[0].week}–W${s.weeks[s.weeks.length - 1].week}</small></button>`;
-      }).join('') + `<button type="button" class="tl-seg tl-race" data-help="${race.help || 'half_ironman'}" style="flex:${raceDays};--c:${race.color || '#facc15'}" title="Race day">🏁</button>`;
+        return `<button type="button" class="tl-seg ${this.phase === s.name ? 'active' : ''}" data-phase="${U.esc(s.name)}" style="flex:${days};--c:${info.color}" title="${U.esc(info.purpose || I18N.phaseLabel(s.name))}">
+          <b>${U.esc(I18N.phaseLabel(s.name))}</b><small>${weekLabel(s.weeks[0].week)}–${weekLabel(s.weeks[s.weeks.length - 1].week)}</small></button>`;
+      }).join('') + `<button type="button" class="tl-seg tl-race" data-help="${race.help || 'half_ironman'}" style="flex:${raceDays};--c:${race.color || '#facc15'}" title="${U.esc(I18N.t('planView.raceDay'))}">🏁</button>`;
       const weekHtml = P.weeks.map(w => {
         const info = this.phaseInfo(w.phase);
         const cls = [w.recoveryWeek ? 'rec' : '', w.raceWeek ? 'race' : '', cur && cur.week === w.week ? 'now' : '', this.week === w.week ? 'sel' : ''].join(' ');
-        return `<button type="button" class="tl-week ${cls}" data-week="${w.week}" style="flex:${(w.end - w.start) / DAY_MS};--c:${info.color}" title="Week ${w.week} · ${U.esc(w.phase)} · ${U.fmtDate(w.start)}${w.recoveryWeek ? ' · recovery week' : ''}">${w.week}</button>`;
+        const tip = I18N.t(w.recoveryWeek ? 'planView.weekTooltipRecovery' : 'planView.weekTooltip', { week: w.week, phase: I18N.phaseLabel(w.phase), date: U.fmtDate(w.start) });
+        return `<button type="button" class="tl-week ${cls}" data-week="${w.week}" style="flex:${(w.end - w.start) / DAY_MS};--c:${info.color}" title="${U.esc(tip)}">${w.week}</button>`;
       }).join('') + `<span style="flex:${raceDays}"></span>`;
       const pos = (t - start) / DAY_MS / totalDays * 100;
-      const legend = Object.values(this.ref('phases')).filter(p => p.label !== 'Training')
-        .map(p => `<span><i style="background:${p.color}"></i>${U.esc(p.label)} ${Help.icon(p.help)}</span>`).join('') +
-        `<span><i class="rec-i"></i>Recovery week ${Help.icon('recovery_week')}</span><span><i style="background:${race.color}"></i>Race day</span>`;
+      const legend = Object.entries(this.ref('phases')).filter(([k]) => k !== 'other')
+        .map(([, p]) => `<span><i style="background:${p.color}"></i>${U.esc(p.label)} ${Help.icon(p.help)}</span>`).join('') +
+        `<span><i class="rec-i"></i>${U.esc(I18N.t('planView.recoveryWeek'))} ${Help.icon('recovery_week')}</span><span><i style="background:${race.color}"></i>${U.esc(I18N.t('planView.raceDay'))}</span>`;
       $('pvTimeline').innerHTML = `
         <div class="timeline">
           <div class="tl-track">${segHtml}</div>
           <div class="tl-weeks">${weekHtml}</div>
-          ${pos >= 0 && pos <= 100 ? `<div class="tl-today" style="left:${pos}%"><span>Today</span></div>` : ''}
+          ${pos >= 0 && pos <= 100 ? `<div class="tl-today" style="left:${pos}%"><span>${U.esc(I18N.t('planView.today'))}</span></div>` : ''}
         </div>
-        <div class="tl-labels"><span>🚩 Start · ${U.fmtDate(start)}</span><span>🏁 Race · ${P.raceDate ? U.fmtDate(P.raceDate) : '—'}</span></div>
+        <div class="tl-labels"><span>${U.esc(I18N.t('planView.startLabel', { date: U.fmtDate(start) }))}</span><span>${U.esc(I18N.t('planView.raceLabel', { date: P.raceDate ? U.fmtDate(P.raceDate) : '—' }))}</span></div>
         <div class="tl-legend">${legend}</div>`;
     },
 
@@ -2018,31 +2228,37 @@
       const dots = [1, 2, 3, 4, 5].map(i => `<i class="${i <= (info.fatigue_level || 0) ? 'on' : ''}"></i>`).join('');
       const z = ph.zoneDist;
       const hours = s.weeks.map(w => w.targetHours).filter(v => v != null);
+      const phaseName = I18N.phaseLabel(s.name);
+      const meta = I18N.t(hours.length ? 'planView.phaseMetaHours' : 'planView.phaseMetaNoHours', {
+        from: s.weeks[0].week, to: s.weeks[s.weeks.length - 1].week,
+        start: U.fmtDate(s.start), end: U.fmtDate(U.addDays(s.end, -1)), weeks: s.weeks.length,
+        min: hours.length ? U.fmt(Math.min(...hours), 0) : '', max: hours.length ? U.fmt(Math.max(...hours), 0) : ''
+      });
       $('pvPhase').style.setProperty('--c', info.color);
       $('pvPhase').innerHTML = `
         <div class="phase-head">
           <div>
-            <h3><span class="phase-badge" style="--c:${info.color}">${U.esc(s.name)}</span> phase ${Help.icon(info.help)}</h3>
-            <small class="muted">Weeks ${s.weeks[0].week}–${s.weeks[s.weeks.length - 1].week} · ${U.fmtDate(s.start)} → ${U.fmtDate(U.addDays(s.end, -1))} · ${s.weeks.length} weeks${hours.length ? ` · ${Math.min(...hours)}–${Math.max(...hours)} h/week` : ''}</small>
+            <h3><span class="phase-badge" style="--c:${info.color}">${U.esc(I18N.t('planView.phaseTitle', { phase: phaseName }))}</span> ${Help.icon(info.help)}</h3>
+            <small class="muted">${U.esc(meta)}</small>
           </div>
           <div class="phase-actions">
-            <a href="#" class="btn ghost" data-help="${info.help}">Learn more</a>
-            <button type="button" class="btn ghost" data-week="${s.weeks[0].week}">Explore week ${s.weeks[0].week} →</button>
+            <a href="#" class="btn ghost" data-help="${info.help}">${U.esc(I18N.t('planView.learnMore'))}</a>
+            <button type="button" class="btn ghost" data-week="${s.weeks[0].week}">${U.esc(I18N.t('planView.exploreWeek', { week: s.weeks[0].week }))}</button>
           </div>
         </div>
-        ${ph.objective ? `<p class="phase-obj">🎯 ${L(ph.objective)}</p>` : ''}
+        ${ph.objective ? `<p class="phase-obj">🎯 ${L(I18N.planObjective(ph.objective))}</p>` : ''}
         <div class="phase-grid">
-          <section><h4>Purpose</h4><p>${L(info.purpose || '')}</p></section>
-          <section><h4>In this phase you will</h4>${list(info.athlete_points)}</section>
-          <section><h4>Expected adaptations</h4>${list(info.adaptations)}</section>
-          <section><h4>Training focus</h4>${list(info.focus)}</section>
-          <section><h4>Typical workouts</h4><p>${L(info.workouts || '—')}</p></section>
-          <section><h4>Expected fatigue</h4><div class="fatigue-dots">${dots}</div><p>${U.esc(info.fatigue || '—')}</p></section>
-          <section><h4>Key performance indicators</h4>${list(info.kpis)}</section>
-          <section><h4>Planned intensity ${Help.icon('pyramidal_training')}</h4>${z ? `
-            <div class="zbar"><span style="flex:${z.z12};background:${CONFIG.zoneColors[1]}">Z1–Z2 ${z.z12.toFixed(0)} %</span><span style="flex:${z.z3};background:${CONFIG.zoneColors[2]}">Z3 ${z.z3.toFixed(0)} %</span><span style="flex:${z.z45};background:${CONFIG.zoneColors[4]}">${z.z45.toFixed(0)} %</span></div>` : '<p class="muted">Not defined.</p>'}</section>
+          <section><h4>${U.esc(I18N.t('planView.purpose'))}</h4><p>${L(info.purpose || '')}</p></section>
+          <section><h4>${U.esc(I18N.t('planView.inThisPhase'))}</h4>${list(info.athlete_points)}</section>
+          <section><h4>${U.esc(I18N.t('planView.expectedAdaptations'))}</h4>${list(info.adaptations)}</section>
+          <section><h4>${U.esc(I18N.t('planView.trainingFocus'))}</h4>${list(info.focus)}</section>
+          <section><h4>${U.esc(I18N.t('planView.typicalWorkouts'))}</h4><p>${L(info.workouts || '—')}</p></section>
+          <section><h4>${U.esc(I18N.t('planView.expectedFatigue'))}</h4><div class="fatigue-dots">${dots}</div><p>${U.esc(info.fatigue || '—')}</p></section>
+          <section><h4>${U.esc(I18N.t('planView.kpis'))}</h4>${list(info.kpis)}</section>
+          <section><h4>${U.esc(I18N.t('planView.plannedIntensity'))} ${Help.icon('pyramidal_training')}</h4>${z ? `
+            <div class="zbar"><span style="flex:${z.z12};background:${CONFIG.zoneColors[1]}">Z1–Z2 ${I18N.num(z.z12, 0)} %</span><span style="flex:${z.z3};background:${CONFIG.zoneColors[2]}">Z3 ${I18N.num(z.z3, 0)} %</span><span style="flex:${z.z45};background:${CONFIG.zoneColors[4]}">${I18N.num(z.z45, 0)} %</span></div>` : `<p class="muted">${U.esc(I18N.t('planView.notDefinedFull'))}</p>`}</section>
         </div>
-        <p class="phase-race">🏁 <b>How this helps on race day:</b> ${L(info.race_connection || '')}</p>`;
+        <p class="phase-race">🏁 <b>${U.esc(I18N.t('planView.howHelpsRace'))}</b> ${L(info.race_connection || '')}</p>`;
     },
 
     /* ---------- season chart ---------- */
@@ -2052,16 +2268,20 @@
       Charts.make('ch-plan-weeks', {
         type: 'bar',
         data: {
-          labels: W.map(w => `W${w.week}`),
+          labels: W.map(w => I18N.t('chart.weekShort', { week: w.week })),
           datasets: [
-            { label: 'Planned hours', data: W.map(w => w.targetHours), backgroundColor: W.map(col), borderColor: W.map(w => (w.week === this.week ? '#ffffff' : 'transparent')), borderWidth: W.map(w => (w.week === this.week ? 2 : 0)) },
-            { type: 'line', label: 'Planned load', data: W.map(w => w.load), yAxisID: 'y2', borderColor: '#facc15', pointRadius: W.map(w => (w.week === this.week ? 6 : 2)) }
+            { label: I18N.t('planView.chartPlannedHours'), data: W.map(w => w.targetHours), backgroundColor: W.map(col), borderColor: W.map(w => (w.week === this.week ? '#ffffff' : 'transparent')), borderWidth: W.map(w => (w.week === this.week ? 2 : 0)) },
+            { type: 'line', label: I18N.t('planView.chartPlannedLoad'), data: W.map(w => w.load), yAxisID: 'y2', borderColor: '#facc15', pointRadius: W.map(w => (w.week === this.week ? 6 : 2)) }
           ]
         },
         options: {
           onClick: (_, els) => { if (els.length) this.selectWeek(W[els[0].index].week); },
-          scales: { y: { beginAtZero: true, title: { display: true, text: 'hours' } }, y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'load' } } },
-          plugins: { tooltip: { callbacks: { afterBody: items => { const w = W[items[0].dataIndex]; return `${w.phase}${w.recoveryWeek ? ' · recovery week' : ''}${w.raceWeek ? ' · race week' : ''}`; } } } }
+          scales: { y: { beginAtZero: true, title: { display: true, text: I18N.t('planView.axisHours') } }, y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: I18N.t('planView.axisLoad') } } },
+          plugins: { tooltip: { callbacks: { afterBody: items => {
+            const w = W[items[0].dataIndex];
+            const key = w.recoveryWeek ? 'planView.tipPhaseRec' : w.raceWeek ? 'planView.tipPhaseRace' : 'planView.tipPhase';
+            return I18N.t(key, { phase: I18N.phaseLabel(w.phase) });
+          } } } }
         }
       });
     },
@@ -2069,30 +2289,30 @@
     /* ---------- week explorer ---------- */
     whyWeek(w, prev, wos) {
       const out = [], info = this.phaseInfo(w.phase), fam = this.family(w.phase);
-      if (w.objective) out.push(w.objective);
-      if (w.raceWeek) out.push(`Race week! ${this.ref('race_info').text || ''} Volume is minimal so you start fresh.`);
-      else if (w.recoveryWeek) out.push(`Recovery week: ${this.ref('recovery_week_info').text || ''}`);
-      if (!prev || prev.phase !== w.phase) out.push(`First week of the ${w.phase} phase: ${info.purpose || ''}`);
+      if (w.objective) out.push(I18N.planObjective(w.objective));
+      if (w.raceWeek) out.push(I18N.t('planView.whyRaceWeek', { text: this.ref('race_info').text || '' }));
+      else if (w.recoveryWeek) out.push(I18N.t('planView.whyRecoveryWeek', { text: this.ref('recovery_week_info').text || '' }));
+      if (!prev || prev.phase !== w.phase) out.push(I18N.t('planView.whyFirstWeek', { phase: I18N.phaseLabel(w.phase), purpose: info.purpose || '' }));
       if (prev && prev.load && w.load && !w.recoveryWeek && !w.raceWeek) {
         const ch = (w.load / prev.load - 1) * 100;
-        if (prev.recoveryWeek) out.push('Coming off a recovery week: you should feel fresh — a good week to nail the key sessions.');
-        else if (ch > 3) out.push(`Training load rises ${ch.toFixed(0)} % vs week ${prev.week} — progressive overload that stimulates new adaptations within a safe ramp.`);
-        else if (ch < -3 && fam === 'taper') out.push(`Load drops ${Math.abs(ch).toFixed(0)} %: the taper removes fatigue while keeping fitness.`);
-        else if (ch < -3) out.push(`Load is ${Math.abs(ch).toFixed(0)} % lower than last week to consolidate the previous block.`);
+        if (prev.recoveryWeek) out.push(I18N.t('planView.whyAfterRecovery'));
+        else if (ch > 3) out.push(I18N.t('planView.whyLoadRises', { pct: I18N.num(ch, 0), week: prev.week }));
+        else if (ch < -3 && fam === 'taper') out.push(I18N.t('planView.whyTaperDrop', { pct: I18N.num(Math.abs(ch), 0) }));
+        else if (ch < -3) out.push(I18N.t('planView.whyLoadLower', { pct: I18N.num(Math.abs(ch), 0) }));
       }
-      if (prev && w.longRideKm > (prev.longRideKm || 0)) out.push(`Longest ride grows to ${w.longRideKm} km (+${w.longRideKm - (prev.longRideKm || 0)} km), extending bike-leg endurance toward the 90 km race distance.`);
-      if (prev && w.longRunKm > (prev.longRunKm || 0)) out.push(`Long run grows to ${w.longRunKm} km (+${w.longRunKm - (prev.longRunKm || 0)} km), building durability for the 21.1 km half marathon.`);
+      if (prev && w.longRideKm > (prev.longRideKm || 0)) out.push(I18N.t('planView.whyLongRide', { km: I18N.num(w.longRideKm, 0), delta: I18N.num(w.longRideKm - (prev.longRideKm || 0), 0) }));
+      if (prev && w.longRunKm > (prev.longRunKm || 0)) out.push(I18N.t('planView.whyLongRun', { km: I18N.num(w.longRunKm, w.longRunKm % 1 ? 1 : 0), delta: I18N.num(w.longRunKm - (prev.longRunKm || 0), w.longRunKm % 1 ? 1 : 0) }));
       const keys = wos.filter(x => x.key).length;
-      if (keys) out.push(`${keys} key session${keys > 1 ? 's' : ''} this week — protect them; they drive most of your progress.`);
-      if (!out.length) out.push(info.purpose || 'Consistent training this week keeps you on track.');
+      if (keys) out.push(I18N.plural(keys, 'planView.whyKey', { count: I18N.num(keys, 0) }));
+      if (!out.length) out.push(info.purpose || I18N.t('planView.whyConsistent'));
       return out;
     },
     /** Representative sessions from weekly targets when the plan has no detailed workouts for a week. */
     synthWorkouts(w) {
       const s = CONFIG.planSpeeds, out = [];
-      if (w.longRideKm) out.push({ sport: 'bike', type: 'Long ride', title: `Long ride ${w.longRideKm} km`, distanceKm: w.longRideKm, durationMin: w.longRideKm / s.bike * 60, key: true, hrZone: 'Z2' });
-      if (w.longRunKm) out.push({ sport: 'run', type: 'Long run', title: `Long run ${w.longRunKm} km`, distanceKm: w.longRunKm, durationMin: w.longRunKm / s.run * 60, key: true, hrZone: 'Z2' });
-      if (w.swimKm) out.push({ sport: 'swim', type: 'Endurance', title: `Swim volume ${w.swimKm} km (3–4 sessions)`, distanceKm: w.swimKm, durationMin: w.swimKm / s.swim * 60 });
+      if (w.longRideKm) out.push({ sport: 'bike', type: 'Long ride', title: I18N.t('planView.synthLongRideTitle', { km: I18N.num(w.longRideKm, w.longRideKm % 1 ? 1 : 0) }), distanceKm: w.longRideKm, durationMin: w.longRideKm / s.bike * 60, key: true, hrZone: 'Z2' });
+      if (w.longRunKm) out.push({ sport: 'run', type: 'Long run', title: I18N.t('planView.synthLongRunTitle', { km: I18N.num(w.longRunKm, w.longRunKm % 1 ? 1 : 0) }), distanceKm: w.longRunKm, durationMin: w.longRunKm / s.run * 60, key: true, hrZone: 'Z2' });
+      if (w.swimKm) out.push({ sport: 'swim', type: 'Endurance', title: I18N.t('planView.synthSwimTitle', { km: I18N.num(w.swimKm, w.swimKm % 1 ? 1 : 0) }), distanceKm: w.swimKm, durationMin: w.swimKm / s.swim * 60 });
       return out;
     },
     renderWeek() {
@@ -2101,51 +2321,62 @@
       const wos = this.workoutsOf(w);
       const shown = wos.length ? wos : this.synthWorkouts(w);
       const vol = this.weekVolume(w, wos);
-      $('pvWeekSelect').innerHTML = P.weeks.map(x => `<option value="${x.week}" ${x.week === w.week ? 'selected' : ''}>Week ${x.week} · ${U.esc(x.phase)} · ${U.fmtDate(x.start)}${x.recoveryWeek ? ' · recovery' : ''}${cur && cur.week === x.week ? ' · current' : ''}</option>`).join('');
-      const objective = w.objective || (w.raceWeek ? 'Race week — arrive fresh and execute.' : w.recoveryWeek ? 'Absorb training and recover.' : w.phaseObjective || info.purpose);
+      $('pvWeekSelect').innerHTML = P.weeks.map(x => {
+        const isCur = cur && cur.week === x.week;
+        const key = x.recoveryWeek && isCur ? 'planView.weekOptionRecCur' : x.recoveryWeek ? 'planView.weekOptionRec' : isCur ? 'planView.weekOptionCur' : 'planView.weekOption';
+        const label = I18N.t(key, { week: x.week, phase: I18N.phaseLabel(x.phase), date: U.fmtDate(x.start) });
+        return `<option value="${x.week}" ${x.week === w.week ? 'selected' : ''}>${U.esc(label)}</option>`;
+      }).join('');
+      const objective = w.objective ? I18N.planObjective(w.objective)
+        : w.raceWeek ? I18N.t('planView.raceWeekObjective')
+        : w.recoveryWeek ? I18N.t('planView.recoveryWeekObjective')
+        : w.phaseObjective ? I18N.planObjective(w.phaseObjective) : info.purpose;
       const delta = (a, b) => {
         if (a == null || !b) return '<small class="muted">—</small>';
         const ch = (a / b - 1) * 100;
-        return Math.abs(ch) < 1 ? '<span class="trend flat">● 0 %</span>' : `<span class="trend ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(0)} %</span>`;
+        return Math.abs(ch) < 1 ? `<span class="trend flat">● ${I18N.num(0, 0)} %</span>` : `<span class="trend ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${I18N.num(Math.abs(ch), 0)} %</span>`;
       };
-      const rows = [['Hours', 'targetHours', 'h', 'training_volume'], ['Training load', 'load', '', 'training_load'], ['Swim', 'swimKm', 'km', 'swim_efficiency'], ['Bike', 'bikeKm', 'km', 'obj_bike_endurance'], ['Run', 'runKm', 'km', 'obj_half_marathon'], ['Long ride', 'longRideKm', 'km', 'long_session'], ['Long run', 'longRunKm', 'km', 'long_session'], ['Elevation', 'elevation', 'm', 'elevation_gain']]
+      const rows = [['planView.rowHours', 'targetHours', 'unit.h', 'training_volume'], ['planView.rowLoad', 'load', '', 'training_load'], ['planView.rowSwim', 'swimKm', 'unit.km', 'swim_efficiency'], ['planView.rowBike', 'bikeKm', 'unit.km', 'obj_bike_endurance'], ['planView.rowRun', 'runKm', 'unit.km', 'obj_half_marathon'], ['planView.rowLongRide', 'longRideKm', 'unit.km', 'long_session'], ['planView.rowLongRun', 'longRunKm', 'unit.km', 'long_session'], ['planView.rowElevation', 'elevation', 'unit.m', 'elevation_gain']]
         .filter(r => w[r[1]] != null)
-        .map(([l, k, u, h]) => `<tr><td>${U.esc(l)} ${Help.icon(h)}</td><td><b>${U.fmt(w[k], k === 'swimKm' ? 1 : 0)}</b> ${u}</td><td>${prev ? U.fmt(prev[k], k === 'swimKm' ? 1 : 0) : '—'}</td><td>${prev ? delta(w[k], prev[k]) : '—'}</td></tr>`).join('');
+        .map(([l, k, u, h]) => `<tr><td>${U.esc(I18N.t(l))} ${Help.icon(h)}</td><td><b>${U.fmt(w[k], k === 'swimKm' ? 1 : 0)}</b>${u ? ' ' + U.esc(I18N.t(u)) : ''}</td><td>${prev ? U.fmt(prev[k], k === 'swimKm' ? 1 : 0) : '—'}</td><td>${prev ? delta(w[k], prev[k]) : '—'}</td></tr>`).join('');
       const keyList = shown.filter(x => x.key);
+      const keyCount = wos.filter(x => x.key).length;
+      const gymCount = wos.filter(x => x.sport === 'strength').length;
       $('pvWeek').innerHTML = `
         <div class="week-head" style="--c:${info.color}">
           <div>
-            <h2>Week ${w.week} <span class="phase-badge" style="--c:${info.color}">${U.esc(w.phase)}</span> ${Help.icon(info.help)}
-              ${w.recoveryWeek ? `<span class="badge info">recovery week</span> ${Help.icon('recovery_week')}` : ''}${w.raceWeek ? '<span class="badge warn">race week</span>' : ''}${cur && cur.week === w.week ? '<span class="badge good">current week</span>' : ''}</h2>
+            <h2>${U.esc(I18N.t('planView.weekTitle', { week: I18N.num(w.week, 0) }))} <span class="phase-badge" style="--c:${info.color}">${U.esc(I18N.phaseLabel(w.phase))}</span> ${Help.icon(info.help)}
+              ${w.recoveryWeek ? `<span class="badge info">${U.esc(I18N.t('planView.badgeRecoveryWeek'))}</span> ${Help.icon('recovery_week')}` : ''}${w.raceWeek ? `<span class="badge warn">${U.esc(I18N.t('planView.badgeRaceWeek'))}</span>` : ''}${cur && cur.week === w.week ? `<span class="badge good">${U.esc(I18N.t('planView.badgeCurrentWeek'))}</span>` : ''}</h2>
             <small class="muted">${U.fmtDateLong(w.start)} → ${U.fmtDateLong(U.addDays(w.end, -1))}</small>
           </div>
         </div>
-        <p class="week-obj"><b>Primary objective:</b> ${Help.linkify(objective || '—')}</p>
+        <p class="week-obj"><b>${U.esc(I18N.t('planView.primaryObjective'))}</b> ${Help.linkify(objective || '—')}</p>
         <div class="kpi-grid compact">
-          <div class="kpi"><div class="kpi-label">Planned hours ${Help.icon('training_volume')}</div><div class="kpi-value">${U.fmt(w.targetHours, 0)} h</div><div class="kpi-sub">${prev ? delta(w.targetHours, prev.targetHours) + ' vs prev.' : ''}</div></div>
-          <div class="kpi"><div class="kpi-label">Planned load ${Help.icon('training_load')}</div><div class="kpi-value">${U.fmt(w.load, 0)}</div><div class="kpi-sub">${prev ? delta(w.load, prev.load) + ' vs prev.' : ''}</div></div>
-          <div class="kpi"><div class="kpi-label">Sessions</div><div class="kpi-value">${wos.length || '—'}</div><div class="kpi-sub">${wos.length ? `${wos.filter(x => x.key).length} key ${Help.icon('key_session')}` : 'not scheduled yet'}</div></div>
-          <div class="kpi"><div class="kpi-label">Gym ${Help.icon('wo_strength')}</div><div class="kpi-value">${wos.filter(x => x.sport === 'strength').length || '—'}</div><div class="kpi-sub">strength sessions</div></div>
+          <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.plannedHoursLabel'))} ${Help.icon('training_volume')}</div><div class="kpi-value">${U.fmt(w.targetHours, 0)} ${U.esc(I18N.t('unit.h'))}</div><div class="kpi-sub">${prev ? `${delta(w.targetHours, prev.targetHours)} <span class="muted">${U.esc(I18N.t('planView.vsPrev'))}</span>` : ''}</div></div>
+          <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.plannedLoadLabel'))} ${Help.icon('training_load')}</div><div class="kpi-value">${U.fmt(w.load, 0)}</div><div class="kpi-sub">${prev ? `${delta(w.load, prev.load)} <span class="muted">${U.esc(I18N.t('planView.vsPrev'))}</span>` : ''}</div></div>
+          <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.sessions'))}</div><div class="kpi-value">${wos.length ? I18N.num(wos.length, 0) : '—'}</div><div class="kpi-sub">${wos.length ? `${U.esc(I18N.plural(keyCount, 'planView.keySessionCount'))} ${Help.icon('key_session')}` : U.esc(I18N.t('planView.notScheduledYet'))}</div></div>
+          <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.gym'))} ${Help.icon('wo_strength')}</div><div class="kpi-value">${gymCount ? I18N.num(gymCount, 0) : '—'}</div><div class="kpi-sub">${U.esc(I18N.t('planView.strengthSessions'))}</div></div>
         </div>
         <div class="grid grid-2">
-          <div class="why-week"><h4>💡 Why is this week important?</h4><ul>${this.whyWeek(w, prev, wos).map(x => `<li>${Help.linkify(x)}</li>`).join('')}</ul></div>
+          <div class="why-week"><h4>${U.esc(I18N.t('planView.whyWeekImportantTitle'))}</h4><ul>${this.whyWeek(w, prev, wos).map(x => `<li>${Help.linkify(x)}</li>`).join('')}</ul></div>
           <div>
-            <h4>⭐ Key workouts ${Help.icon('key_session')}</h4>
-            <ul class="key-list">${keyList.map(x => `<li><span>${SPORT_ICONS[x.sport] || '•'} ${U.esc(x.title)}</span><small class="muted">${x.date ? this.fmtDay(x.date) : 'this week'}</small></li>`).join('') || '<li class="muted">No key sessions marked.</li>'}</ul>
+            <h4>${U.esc(I18N.t('planView.keyWorkoutsTitle'))} ${Help.icon('key_session')}</h4>
+            <ul class="key-list">${keyList.map(x => `<li><span>${SPORT_ICONS[x.sport] || '•'} ${U.esc(I18N.planTitle(x.title))}</span><small class="muted">${x.date ? this.fmtDay(x.date) : U.esc(I18N.t('planView.thisWeek'))}</small></li>`).join('') || `<li class="muted">${U.esc(I18N.t('planView.noKeySessions'))}</li>`}</ul>
           </div>
         </div>
-        <h4>📈 Progress vs previous week</h4>
-        <div class="table-wrap"><table class="table"><thead><tr><th>Metric</th><th>Week ${w.week}</th><th>${prev ? `Week ${prev.week}` : 'Previous'}</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></div>
-        ${vol.estimated ? '<p class="muted small">Detailed workouts are not scheduled for this week yet — sport volumes are estimated from the planned kilometres and typical sessions are shown below.</p>' : ''}`;
+        <h4>${U.esc(I18N.t('planView.progressVsPrev'))}</h4>
+        <div class="table-wrap"><table class="table"><thead><tr><th>${U.esc(I18N.t('planView.colMetric'))}</th><th>${U.esc(I18N.t('planView.weekTitle', { week: I18N.num(w.week, 0) }))}</th><th>${prev ? U.esc(I18N.t('planView.weekTitle', { week: I18N.num(prev.week, 0) })) : U.esc(I18N.t('planView.colPrevious'))}</th><th>${U.esc(I18N.t('planView.colChange'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        ${vol.estimated ? `<p class="muted small">${U.esc(I18N.t('planView.estimatedNote'))}</p>` : ''}`;
 
-      const sports = [['swim', 'Swim'], ['bike', 'Bike'], ['run', 'Run'], ['strength', 'Gym']].filter(([k]) => vol.hours[k] > 0);
+      const sportLabel = s => s === 'strength' ? I18N.t('planView.gym') : CONFIG.sportLabels[s];
+      const sports = ['swim', 'bike', 'run', 'strength'].filter(k => vol.hours[k] > 0);
       if (sports.length) {
         Charts.make('ch-week-dist', {
           type: 'doughnut',
-          data: { labels: sports.map(s => s[1]), datasets: [{ data: sports.map(([k]) => +vol.hours[k].toFixed(1)), backgroundColor: sports.map(([k]) => CONFIG.sportColors[k]), borderWidth: 0 }] },
-          options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed} h${vol.estimated ? ' (est.)' : ''}` } } } }
+          data: { labels: sports.map(sportLabel), datasets: [{ data: sports.map(k => +vol.hours[k].toFixed(1)), backgroundColor: sports.map(k => CONFIG.sportColors[k]), borderWidth: 0 }] },
+          options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: c => I18N.t('chart.tooltipMinutes', { label: c.label, value: I18N.num(c.parsed, 1), estimated: vol.estimated ? I18N.t('chart.estimatedSuffix') : '' }) } } } }
         });
-      } else Charts.empty('ch-week-dist', 'No volume planned');
+      } else Charts.empty('ch-week-dist', I18N.t('empty.noVolume'));
 
       const objs = this.ref('objectives'), mins = {};
       shown.forEach(x => this.objectivesOf(x, this.workoutEntry(x)).forEach(o => { mins[o.key] = (mins[o.key] || 0) + (x.durationMin || 30); }));
@@ -2153,10 +2384,10 @@
       if (keys.length) {
         Charts.make('ch-goal-map', {
           type: 'bar',
-          data: { labels: keys.map(k => `${objs[k].icon} ${objs[k].label}`), datasets: [{ label: 'Minutes contributing', data: keys.map(k => Math.round(mins[k])), backgroundColor: keys.map(k => objs[k].color) }] },
-          options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, title: { display: true, text: 'planned minutes' } } } }
+          data: { labels: keys.map(k => `${objs[k].icon} ${objs[k].label}`), datasets: [{ label: I18N.t('chart.minutesContributing'), data: keys.map(k => Math.round(mins[k])), backgroundColor: keys.map(k => objs[k].color) }] },
+          options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, title: { display: true, text: I18N.t('chart.plannedMinutes') } } } }
         });
-      } else Charts.empty('ch-goal-map', 'No workouts');
+      } else Charts.empty('ch-goal-map', I18N.t('empty.noWorkouts'));
 
       const byDay = {};
       shown.forEach(x => { const k = x.date ? U.dayKey(x.date) : 'week'; (byDay[k] = byDay[k] || []).push(x); });
@@ -2164,7 +2395,7 @@
       const todayKey = U.dayKey(this.today());
       $('pvDays').innerHTML = dayKeys.map(k => `
         <div class="pv-day ${k === todayKey ? 'today' : ''}">
-          <h4>${k === 'week' ? 'During the week' : this.fmtDay(U.parseDate(k))}${k === todayKey ? ' <span class="badge good">today</span>' : ''}</h4>
+          <h4>${k === 'week' ? U.esc(I18N.t('planView.duringWeek')) : this.fmtDay(U.parseDate(k))}${k === todayKey ? ` <span class="badge good">${U.esc(I18N.t('planView.todayBadge'))}</span>` : ''}</h4>
           <div class="wo-grid">${byDay[k].map(x => this.workoutCard(x)).join('')}</div>
         </div>`).join('');
     },
@@ -2172,37 +2403,38 @@
       const e = this.workoutEntry(x), objs = this.objectivesOf(x, e);
       const st = this.R && x.id ? this.R.workouts.list.find(y => y.id === x.id) : null;
       const stCls = { completed: 'good', partial: 'warn', 'off-target': 'bad', missed: 'bad', upcoming: 'info', today: 'info' };
-      const unit = x.sport === 'swim' ? '/100m' : '/km';
+      const num = v => I18N.num(v, Number.isInteger(v) ? 0 : 1);
+      const unit = x.sport === 'swim' ? I18N.t('unit.per100m') : I18N.t('unit.perKm');
       const pace = x.sport === 'bike'
-        ? (x.speedRange ? `${x.speedRange[0]}–${x.speedRange[1]} km/h` : '')
+        ? (x.speedRange ? `${num(x.speedRange[0])}–${num(x.speedRange[1])} ${I18N.t('unit.kmh')}` : '')
         : (x.paceRange ? `${U.fmtPace(x.paceRange[0])}–${U.fmtPace(x.paceRange[1])} ${unit}` : '');
-      const zone = x.hrZone ? `${Help.linkify(x.hrZone)} ${Help.icon('hr_zones')}` : x.hrRange ? `${x.hrRange[0]}–${x.hrRange[1]} bpm` : '';
-      const dist = x.distanceKm ? (x.sport === 'swim' ? `${Math.round(x.distanceKm * 1000)} m` : `${U.fmt(x.distanceKm, x.distanceKm < 20 ? 1 : 0)} km`) : '';
-      const why = x.purpose || (e ? e.why_it_matters : 'Part of your weekly plan.');
+      const zone = x.hrZone ? `${Help.linkify(x.hrZone)} ${Help.icon('hr_zones')}` : x.hrRange ? `${num(x.hrRange[0])}–${num(x.hrRange[1])} ${I18N.t('unit.bpm')}` : '';
+      const dist = x.distanceKm ? (x.sport === 'swim' ? `${I18N.num(Math.round(x.distanceKm * 1000), 0)} ${I18N.t('unit.m')}` : `${U.fmt(x.distanceKm, x.distanceKm < 20 ? 1 : 0)} ${I18N.t('unit.km')}`) : '';
+      const why = I18N.planNote(x.purpose) || (e ? e.why_it_matters : I18N.t('planView.partOfWeeklyPlan'));
       return `
         <article class="wo-card" style="--c:${CONFIG.sportColors[x.sport] || '#94a3b8'}">
           <header>
             <span class="wo-sport">${SPORT_ICONS[x.sport] || '•'} ${U.esc(CONFIG.sportLabels[x.sport] || x.sport)}</span>
-            ${x.key ? '<span class="badge warn" title="Key session">★ key</span>' : ''}
-            ${st ? `<span class="badge ${stCls[st.status] || 'info'}">${U.esc(st.status)}${st.score != null ? ` · ${Math.round(st.score)}` : ''}</span>` : ''}
+            ${x.key ? `<span class="badge warn" title="${U.esc(I18N.t('planView.keyTooltip'))}">${U.esc(I18N.t('planView.keyBadge'))}</span>` : ''}
+            ${st ? `<span class="badge ${stCls[st.status] || 'info'}">${U.esc(I18N.workoutStatus(st.status))}${st.score != null ? ` · ${I18N.num(Math.round(st.score), 0)}` : ''}</span>` : ''}
           </header>
-          <h4>${U.esc(x.title)}</h4>
+          <h4>${U.esc(I18N.planTitle(x.title))}</h4>
           <div class="wo-stats">
-            <span title="Planned duration">⏱ ${x.durationMin ? U.fmtHMS(x.durationMin * 60) : '—'}</span>
-            ${dist ? `<span title="Planned distance">📏 ${dist}</span>` : ''}
-            ${zone ? `<span title="Intensity zone">🎯 ${zone}</span>` : ''}
-            ${pace ? `<span title="Target pace / speed">⚡ ${pace}</span>` : ''}
-            ${x.load ? `<span title="Planned training load">📊 ${x.load} ${Help.icon('training_load')}</span>` : ''}
+            <span title="${U.esc(I18N.t('planView.plannedDuration'))}">⏱ ${x.durationMin ? U.fmtHMS(x.durationMin * 60) : '—'}</span>
+            ${dist ? `<span title="${U.esc(I18N.t('planView.plannedDistance'))}">📏 ${dist}</span>` : ''}
+            ${zone ? `<span title="${U.esc(I18N.t('planView.intensityZone'))}">🎯 ${zone}</span>` : ''}
+            ${pace ? `<span title="${U.esc(I18N.t('planView.targetPace'))}">⚡ ${pace}</span>` : ''}
+            ${x.load ? `<span title="${U.esc(I18N.t('planView.plannedLoadTooltip'))}">📊 ${I18N.num(x.load, 0)} ${Help.icon('training_load')}</span>` : ''}
           </div>
-          <p class="wo-obj"><b>Objective:</b> ${e ? `${U.esc(e.full_name)} ${Help.icon(e.id)}` : U.esc(x.type || '—')}${x.notes ? ` — ${Help.linkify(x.notes)}` : ''}</p>
+          <p class="wo-obj"><b>${U.esc(I18N.t('planView.objectiveLabel'))}</b> ${e ? `${U.esc(e.full_name)} ${Help.icon(e.id)}` : U.esc(I18N.planWorkoutType(x.type || '—'))}${x.notes ? ` — ${Help.linkify(I18N.planNote(x.notes))}` : ''}</p>
           <div class="wo-why">
-            <b>💡 Why am I doing this workout?</b>
+            <b>${U.esc(I18N.t('planView.whyWorkout'))}</b>
             <p>${Help.linkify(why)}</p>
-            ${e && e.triathlon_relevance ? `<p class="muted"><b>On race day:</b> ${Help.linkify(e.triathlon_relevance)}</p>` : ''}
-            ${e && e.execution ? `<details><summary>How to execute it</summary><p>${Help.linkify(e.execution)}</p></details>` : ''}
+            ${e && e.triathlon_relevance ? `<p class="muted"><b>${U.esc(I18N.t('planView.onRaceDay'))}</b> ${Help.linkify(e.triathlon_relevance)}</p>` : ''}
+            ${e && e.execution ? `<details><summary>${U.esc(I18N.t('planView.howExecute'))}</summary><p>${Help.linkify(e.execution)}</p></details>` : ''}
           </div>
-          ${objs.length ? `<div class="wo-goals"><span>This workout contributes to:</span>${objs.map(o => `<a href="#" class="goal-chip term" data-help="${o.help}" style="--c:${o.color}">${o.icon} ${U.esc(o.label)}</a>`).join('')}</div>` : ''}
-          ${e ? `<a href="#" class="learn-more" data-help="${e.id}">Learn more →</a>` : ''}
+          ${objs.length ? `<div class="wo-goals"><span>${U.esc(I18N.t('planView.contributesTo'))}</span>${objs.map(o => `<a href="#" class="goal-chip term" data-help="${o.help}" style="--c:${o.color}">${o.icon} ${U.esc(o.label)}</a>`).join('')}</div>` : ''}
+          ${e ? `<a href="#" class="learn-more" data-help="${e.id}">${U.esc(I18N.t('planView.learnMoreArrow'))}</a>` : ''}
         </article>`;
     },
 
@@ -2215,32 +2447,32 @@
       $('pvPyramidText').innerHTML = `
         <p class="lead">${L(e.definition || '')} ${Help.icon('pyramidal_training')}</p>
         <div class="pyr-split">
-          <div style="--c:${CONFIG.zoneColors[1]}"><b>Zone 1–2</b><span>~70–80 % of volume</span></div>
-          <div style="--c:${CONFIG.zoneColors[2]}"><b>Zone 3</b><span>~15–20 %</span></div>
-          <div style="--c:${CONFIG.zoneColors[4]}"><b>Zone 4–5</b><span>~5–10 %</span></div>
+          <div style="--c:${CONFIG.zoneColors[1]}"><b>${U.esc(I18N.t('planView.pyrZone12'))}</b><span>${U.esc(I18N.t('planView.pyrPct7080'))}</span></div>
+          <div style="--c:${CONFIG.zoneColors[2]}"><b>${U.esc(I18N.t('planView.pyrZone3'))}</b><span>${U.esc(I18N.t('planView.pyrPct1520'))}</span></div>
+          <div style="--c:${CONFIG.zoneColors[4]}"><b>${U.esc(I18N.t('planView.pyrZone45'))}</b><span>${U.esc(I18N.t('planView.pyrPct510'))}</span></div>
         </div>
-        <h4>Why it is used in endurance sports</h4><p>${L(e.why_it_matters || '')}</p>
-        <h4>Key principles</h4><ul>${(e.principles || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
-        <h4>Benefits for Half Ironman athletes</h4><ul>${(e.benefits || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
-        <h4>Compared with other models</h4>
+        <h4>${U.esc(I18N.t('planView.pyrWhy'))}</h4><p>${L(e.why_it_matters || '')}</p>
+        <h4>${U.esc(I18N.t('planView.pyrPrinciples'))}</h4><ul>${(e.principles || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
+        <h4>${U.esc(I18N.t('planView.pyrBenefits'))}</h4><ul>${(e.benefits || []).map(x => `<li>${L(x)}</li>`).join('')}</ul>
+        <h4>${U.esc(I18N.t('planView.pyrCompared'))}</h4>
         <ul class="model-list">${Object.values(models).map(m => `<li><b>${U.esc(m.label)}</b> ${Help.icon(m.help)} <small class="muted">${m.z12}/${m.z3}/${m.z45}</small> — ${U.esc(m.summary || '')}</li>`).join('')}</ul>`;
 
       Charts.make('ch-pyramid', {
         type: 'bar',
         data: {
-          labels: ['Z4–Z5 · hard', 'Z3 · moderate', 'Z1–Z2 · easy'],
-          datasets: [{ label: 'Share of training time', data: [py.z45, py.z3, py.z12].map(v => [-v / 2, v / 2]), backgroundColor: [CONFIG.zoneColors[4], CONFIG.zoneColors[2], CONFIG.zoneColors[1]], barPercentage: 1, categoryPercentage: 0.9 }]
+          labels: [I18N.t('planView.pyrHard'), I18N.t('planView.pyrModerate'), I18N.t('planView.pyrEasy')],
+          datasets: [{ label: I18N.t('planView.pyrShare'), data: [py.z45, py.z3, py.z12].map(v => [-v / 2, v / 2]), backgroundColor: [CONFIG.zoneColors[4], CONFIG.zoneColors[2], CONFIG.zoneColors[1]], barPercentage: 1, categoryPercentage: 0.9 }]
         },
         options: {
           indexAxis: 'y',
           scales: { x: { display: false, min: -50, max: 50 }, y: { grid: { display: false } } },
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${(c.raw[1] * 2).toFixed(0)} % of training time` } } }
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => I18N.t('planView.pyrPctTime', { pct: I18N.num(c.raw[1] * 2, 0) }) } } }
         }
       });
 
       const rows = [
-        ...Object.values(models).map(m => ({ label: `Model · ${m.label}`, z: { z12: m.z12, z3: m.z3, z45: m.z45 } })),
-        ...this.plan.phases.filter(p => p.zoneDist).map(p => ({ label: `Your plan · ${p.name}`, z: p.zoneDist }))
+        ...Object.values(models).map(m => ({ label: I18N.t('planView.pyrModel', { label: m.label }), z: { z12: m.z12, z3: m.z3, z45: m.z45 } })),
+        ...this.plan.phases.filter(p => p.zoneDist).map(p => ({ label: I18N.t('planView.pyrYourPlan', { phase: I18N.phaseLabel(p.name) }), z: p.zoneDist }))
       ];
       Charts.make('ch-models', {
         type: 'bar',
@@ -2250,8 +2482,8 @@
         },
         options: {
           indexAxis: 'y',
-          scales: { x: { stacked: true, max: 100, title: { display: true, text: '% of training time' } }, y: { stacked: true } },
-          plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw} %` } } }
+          scales: { x: { stacked: true, max: 100, title: { display: true, text: I18N.t('planView.pyrAxisPct') } }, y: { stacked: true } },
+          plugins: { tooltip: { callbacks: { label: c => I18N.t('chart.actualTooltip', { label: c.dataset.label, value: `${I18N.num(c.raw, 0)} ${I18N.t('unit.percent')}` }) } } }
         }
       });
     },
@@ -2267,15 +2499,16 @@
       const rt = P.raceTargets || {};
       const raceSwim = U.duration(rt.swim_pace_per_100m) || (U.duration(rt.swim_1900m_time) ? U.duration(rt.swim_1900m_time) / 19 : null);
       const swimNow = U.mean(recent.filter(a => a.sport === 'swim').map(a => a.paceSec));
-      const f0 = v => v.toFixed(0), f1 = v => v.toFixed(1);
+      const f0 = v => I18N.num(v, 0), f1 = v => I18N.num(v, 1);
+      const plannedWeek = { week: I18N.num(cur.week, 0) };
       const items = [
-        { label: 'VO2max', help: 'vo2max', cur: R && R.vo2Current != null ? R.vo2Current : Plan.targetAt(T.vo2max, t), exp: Plan.targetAt(T.vo2max, race), fmt: f1, unit: 'ml/kg/min', src: R && R.vo2Current != null ? 'estimated from your runs' : 'plan target for today' },
-        { label: 'FTP', help: 'ftp', cur: Plan.targetAt(T.ftp, t), exp: Plan.targetAt(T.ftp, race), fmt: f0, unit: 'W', src: 'plan target (no power data)' },
-        { label: 'Running endurance', help: 'obj_half_marathon', cur: R ? U.sum(recent.filter(a => a.sport === 'run').map(a => a.distanceKm)) / 4 : cur.runKm, exp: maxOf('runKm'), fmt: f0, unit: 'km/week', src: R ? 'your average weekly run km (last 4 weeks)' : `planned in week ${cur.week}` },
-        { label: 'Swim efficiency', help: 'swim_efficiency', cur: swimNow != null ? swimNow : Plan.targetAt(T.css, t), exp: swimNow != null && raceSwim != null ? raceSwim : Plan.targetAt(T.css, race), lower: true, fmt: U.fmtPace, unit: '/100m', src: swimNow != null ? 'your average swim pace (last 28 days) vs race pace' : 'CSS target today vs CSS target at race' },
-        { label: 'Long ride capacity', help: 'long_session', cur: (R && actualMax('bike')) || cur.longRideKm, exp: maxOf('longRideKm'), fmt: f0, unit: 'km', src: R && actualMax('bike') ? 'your longest outdoor ride (last 28 days)' : `planned in week ${cur.week}` },
-        { label: 'Long run capacity', help: 'long_session', cur: (R && actualMax('run')) || cur.longRunKm, exp: maxOf('longRunKm'), fmt: f1, unit: 'km', src: R && actualMax('run') ? 'your longest run (last 28 days)' : `planned in week ${cur.week}` },
-        { label: 'Race readiness', help: 'race_readiness', cur: proj && proj.now != null && proj.race ? Math.min(100, proj.now / proj.race * 100) : null, exp: 100, fmt: f0, unit: '%', src: 'current fitness (CTL) vs projected race-day fitness' }
+        { label: 'VO2max', help: 'vo2max', cur: R && R.vo2Current != null ? R.vo2Current : Plan.targetAt(T.vo2max, t), exp: Plan.targetAt(T.vo2max, race), fmt: f1, unit: I18N.t('unit.mlKgMin'), src: R && R.vo2Current != null ? I18N.t('planView.jrVo2EstimatedSrc') : I18N.t('planView.jrPlanTodaySrc') },
+        { label: 'FTP', help: 'ftp', cur: Plan.targetAt(T.ftp, t), exp: Plan.targetAt(T.ftp, race), fmt: f0, unit: I18N.t('unit.watts'), src: I18N.t('planView.jrFtpNoPowerSrc') },
+        { label: I18N.t('planView.jrRunningEndurance'), help: 'obj_half_marathon', cur: R ? U.sum(recent.filter(a => a.sport === 'run').map(a => a.distanceKm)) / 4 : cur.runKm, exp: maxOf('runKm'), fmt: f0, unit: I18N.t('unit.kmPerWeek'), src: R ? I18N.t('planView.jrRunEnduranceSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
+        { label: I18N.t('planView.jrSwimEfficiency'), help: 'swim_efficiency', cur: swimNow != null ? swimNow : Plan.targetAt(T.css, t), exp: swimNow != null && raceSwim != null ? raceSwim : Plan.targetAt(T.css, race), lower: true, fmt: U.fmtPace, unit: I18N.t('unit.per100m'), src: swimNow != null ? I18N.t('planView.jrSwimActualSrc') : I18N.t('planView.jrSwimTargetSrc') },
+        { label: I18N.t('planView.jrLongRide'), help: 'long_session', cur: (R && actualMax('bike')) || cur.longRideKm, exp: maxOf('longRideKm'), fmt: f0, unit: I18N.t('unit.km'), src: R && actualMax('bike') ? I18N.t('planView.jrLongRideSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
+        { label: I18N.t('planView.jrLongRun'), help: 'long_session', cur: (R && actualMax('run')) || cur.longRunKm, exp: maxOf('longRunKm'), fmt: f1, unit: I18N.t('unit.km'), src: R && actualMax('run') ? I18N.t('planView.jrLongRunSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
+        { label: I18N.t('planView.jrRaceReadiness'), help: 'race_readiness', cur: proj && proj.now != null && proj.race ? Math.min(100, proj.now / proj.race * 100) : null, exp: 100, fmt: f0, unit: I18N.t('unit.percent'), src: I18N.t('planView.jrRaceReadinessSrc') }
       ].filter(i => i.cur != null && i.exp != null && isFinite(i.cur) && isFinite(i.exp) && i.exp > 0);
       $('pvJourney').innerHTML = items.map(i => {
         const pct = U.clamp((i.lower ? i.exp / i.cur : i.cur / i.exp) * 100, 0, 100);
@@ -2283,9 +2516,9 @@
           <div class="jr-top"><span class="jr-label">${U.esc(i.label)} ${Help.icon(i.help)}</span>
             <span class="jr-vals"><b>${i.fmt(i.cur)} ${i.unit}</b><span class="jr-arrow">→</span><b class="jr-exp">${i.fmt(i.exp)} ${i.unit}</b></span></div>
           <div class="bar"><div style="width:${pct}%;background:${UI.scoreColor(pct)}"></div></div>
-          <small class="muted">${U.esc(i.src)} · ${pct.toFixed(0)} % of the race-day target</small>
+          <small class="muted">${U.esc(i.src)} · ${U.esc(I18N.t('planView.jrOfTarget', { pct: I18N.num(pct, 0) }))}</small>
         </div>`;
-      }).join('') || '<p class="muted">No targets defined in the plan.</p>';
+      }).join('') || `<p class="muted">${U.esc(I18N.t('planView.noTargetsDefined'))}</p>`;
 
       const W = P.weeks, ci = W.indexOf(this.currentWeek());
       const weekMax = (w, s) => {
@@ -2294,32 +2527,33 @@
         return v.length ? Math.max(...v) : null;
       };
       const kmMax = Math.max(maxOf('longRideKm'), 1);
+      const currentWeekLabel = I18N.t('planView.chartCurrentWeek');
       Charts.make('ch-journey', {
         type: 'line',
         data: {
-          labels: W.map(w => `W${w.week}`),
+          labels: W.map(w => I18N.t('chart.weekShort', { week: w.week })),
           datasets: [
-            { type: 'bar', label: 'Current week', data: W.map((_, i) => (i === ci ? kmMax * 1.05 : null)), backgroundColor: 'rgba(250,204,21,0.12)', yAxisID: 'y', barPercentage: 1, categoryPercentage: 1 },
-            { label: 'Planned long ride (km)', data: W.map(w => w.longRideKm), borderColor: CONFIG.sportColors.bike, pointRadius: 2, yAxisID: 'y' },
-            { label: 'Planned long run (km)', data: W.map(w => w.longRunKm), borderColor: CONFIG.sportColors.run, pointRadius: 2, yAxisID: 'y' },
+            { type: 'bar', label: currentWeekLabel, data: W.map((_, i) => (i === ci ? kmMax * 1.05 : null)), backgroundColor: 'rgba(250,204,21,0.12)', yAxisID: 'y', barPercentage: 1, categoryPercentage: 1 },
+            { label: I18N.t('planView.chartPlannedLongRide'), data: W.map(w => w.longRideKm), borderColor: CONFIG.sportColors.bike, pointRadius: 2, yAxisID: 'y' },
+            { label: I18N.t('planView.chartPlannedLongRun'), data: W.map(w => w.longRunKm), borderColor: CONFIG.sportColors.run, pointRadius: 2, yAxisID: 'y' },
             ...(R ? [
-              { label: 'Actual longest ride', data: W.map(w => weekMax(w, 'bike')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.bike, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' },
-              { label: 'Actual longest run', data: W.map(w => weekMax(w, 'run')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.run, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' }
+              { label: I18N.t('planView.chartActualLongRide'), data: W.map(w => weekMax(w, 'bike')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.bike, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' },
+              { label: I18N.t('planView.chartActualLongRun'), data: W.map(w => weekMax(w, 'run')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.run, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' }
             ] : []),
-            ...(proj ? [{ label: 'Projected fitness (CTL)', data: proj.weekly.map(v => (v == null ? null : +v.toFixed(1))), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0, yAxisID: 'y2', spanGaps: true }] : [])
+            ...(proj ? [{ label: I18N.t('planView.chartProjectedCtl'), data: proj.weekly.map(v => (v == null ? null : +v.toFixed(1))), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0, yAxisID: 'y2', spanGaps: true }] : [])
           ]
         },
         options: {
           interaction: { mode: 'index', intersect: false },
-          scales: { y: { beginAtZero: true, title: { display: true, text: 'km' } }, y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: 'CTL' } } },
-          plugins: { legend: { labels: { filter: it => it.text !== 'Current week' } } }
+          scales: { y: { beginAtZero: true, title: { display: true, text: I18N.t('planView.axisKm') } }, y2: { position: 'right', beginAtZero: true, grid: { display: false }, title: { display: true, text: I18N.t('planView.axisCtl') } } },
+          plugins: { legend: { labels: { filter: it => it.text !== currentWeekLabel } } }
         }
       });
     }
   };
 
   const UI = {
-    state: { csvText: null, planJson: null, result: null, windowDays: 42, tab: 'overview', sort: { key: 'date', dir: -1 } },
+    state: { csvText: null, planJson: null, csvLabel: null, planLabel: null, result: null, windowDays: 42, tab: 'overview', sort: { key: 'date', dir: -1 } },
     planOnly: false,
 
     init() {
@@ -2329,8 +2563,10 @@
       // Static deployments open the Training Plan on the root URL. Use ?view=analysis
       // for the full Garmin analysis interface, or ?view=plan for plan-only locally.
       this.planOnly = view === 'plan' || (view == null && http);
+      I18N.init();
+      this.applyStaticI18n();
       Help.init();
-      if (typeof global.Chart === 'undefined') this.error('Chart.js could not be loaded (offline?). Charts will be unavailable.');
+      if (typeof global.Chart === 'undefined') this.error(I18N.t('error.chartjs'));
       else Charts.setup();
       this.setupDrop('dropCsv', 'fileCsv', f => this.loadCsv(f));
       this.setupDrop('dropPlan', 'filePlan', f => this.loadPlan(f));
@@ -2338,6 +2574,7 @@
       $('btnFiles').addEventListener('click', () => this.toggleUpload());
       $('btnPrint').addEventListener('click', () => global.print());
       $('windowSelect').addEventListener('change', e => { this.state.windowDays = +e.target.value; this.render(); });
+      $('langSelect').addEventListener('change', e => this.setLocale(e.target.value));
       document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => this.showTab(b.dataset.tab)));
       $('histSport').addEventListener('change', () => this.renderHistory());
       $('histSearch').addEventListener('input', () => this.renderHistory());
@@ -2363,22 +2600,97 @@
       $('btnPlan').addEventListener('click', () => this.openPlanView());
       if (this.planOnly) {
         document.body.classList.add('plan-only');
-        document.title = 'Athlete Training Plan';
-        $('athleteName').textContent = 'Athlete Training Plan';
-        $('refDate').textContent = 'Your season, weekly schedule and race goals';
         $('dropCsv').hidden = true;
         $('btnAnalyze').hidden = true;
-        $('btnFiles').textContent = 'Change plan';
-        $('planStatus').textContent = 'Choose a training plan JSON';
-        $('dropPlan').querySelector('.muted').textContent = 'Season phases, weekly targets, workouts and race goals.';
         this.state.tab = 'season';
       }
+      this.refreshChrome();
       // Over http(s) the plan next to index.html is loaded automatically; file:// blocks fetch, so upload is used instead.
       if (http) {
         fetch('training_plan.json').then(r => (r.ok ? r.json() : null))
-          .then(json => { if (json && !this.state.planJson) this.setPlan(json, 'training_plan.json (auto-loaded)'); })
+          .then(json => { if (json && !this.state.planJson) this.setPlan(json, null, true); })
           .catch(() => {});
       }
+    },
+
+    /* ---------- localization ---------- */
+    applyStaticI18n() {
+      document.documentElement.lang = I18N.locale === 'es' ? 'es' : 'en';
+      const lang = $('langSelect');
+      if (lang) lang.value = I18N.locale;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (['athleteName', 'refDate', 'csvStatus', 'planStatus'].includes(el.id)) return;
+        el.textContent = I18N.t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = I18N.t(el.dataset.i18nHtml); });
+      document.querySelectorAll('[data-i18n-aria-label]').forEach(el => el.setAttribute('aria-label', I18N.t(el.dataset.i18nAriaLabel)));
+      document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', I18N.t(el.dataset.i18nTitle)));
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.setAttribute('placeholder', I18N.t(el.dataset.i18nPlaceholder)));
+    },
+    planLabelText() {
+      const l = this.state.planLabel;
+      return l && l.auto ? I18N.t('upload.autoLoaded') : (l && l.text) || '';
+    },
+    renderCsvStatus() {
+      const l = this.state.csvLabel;
+      $('csvStatus').textContent = l
+        ? I18N.plural(l.count, 'upload.csvLoaded', { name: l.name, count: I18N.num(l.count, 0) })
+        : I18N.t('upload.dropOrClick');
+      $('dropCsv').classList.toggle('loaded', !!this.state.csvText);
+    },
+    renderPlanStatus() {
+      $('planStatus').textContent = this.state.planJson
+        ? I18N.t('upload.planLoaded', { label: this.planLabelText() })
+        : this.planOnly ? I18N.t('upload.choosePlan') : I18N.t('upload.dropOrClick');
+      $('dropPlan').classList.toggle('loaded', !!this.state.planJson);
+    },
+    refreshChrome() {
+      if (this.state.csvLabel) this.renderCsvStatus();
+      else $('csvStatus').textContent = I18N.t('upload.dropOrClick');
+      this.renderPlanStatus();
+      if (this.planOnly) {
+        document.title = I18N.t('app.planTitle');
+        $('btnFiles').textContent = I18N.t('upload.changePlan');
+        $('dropPlan').querySelector('.muted').textContent = I18N.t('upload.planOnlyDesc');
+        if (this.state.planJson) {
+          $('athleteName').textContent = (PlanView.plan && PlanView.plan.athlete && PlanView.plan.athlete.name) || I18N.t('app.planTitle');
+          $('refDate').textContent = this.planLabelText();
+        } else {
+          $('athleteName').textContent = I18N.t('app.planTitle');
+          $('refDate').textContent = I18N.t('app.planSubtitle');
+        }
+      } else {
+        document.title = I18N.t('app.title');
+        if (!this.state.result) {
+          $('athleteName').textContent = I18N.t('app.title');
+          $('refDate').textContent = I18N.t('app.subtitle');
+        }
+      }
+    },
+    setLocale(locale) {
+      if (locale === I18N.locale) return;
+      const scrollY = global.scrollY || 0;
+      I18N.setLocale(locale, true);
+      this.applyStaticI18n();
+      this.refreshChrome();
+      Help.loadRef();
+      Help.decorate();
+      if (Help.current) Help.refreshOpen();
+      if (this.state.result && this.state.csvText) {
+        try { this.state.result = Engine.analyze(this.state.csvText, this.state.planJson); }
+        catch (e) { console.error('[locale]', e); }
+      }
+      if (this.state.result) {
+        this.render();
+        this.showTab(this.state.tab);
+        Help.decorate();
+        if (this.planOnly) Help.decorate($('planView'));
+      } else if (this.state.planJson) {
+        try { PlanView.render(this.state.planJson, this.state.result); } catch (e) { console.error('[plan]', e); }
+        Help.decorate();
+        if (this.planOnly) Help.decorate($('planView'));
+      }
+      requestAnimationFrame(() => { global.scrollTo(0, scrollY); Charts.resizeAll(); });
     },
     openPlanView() {
       $('dashboard').hidden = false;
@@ -2403,15 +2715,15 @@
       input.addEventListener('change', () => { if (input.files[0]) onFile(input.files[0]); input.value = ''; });
     },
     readText(file) {
-      if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('File too large (> 25 MB).'));
+      if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error(I18N.t('error.fileTooLarge')));
       return file.text();
     },
     loadCsv(file) {
       this.readText(file).then(text => {
         const rows = CSV.parse(text);
         this.state.csvText = text;
-        $('csvStatus').textContent = `✓ ${file.name} — ${Math.max(0, rows.length - 1)} rows`;
-        $('dropCsv').classList.add('loaded');
+        this.state.csvLabel = { name: file.name, count: Math.max(0, rows.length - 1) };
+        this.renderCsvStatus();
         this.error('');
         this.updateAnalyzeBtn();
       }).catch(e => this.error(e.message));
@@ -2419,7 +2731,7 @@
     loadPlan(file) {
       this.readText(file).then(text => {
         let json;
-        try { json = JSON.parse(text); } catch (e) { throw new Error(`Invalid JSON in ${file.name}: ${e.message}`); }
+        try { json = JSON.parse(text); } catch (e) { throw new Error(I18N.t('error.invalidJson', { name: file.name, message: e.message })); }
         Plan.normalize(json); // validate early
         this.setPlan(json, file.name);
       }).catch(e => {
@@ -2427,20 +2739,19 @@
         if (this.planOnly) this.toggleUpload(true);
       });
     },
-    setPlan(json, label) {
+    setPlan(json, label, auto = false) {
       if (this.planOnly && !Plan.normalize(json).weeks.length) {
-        throw new Error('No dated training weeks found. Include weekly_progression and a season start_date, or dated weekly entries.');
+        throw new Error(I18N.t('error.noDatedWeeks'));
       }
       this.state.planJson = json;
-      $('planStatus').textContent = `✓ ${label}`;
-      $('dropPlan').classList.add('loaded');
+      this.state.planLabel = auto ? { auto: true } : { auto: false, text: label || '' };
+      this.renderPlanStatus();
       $('btnPlan').hidden = false;
       this.error('');
       this.updateAnalyzeBtn();
       try { PlanView.render(json, this.state.result); } catch (e) { console.error('[plan]', e); }
       if (this.planOnly) {
-        $('athleteName').textContent = PlanView.plan.athlete.name || 'Athlete Training Plan';
-        $('refDate').textContent = label;
+        this.refreshChrome();
         $('tabs').hidden = false;
         $('btnPrint').hidden = false;
         this.openPlanView();
@@ -2499,17 +2810,17 @@
     trendArrow(cur, prev, better = 'higher') {
       if (cur == null || prev == null || !prev) return '';
       const ch = (cur - prev) / Math.abs(prev) * 100;
-      if (Math.abs(ch) < 1) return '<span class="trend flat">● 0 %</span>';
+      if (Math.abs(ch) < 1) return `<span class="trend flat">● ${I18N.num(0, 0)} %</span>`;
       const good = better === 'neutral' ? null : (better === 'higher') === (ch > 0);
       const cls = good == null ? 'flat' : good ? 'up' : 'down';
-      return `<span class="trend ${cls}">${ch > 0 ? '▲' : '▼'} ${Math.abs(ch).toFixed(0)} %</span>`;
+      return `<span class="trend ${cls}">${ch > 0 ? '▲' : '▼'} ${I18N.num(Math.abs(ch), 0)} %</span>`;
     },
     badge(text, cls) { return `<span class="badge ${cls}">${U.esc(text)}</span>`; },
     sportBadge(s) { return `<span class="sport-dot" style="--c:${CONFIG.sportColors[s]}"></span>${U.esc(CONFIG.sportLabels[s])}`; },
     paceOf(a) {
-      if (a.sport === 'swim') return a.paceSec ? `${U.fmtPace(a.paceSec)} /100m` : '—';
-      if (a.sport === 'bike') return a.speedKmh ? `${a.speedKmh.toFixed(1)} km/h` : '—';
-      if (['run', 'hike'].includes(a.sport)) return a.paceSec ? `${U.fmtPace(a.paceSec)} /km` : '—';
+      if (a.sport === 'swim') return a.paceSec ? `${U.fmtPace(a.paceSec)} ${I18N.t('unit.per100m')}` : '—';
+      if (a.sport === 'bike') return a.speedKmh ? `${U.fmt(a.speedKmh, 1)} ${I18N.t('unit.kmh')}` : '—';
+      if (['run', 'hike'].includes(a.sport)) return a.paceSec ? `${U.fmtPace(a.paceSec)} ${I18N.t('unit.perKm')}` : '—';
       return '—';
     },
 
@@ -2517,9 +2828,11 @@
     render() {
       const R = this.state.result;
       if (!R) return;
-      const name = R.profile.name || (R.plan.event ? `${R.plan.event} athlete` : 'Athlete');
+      const name = R.profile.name || (R.plan.event ? I18N.t('ui.eventAthlete', { event: R.plan.event }) : I18N.t('ui.athleteFallback'));
       $('athleteName').textContent = name;
-      $('refDate').textContent = `Analysis date: ${U.fmtDateLong(R.ref)}${R.plan.raceDate ? ` · Race in ${Math.max(0, Math.ceil((R.plan.raceDate - R.ref) / DAY_MS))} days` : ''}`;
+      $('refDate').textContent = R.plan.raceDate
+        ? I18N.t('ui.analysisDateRace', { date: U.fmtDateLong(R.ref), days: I18N.num(Math.max(0, Math.ceil((R.plan.raceDate - R.ref) / DAY_MS)), 0) })
+        : I18N.t('ui.analysisDate', { date: U.fmtDateLong(R.ref) });
       this.safe(() => Help.setValues(this.helpValues(R)), 'helpValues');
       const steps = [
         ['kpis', () => this.renderKpis(R)],
@@ -2541,39 +2854,41 @@
     /** Athlete's own values per reference id, shown in tooltips, modals and the guide. */
     helpValues(R) {
       const d = R.lastDay || {}, rn = R.readinessNow;
-      const f = (v, dec = 0, unit = '') => (v == null || !isFinite(v) ? null : { value: v, display: `${(+v).toFixed(dec)}${unit}` });
+      const f = (v, dec = 0, unit = '') => (v == null || !isFinite(v) ? null : { value: v, display: `${I18N.num(v, dec)}${unit}` });
       const txt = display => ({ value: null, display });
+      const avg28 = (v, dec = 1) => (v == null || !isFinite(v) ? null : { value: v, display: I18N.t('helpValues.avg28', { value: I18N.num(v, dec) }) });
       const recent = R.acts.filter(a => a.date > U.addDays(R.ref, -28));
       const runs = recent.filter(a => a.sport === 'run');
       const swims = recent.filter(a => a.sport === 'swim');
       const dyn = k => { const m = R.dyn.metrics.find(x => x.key === k); return m ? f(m.value, m.decimals, ` ${m.unit}`) : null; };
       const last = key => [...R.acts].reverse().find(a => a[key] != null);
       const zd = Compare.zoneDistFromTimes(Compare.sumZones(recent));
-      const zoneTxt = zd ? txt(`Z1–Z2 ${zd.z12.toFixed(0)} % · Z3 ${zd.z3.toFixed(0)} % · Z4–Z5 ${zd.z45.toFixed(0)} %`) : null;
+      const zoneTxt = zd ? txt(`Z1–Z2 ${I18N.num(zd.z12, 0)} % · Z3 ${I18N.num(zd.z3, 0)} % · Z4–Z5 ${I18N.num(zd.z45, 0)} %`) : null;
       const runPace = U.mean(runs.map(a => a.paceSec));
       const swimPace = U.mean(swims.map(a => a.paceSec));
       const cssT = Plan.targetAt(R.plan.targets.css, R.ref);
       const lastPc = last('pc'), lastEf = last('ef');
+      const avgHr = U.mean(runs.map(a => a.avgHr));
       const vals = {
-        vo2max: f(R.vo2Current, 1, ' ml/kg/min'),
-        resting_hr: f(R.profile.restHr, 0, ' bpm'),
-        max_hr: f(R.profile.maxHr, 0, ' bpm'),
-        lthr: txt(`run ${R.profile.lthr.run} · bike ${R.profile.lthr.bike} · swim ${R.profile.lthr.swim} bpm`),
+        vo2max: f(R.vo2Current, 1, ` ${I18N.t('unit.mlKgMin')}`),
+        resting_hr: f(R.profile.restHr, 0, ` ${I18N.t('unit.bpm')}`),
+        max_hr: f(R.profile.maxHr, 0, ` ${I18N.t('unit.bpm')}`),
+        lthr: txt(I18N.t('helpValues.lthr', { run: R.profile.lthr.run, bike: R.profile.lthr.bike, swim: R.profile.lthr.swim })),
         hr_zones: txt(R.profile.zones.map((z, i) => `Z${i + 1} ${z[0]}–${z[1]}`).join(' · ')),
-        avg_hr: f(U.mean(runs.map(a => a.avgHr)), 0, ' bpm (runs, 28 d)'),
-        avg_pace: runPace ? txt(`${U.fmtPace(runPace)} /km (runs, 28 d)`) : null,
+        avg_hr: avgHr != null && isFinite(avgHr) ? { value: avgHr, display: I18N.t('helpValues.avgHrRuns', { value: I18N.num(avgHr, 0), unit: I18N.t('unit.bpm') }) } : null,
+        avg_pace: runPace ? txt(I18N.t('helpValues.avgPaceRuns', { pace: U.fmtPace(runPace) })) : null,
         cadence: dyn('avgCadence'), stride_length: dyn('strideLength'), gct: dyn('gct'),
         vertical_oscillation: dyn('verticalOscillation'), vertical_ratio: dyn('verticalRatio'), gct_balance: dyn('gctBalance'),
         running_economy: f(R.dyn.score, 0, ' / 100'),
-        efficiency_factor: lastEf ? f(lastEf.ef, 2, ' m/min per bpm (last run)') : null,
-        performance_condition: lastPc ? { value: lastPc.pc, display: `${U.signed(lastPc.pc, 0)} (last run)` } : null,
-        aerobic_te: f(U.mean(recent.map(a => a.aerobicTE)), 1, ' (28-day average)'),
-        anaerobic_te: f(U.mean(recent.map(a => a.anaerobicTE)), 1, ' (28-day average)'),
-        training_load: f(d.acute7, 0, ' (last 7 days)'),
+        efficiency_factor: lastEf ? { value: lastEf.ef, display: I18N.t('helpValues.lastRun', { value: `${I18N.num(lastEf.ef, 2)} ${I18N.t('helpValues.efUnit')}` }) } : null,
+        performance_condition: lastPc ? { value: lastPc.pc, display: I18N.t('helpValues.lastRun', { value: U.signed(lastPc.pc, 0) }) } : null,
+        aerobic_te: avg28(U.mean(recent.map(a => a.aerobicTE))),
+        anaerobic_te: avg28(U.mean(recent.map(a => a.anaerobicTE))),
+        training_load: d.acute7 != null && isFinite(d.acute7) ? { value: d.acute7, display: I18N.t('helpValues.last7', { value: I18N.num(d.acute7, 0) }) } : null,
         acute_load: f(d.atl, 1), chronic_load: f(d.ctl, 1),
         tsb: d.tsb != null ? { value: d.tsb, display: U.signed(d.tsb, 1) } : null,
         acwr: f(d.acwr, 2), monotony: f(d.monotony, 2), strain: f(d.strain, 0),
-        recovery_time: f(d.recoveryRemaining, 0, ' h remaining'),
+        recovery_time: d.recoveryRemaining != null && isFinite(d.recoveryRemaining) ? { value: d.recoveryRemaining, display: I18N.t('helpValues.hoursRemaining', { value: I18N.num(d.recoveryRemaining, 0) }) } : null,
         readiness_score: rn && f(rn.readiness, 0, ' / 100'),
         fitness_score: rn && f(rn.fitness, 0, ' / 100'),
         fatigue_score: rn && f(rn.fatigue, 0, ' / 100'),
@@ -2582,12 +2897,12 @@
         compliance_score: f(R.compliance.score, 0, ' %'),
         consistency: f(R.consistency, 0, ' / 100'),
         training_status: R.status ? txt(R.status.label) : null,
-        swolf: f(U.mean(swims.map(a => a.avgSwolf)), 0, ' (28-day average)'),
-        stroke_rate: f(U.mean(swims.map(a => a.avgStrokeRate)), 0, ' strokes/min'),
-        swim_efficiency: swimPace ? txt(`${U.fmtPace(swimPace)} /100m average`) : null,
-        css: cssT ? txt(`current target ${U.fmtPace(cssT)} /100m${swimPace ? ` · avg swim pace ${U.fmtPace(swimPace)}` : ''}`) : null,
+        swolf: avg28(U.mean(swims.map(a => a.avgSwolf)), 0),
+        stroke_rate: f(U.mean(swims.map(a => a.avgStrokeRate)), 0, ` ${I18N.t('unit.strokesPerMin')}`),
+        swim_efficiency: swimPace ? txt(I18N.t('helpValues.swimAvg', { pace: U.fmtPace(swimPace) })) : null,
+        css: cssT ? txt(swimPace ? I18N.t('helpValues.cssWithAvg', { target: U.fmtPace(cssT), pace: U.fmtPace(swimPace) }) : I18N.t('helpValues.cssCurrent', { pace: U.fmtPace(cssT) })) : null,
         time_in_zone: zoneTxt, intensity_distribution: zoneTxt,
-        training_volume: txt(`${U.fmtHours(U.sum(recent.map(a => a.duration)))} in the last 28 days`)
+        training_volume: txt(I18N.t('helpValues.volume28', { hours: U.fmtHours(U.sum(recent.map(a => a.duration))) }))
       };
       Object.keys(vals).forEach(k => { if (!vals[k]) delete vals[k]; });
       return vals;
@@ -2604,18 +2919,18 @@
       const lastPc = [...R.acts].reverse().find(a => a.pc != null);
       const te = A => U.mean(A.map(a => a.aerobicTE));
       const cards = [
-        { label: 'Training time', help: 'training_volume', value: U.fmtHours(sumDur(W)), sub: `${W.length} sessions`, trend: this.trendArrow(sumDur(W), sumDur(P)) },
-        { label: 'Run distance', help: 'training_volume', value: `${km(W, 'run').toFixed(1)} km`, sub: `Swim ${km(W, 'swim').toFixed(1)} · Bike ${km(W, 'bike').toFixed(0)} km`, trend: this.trendArrow(km(W, 'run'), km(P, 'run')) },
-        { label: 'Acute load (7 d)', help: 'acute_load', value: U.fmt(d.acute7, 0), sub: `ACWR ${U.fmt(d.acwr, 2)}`, cls: d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good' },
-        { label: 'Fitness (CTL)', help: 'chronic_load', value: U.fmt(d.ctl, 1), sub: `Fatigue ${U.fmt(d.atl, 1)} · Form ${U.signed(d.tsb, 1)}` },
-        { label: 'Plan compliance', help: 'compliance_score', value: R.compliance.score != null ? `${Math.round(R.compliance.score)} %` : '—', sub: R.plan.hasPlan ? 'weighted score' : 'no plan loaded', color: R.compliance.score != null ? this.scoreColor(R.compliance.score) : null },
-        { label: 'Readiness', help: 'readiness_score', value: rn ? Math.round(rn.readiness) : '—', sub: rn ? Readiness.label(rn.readiness).label : '', color: rn ? this.scoreColor(rn.readiness) : null },
-        { label: 'VO2max (est.)', help: 'vo2max', value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? `Target ${R.vo2Target.toFixed(1)}` : 'from runs' },
-        { label: 'Avg run pace', help: 'avg_pace', value: `${U.fmtPace(runPace(W))} /km`, sub: `Avg HR ${U.fmt(U.mean(W.filter(a => a.sport === 'run').map(a => a.avgHr)), 0)} bpm`, trend: this.trendArrow(runPace(W), runPace(P), 'lower') },
-        { label: 'Performance cond.', help: 'performance_condition', value: lastPc ? U.signed(lastPc.pc, 0) : '—', sub: lastPc ? `last run ${U.fmtDate(lastPc.date)}` : 'no runs' },
-        { label: 'Recovery left', help: 'recovery_time', value: `${U.fmt(d.recoveryRemaining, 0)} h`, sub: d.recoveryRemaining > 24 ? 'still recovering' : 'recovered', cls: d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good' },
-        { label: 'Training status', help: 'training_status', value: R.status ? R.status.label : '—', sub: R.status ? R.status.text : '', cls: R.status ? R.status.cls : '', small: true },
-        { label: 'Avg aerobic TE', help: 'aerobic_te', value: U.fmt(te(W), 1), sub: Metrics.teLabel(te(W)), trend: this.trendArrow(te(W), te(P), 'neutral') }
+        { label: I18N.t('ui.kpiTrainingTime'), help: 'training_volume', value: U.fmtHours(sumDur(W)), sub: I18N.plural(W.length, 'ui.sessionCount', { count: I18N.num(W.length, 0) }), trend: this.trendArrow(sumDur(W), sumDur(P)) },
+        { label: I18N.t('ui.kpiRunDistance'), help: 'training_volume', value: `${U.fmt(km(W, 'run'), 1)} ${I18N.t('unit.km')}`, sub: I18N.t('ui.kpiRunDistanceSub', { swim: U.fmt(km(W, 'swim'), 1), bike: U.fmt(km(W, 'bike'), 0) }), trend: this.trendArrow(km(W, 'run'), km(P, 'run')) },
+        { label: I18N.t('ui.kpiAcuteLoad'), help: 'acute_load', value: U.fmt(d.acute7, 0), sub: I18N.t('ui.kpiAcwr', { value: U.fmt(d.acwr, 2) }), cls: d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good' },
+        { label: I18N.t('ui.kpiFitness'), help: 'chronic_load', value: U.fmt(d.ctl, 1), sub: I18N.t('ui.kpiFitnessSub', { fatigue: U.fmt(d.atl, 1), form: U.signed(d.tsb, 1) }) },
+        { label: I18N.t('overview.planCompliance'), help: 'compliance_score', value: R.compliance.score != null ? I18N.t('overview.complianceWeight', { value: I18N.num(Math.round(R.compliance.score), 0) }) : '—', sub: R.plan.hasPlan ? I18N.t('ui.weightedScore') : I18N.t('ui.noPlanLoaded'), color: R.compliance.score != null ? this.scoreColor(R.compliance.score) : null },
+        { label: I18N.t('readiness.title'), help: 'readiness_score', value: rn ? I18N.num(Math.round(rn.readiness), 0) : '—', sub: rn ? Readiness.label(rn.readiness).label : '', color: rn ? this.scoreColor(rn.readiness) : null },
+        { label: I18N.t('ui.kpiVo2'), help: 'vo2max', value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? I18N.t('ui.kpiTarget', { value: U.fmt(R.vo2Target, 1) }) : I18N.t('ui.fromRuns') },
+        { label: I18N.t('ui.kpiAvgRunPace'), help: 'avg_pace', value: `${U.fmtPace(runPace(W))} ${I18N.t('unit.perKm')}`, sub: I18N.t('ui.kpiAvgRunPaceSub', { hr: U.fmt(U.mean(W.filter(a => a.sport === 'run').map(a => a.avgHr)), 0) }), trend: this.trendArrow(runPace(W), runPace(P), 'lower') },
+        { label: I18N.t('ui.kpiPerfCond'), help: 'performance_condition', value: lastPc ? U.signed(lastPc.pc, 0) : '—', sub: lastPc ? I18N.t('ui.lastRun', { date: U.fmtDate(lastPc.date) }) : I18N.t('ui.noRuns') },
+        { label: I18N.t('ui.kpiRecoveryLeft'), help: 'recovery_time', value: `${U.fmt(d.recoveryRemaining, 0)} ${I18N.t('unit.h')}`, sub: d.recoveryRemaining > 24 ? I18N.t('ui.stillRecovering') : I18N.t('ui.recovered'), cls: d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good' },
+        { label: I18N.t('ui.kpiTrainingStatus'), help: 'training_status', value: R.status ? R.status.label : '—', sub: R.status ? R.status.text : '', cls: R.status ? R.status.cls : '', small: true },
+        { label: I18N.t('ui.kpiAvgAerobicTe'), help: 'aerobic_te', value: U.fmt(te(W), 1), sub: I18N.teLabel(Metrics.teLabel(te(W))), trend: this.trendArrow(te(W), te(P), 'neutral') }
       ];
       $('kpiGrid').innerHTML = cards.map(c => `
         <div class="kpi ${c.cls ? 'kpi-' + c.cls : ''}">
@@ -2629,26 +2944,26 @@
     renderOverview(R) {
       const c = R.compliance;
       Charts.gauge('g-compliance', c.score);
-      $('gv-compliance').textContent = c.score != null ? `${Math.round(c.score)}%` : '—';
+      $('gv-compliance').textContent = c.score != null ? `${I18N.num(Math.round(c.score), 0)}${I18N.t('unit.percent')}` : '—';
       $('complianceBreakdown').innerHTML = c.components.length ? c.components.map(x => `
         <div class="bar-row">
-          <span>${Help.linkify(x.name)} <small>${Math.round(x.weight * 100)} %</small></span>
+          <span>${Help.linkify(x.name)} <small>${I18N.t('overview.complianceWeight', { value: I18N.num(Math.round(x.weight * 100), 0) })}</small></span>
           <div class="bar"><div style="width:${x.score == null ? 0 : x.score}%;background:${x.score == null ? 'transparent' : this.scoreColor(x.score)}"></div></div>
-          <b>${x.score == null ? 'n/a' : Math.round(x.score)}</b>
-        </div>`).join('') : '<p class="muted">Load a training plan to compute compliance.</p>';
+          <b>${x.score == null ? U.esc(I18N.t('misc.na')) : I18N.num(Math.round(x.score), 0)}</b>
+        </div>`).join('') : `<p class="muted">${U.esc(I18N.t('overview.loadPlanPrompt'))}</p>`;
 
       const rn = R.readinessNow;
       Charts.gauge('g-readiness-ov', rn && rn.readiness);
-      $('gv-readiness-ov').textContent = rn ? Math.round(rn.readiness) : '—';
+      $('gv-readiness-ov').textContent = rn ? I18N.num(Math.round(rn.readiness), 0) : '—';
       if (rn) {
         const rl = Readiness.label(rn.readiness), rk = Readiness.riskLabel(rn.risk);
         $('readinessSummary').innerHTML = `
           <p>${this.badge(rl.label, rl.cls)} ${Help.linkify(rl.advice)}</p>
           <ul class="mini-stats">
-            <li><span>Fitness ${Help.icon('fitness_score')}</span><b>${Math.round(rn.fitness)}</b></li>
-            <li><span>Fatigue ${Help.icon('fatigue_score')}</span><b>${Math.round(rn.fatigue)}</b></li>
-            <li><span>Recovery ${Help.icon('recovery_score')}</span><b>${Math.round(rn.recovery)}</b></li>
-            <li><span>OT risk ${Help.icon('overtraining_risk')}</span><b>${Math.round(rn.risk)} ${this.badge(rk.label, rk.cls)}</b></li>
+            <li><span>${U.esc(I18N.t('readiness.fitness'))} ${Help.icon('fitness_score')}</span><b>${I18N.num(Math.round(rn.fitness), 0)}</b></li>
+            <li><span>${U.esc(I18N.t('readiness.fatigue'))} ${Help.icon('fatigue_score')}</span><b>${I18N.num(Math.round(rn.fatigue), 0)}</b></li>
+            <li><span>${U.esc(I18N.t('readiness.recovery'))} ${Help.icon('recovery_score')}</span><b>${I18N.num(Math.round(rn.recovery), 0)}</b></li>
+            <li><span>${U.esc(I18N.t('readiness.otRisk'))} ${Help.icon('overtraining_risk')}</span><b>${I18N.num(Math.round(rn.risk), 0)} ${this.badge(rk.label, rk.cls)}</b></li>
           </ul>`;
       }
 
@@ -2658,9 +2973,9 @@
         Charts.make('ch-sport', {
           type: 'doughnut',
           data: { labels: sports.map(s => CONFIG.sportLabels[s]), datasets: [{ data: sports.map(s => +(U.sum(W.filter(a => a.sport === s).map(a => a.duration)) / 3600).toFixed(1)), backgroundColor: sports.map(s => CONFIG.sportColors[s]), borderWidth: 0 }] },
-          options: { cutout: '60%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} h` } } } }
+          options: { cutout: '60%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => I18N.t('ui.chartHoursValue', { label: ctx.label, value: I18N.num(ctx.parsed, 1) }) } } } }
         });
-      } else Charts.empty('ch-sport');
+      } else Charts.empty('ch-sport', I18N.t('empty.noData'));
 
       this.weeklyHoursChart('ch-weekHoursOv', R);
 
@@ -2670,7 +2985,7 @@
         ...R.insights.strengths.slice(0, 3).map(i => ({ ...i, cls: 'good', icon: '▲' })),
         ...R.insights.recommendations.slice(0, 3).map(i => ({ ...i, cls: 'info', icon: '➜' }))
       ];
-      $('topInsights').innerHTML = top.map(i => `<li class="insight ${i.cls}"><span class="ico">${i.icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || '<li class="muted">No insights.</li>';
+      $('topInsights').innerHTML = top.map(i => `<li class="insight ${i.cls}"><span class="ico">${i.icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || `<li class="muted">${U.esc(I18N.t('overview.noInsights'))}</li>`;
     },
 
     weeklyHoursChart(id, R) {
@@ -2678,19 +2993,22 @@
         const wk = {};
         R.acts.forEach(a => { const k = U.dayKey(U.addDays(U.startOfDay(a.date), -((a.date.getDay() + 6) % 7))); wk[k] = (wk[k] || 0) + a.duration / 3600; });
         const keys = Object.keys(wk).sort();
-        if (!keys.length) return Charts.empty(id);
-        return Charts.make(id, { type: 'bar', data: { labels: keys, datasets: [{ label: 'Actual hours', data: keys.map(k => +wk[k].toFixed(1)), backgroundColor: '#60a5fa' }] } });
+        if (!keys.length) return Charts.empty(id, I18N.t('empty.noData'));
+        return Charts.make(id, { type: 'bar', data: { labels: keys.map(k => U.fmtDate(U.parseDate(k))), datasets: [{ label: I18N.t('chart.actualHours'), data: keys.map(k => +wk[k].toFixed(1)), backgroundColor: '#60a5fa' }] } });
       }
       Charts.make(id, {
         type: 'bar',
         data: {
-          labels: R.weeks.map(w => `W${w.week}${w.inProgress ? '*' : ''}`),
+          labels: R.weeks.map(w => I18N.t(w.inProgress ? 'chart.weekWithStar' : 'chart.weekShort', { week: w.week })),
           datasets: [
-            { label: 'Planned h', data: R.weeks.map(w => w.planned.hours && +w.planned.hours.toFixed(1)), backgroundColor: 'rgba(148,163,184,0.35)' },
-            { label: 'Actual h', data: R.weeks.map(w => +w.actual.hours.toFixed(1)), backgroundColor: R.weeks.map(w => this.scoreColor(w.scores.hours == null ? 50 : w.scores.hours)) }
+            { label: I18N.t('chart.plannedH'), data: R.weeks.map(w => w.planned.hours && +w.planned.hours.toFixed(1)), backgroundColor: 'rgba(148,163,184,0.35)' },
+            { label: I18N.t('chart.actualH'), data: R.weeks.map(w => +w.actual.hours.toFixed(1)), backgroundColor: R.weeks.map(w => this.scoreColor(w.scores.hours == null ? 50 : w.scores.hours)) }
           ]
         },
-        options: { plugins: { tooltip: { callbacks: { afterBody: items => { const w = R.weeks[items[0].dataIndex]; return `${w.phase} · status: ${w.status}${w.inProgress ? ' (in progress, plan prorated)' : ''}`; } } } } }
+        options: { plugins: { tooltip: { callbacks: { afterBody: items => {
+          const w = R.weeks[items[0].dataIndex];
+          return I18N.t('plan.tooltipStatus', { phase: I18N.phaseLabel(w.phase), status: I18N.weekStatus(w.status), progress: w.inProgress ? I18N.t('plan.inProgressTooltip') : '' });
+        } } } } }
       });
     },
 
@@ -2704,29 +3022,33 @@
       ];
       g.forEach(([k, v, inv]) => {
         Charts.gauge('g-' + k, v, inv);
-        $('gv-' + k).textContent = Math.round(v);
+        $('gv-' + k).textContent = I18N.num(Math.round(v), 0);
       });
       const series = R.readinessSeries;
       const prev = series[Math.max(0, series.length - 8)];
       g.forEach(([k, v, inv]) => {
         const d = v - prev[k];
         const good = inv ? d < 0 : d > 0;
-        $('gt-' + k).innerHTML = Math.abs(d) < 1 ? '<span class="trend flat">● stable (7 d)</span>'
-          : `<span class="trend ${good ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)} vs 7 d ago</span>`;
+        $('gt-' + k).innerHTML = Math.abs(d) < 1 ? `<span class="trend flat">${U.esc(I18N.t('readiness.stable7'))}</span>`
+          : `<span class="trend ${good ? 'up' : 'down'}">${U.esc(I18N.t('readiness.vs7', { arrow: d > 0 ? '▲' : '▼', value: I18N.num(Math.abs(d), 0) }))}</span>`;
       });
       const rl = Readiness.label(rn.readiness);
+      const stats = I18N.t(rn.efficiency != null ? 'readiness.adviceStatsWithEfficiency' : 'readiness.adviceStats', {
+        ctl: I18N.num(rn.ctl, 1), atl: I18N.num(rn.atl, 1), tsb: U.signed(rn.tsb, 1), acwr: U.fmt(rn.acwr, 2),
+        monotony: U.fmt(rn.monotony, 2), recovery: I18N.num(rn.recoveryRemaining, 0), efficiency: rn.efficiency != null ? I18N.num(rn.efficiency, 0) : ''
+      });
       $('readinessAdvice').innerHTML = `${this.badge(rl.label, rl.cls)} <b>${Help.linkify(rl.advice)}</b>
-        <p class="muted">${Help.linkify(`CTL ${rn.ctl.toFixed(1)} · ATL ${rn.atl.toFixed(1)} · TSB ${U.signed(rn.tsb, 1)} · ACWR ${U.fmt(rn.acwr, 2)} · monotony ${U.fmt(rn.monotony, 2)} · recovery remaining ${rn.recoveryRemaining.toFixed(0)} h${rn.efficiency != null ? ` · efficiency factor score ${rn.efficiency.toFixed(0)}` : ''}`)}</p>`;
+        <p class="muted">${Help.linkify(stats)}</p>`;
 
       Charts.make('ch-radar', {
         type: 'radar',
         data: {
-          labels: ['Fitness', 'Freshness', 'Recovery', 'Efficiency', 'Consistency', 'Compliance', 'Low OT risk'],
+          labels: [I18N.t('readiness.radarFitness'), I18N.t('readiness.radarFreshness'), I18N.t('readiness.radarRecovery'), I18N.t('readiness.radarEfficiency'), I18N.t('readiness.radarConsistency'), I18N.t('readiness.radarCompliance'), I18N.t('readiness.radarLowRisk')],
           datasets: [{
-            label: 'Current', data: [rn.fitness, 100 - rn.fatigue, rn.recovery, rn.efficiency == null ? 50 : rn.efficiency, R.consistency, R.compliance.score == null ? 50 : R.compliance.score, 100 - rn.risk].map(v => Math.round(v)),
+            label: I18N.t('readiness.radarCurrent'), data: [rn.fitness, 100 - rn.fatigue, rn.recovery, rn.efficiency == null ? 50 : rn.efficiency, R.consistency, R.compliance.score == null ? 50 : R.compliance.score, 100 - rn.risk].map(v => Math.round(v)),
             backgroundColor: 'rgba(96,165,250,0.25)', borderColor: '#60a5fa', pointBackgroundColor: '#60a5fa'
           }, {
-            label: '7 days ago', data: [prev.fitness, 100 - prev.fatigue, prev.recovery, prev.efficiency == null ? 50 : prev.efficiency, R.consistency, R.compliance.score == null ? 50 : R.compliance.score, 100 - prev.risk].map(v => Math.round(v)),
+            label: I18N.t('readiness.radar7daysAgo'), data: [prev.fitness, 100 - prev.fatigue, prev.recovery, prev.efficiency == null ? 50 : prev.efficiency, R.consistency, R.compliance.score == null ? 50 : R.compliance.score, 100 - prev.risk].map(v => Math.round(v)),
             backgroundColor: 'rgba(148,163,184,0.08)', borderColor: 'rgba(148,163,184,0.6)', borderDash: [4, 4], pointRadius: 0
           }]
         },
@@ -2738,23 +3060,28 @@
         data: {
           labels: series.map(s => U.fmtDate(s.date)),
           datasets: [
-            { label: 'Readiness', data: series.map(s => Math.round(s.readiness)), borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.12)', fill: true, borderWidth: 2, pointRadius: 0 },
-            { label: 'Fitness', data: series.map(s => Math.round(s.fitness)), borderColor: '#60a5fa', pointRadius: 0 },
-            { label: 'Fatigue', data: series.map(s => Math.round(s.fatigue)), borderColor: '#f97316', pointRadius: 0 },
-            { label: 'OT risk', data: series.map(s => Math.round(s.risk)), borderColor: '#ef4444', borderDash: [5, 4], pointRadius: 0 }
+            { label: I18N.t('readiness.chartReadiness'), data: series.map(s => Math.round(s.readiness)), borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.12)', fill: true, borderWidth: 2, pointRadius: 0 },
+            { label: I18N.t('readiness.chartFitness'), data: series.map(s => Math.round(s.fitness)), borderColor: '#60a5fa', pointRadius: 0 },
+            { label: I18N.t('readiness.chartFatigue'), data: series.map(s => Math.round(s.fatigue)), borderColor: '#f97316', pointRadius: 0 },
+            { label: I18N.t('readiness.otRisk'), data: series.map(s => Math.round(s.risk)), borderColor: '#ef4444', borderDash: [5, 4], pointRadius: 0 }
           ]
         },
         options: { interaction: { mode: 'index', intersect: false }, scales: { y: { min: 0, max: 100 } } }
       });
 
-      $('trendTable').innerHTML = R.trends.map(t => `
+      $('trendTable').innerHTML = R.trends.map(t => {
+        const dirWord = t.dir === 'up' ? I18N.t('trend.directionUp') : t.dir === 'down' ? I18N.t('trend.directionDown') : I18N.t('trend.directionStable');
+        const qualityWord = t.quality === 'good' ? I18N.t('trend.qualityImproving') : t.quality === 'bad' ? I18N.t('trend.qualityDeclining') : I18N.t('trend.qualityNeutral');
+        const label = t.dir === 'stable' ? dirWord : t.quality === 'neutral' ? dirWord : qualityWord;
+        return `
         <tr>
           <td>${Help.linkify(t.label)}</td>
           <td>${U.esc(t.fmt(t.recent))}</td>
-          <td>${U.signed(t.perWeek, t.d || 0)} ${U.esc(t.unit)}/wk</td>
-          <td><span class="trend ${t.quality === 'good' ? 'up' : t.quality === 'bad' ? 'down' : 'flat'}">${t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '●'} ${t.dir === 'stable' ? 'stable' : t.quality === 'neutral' ? t.dir : t.quality === 'good' ? 'improving' : 'declining'}</span></td>
+          <td>${U.signed(t.perWeek, t.d || 0)} ${U.esc(t.unit)}${U.esc(I18N.t('unit.perWeek'))}</td>
+          <td><span class="trend ${t.quality === 'good' ? 'up' : t.quality === 'bad' ? 'down' : 'flat'}">${t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '●'} ${U.esc(label)}</span></td>
           <td>${t.n}</td>
-        </tr>`).join('') || '<tr><td colspan="5" class="muted">Not enough data for trends.</td></tr>';
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="muted">${U.esc(I18N.t('readiness.noTrends'))}</td></tr>`;
     },
 
     /* ---------- Plan vs Actual ---------- */
@@ -2765,17 +3092,17 @@
       this.renderTargets(R);
       if (!hasPlan) return;
       const W = R.weeks;
-      const labels = W.map(w => `W${w.week}${w.inProgress ? '*' : ''}`);
+      const labels = W.map(w => I18N.t(w.inProgress ? 'chart.weekWithStar' : 'chart.weekShort', { week: w.week }));
       const grey = 'rgba(148,163,184,0.35)';
 
       $('weekTable').innerHTML = W.map(w => {
         const pa = (a, p, d = 1) => `${U.fmt(a, d)}<small> / ${U.fmt(p, d)}</small>`;
-        const st = { over: ['Over', 'bad'], under: ['Under', 'warn'], 'on-target': ['On target', 'good'], 'in-progress': ['In progress', 'info'], 'n/a': ['n/a', 'info'] }[w.status];
+        const stCls = { over: 'bad', under: 'warn', 'on-target': 'good', 'in-progress': 'info', 'n/a': 'info' }[w.status] || 'info';
         return `<tr>
-          <td><b>W${w.week}</b>${w.recoveryWeek ? ' <small class="muted">rec</small>' : ''}${w.inProgress ? ' <small class="muted">in progress</small>' : ''}</td>
-          <td>${U.esc(w.phase)}</td>
+          <td><b>${U.esc(I18N.t('chart.weekShort', { week: w.week }))}</b>${w.recoveryWeek ? ` <small class="muted">${U.esc(I18N.t('chart.recovery'))}</small>` : ''}${w.inProgress ? ` <small class="muted">${U.esc(I18N.t('chart.inProgress'))}</small>` : ''}</td>
+          <td>${U.esc(I18N.phaseLabel(w.phase))}</td>
           <td>${U.fmtDate(w.start)}</td>
-          <td>${this.badge(st[0], st[1])}</td>
+          <td>${this.badge(I18N.weekStatus(w.status), stCls)}</td>
           <td>${pa(w.actual.hours, w.planned.hours)}</td>
           <td>${pa(w.actual.swimKm, w.planned.swimKm)}</td>
           <td>${pa(w.actual.bikeKm, w.planned.bikeKm, 0)}</td>
@@ -2794,11 +3121,11 @@
         data: {
           labels,
           datasets: [
-            ...sp.map(s => ({ label: `${CONFIG.sportLabels[s]} plan`, stack: 'Planned', data: W.map(w => w.planned[s + 'Km'] && +w.planned[s + 'Km'].toFixed(1)), backgroundColor: alpha(CONFIG.sportColors[s], 0.3) })),
-            ...sp.map(s => ({ label: `${CONFIG.sportLabels[s]} actual`, stack: 'Actual', data: W.map(w => +w.actual[s + 'Km'].toFixed(1)), backgroundColor: CONFIG.sportColors[s] }))
+            ...sp.map(s => ({ label: I18N.t('chart.plannedSuffix', { label: CONFIG.sportLabels[s] }), stack: 'Planned', data: W.map(w => w.planned[s + 'Km'] && +w.planned[s + 'Km'].toFixed(1)), backgroundColor: alpha(CONFIG.sportColors[s], 0.3) })),
+            ...sp.map(s => ({ label: I18N.t('chart.actualSuffix', { label: CONFIG.sportLabels[s] }), stack: 'Actual', data: W.map(w => +w.actual[s + 'Km'].toFixed(1)), backgroundColor: CONFIG.sportColors[s] }))
           ]
         },
-        options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'km' } } } }
+        options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: I18N.t('plan.kmAxis') } } } }
       });
 
       Charts.make('ch-loadCmp', {
@@ -2806,9 +3133,9 @@
         data: {
           labels,
           datasets: [
-            { label: 'Planned load', data: W.map(w => w.planned.load && Math.round(w.planned.load)), backgroundColor: grey },
-            { label: 'Actual load', data: W.map(w => Math.round(w.actual.load)), backgroundColor: '#a78bfa' },
-            { type: 'line', label: 'Load compliance %', data: W.map(w => w.scores.load), yAxisID: 'y2', borderColor: '#22c55e', pointRadius: 4 }
+            { label: I18N.t('chart.plannedLoadShort'), data: W.map(w => w.planned.load && Math.round(w.planned.load)), backgroundColor: grey },
+            { label: I18N.t('chart.actualLoad'), data: W.map(w => Math.round(w.actual.load)), backgroundColor: '#a78bfa' },
+            { type: 'line', label: I18N.t('chart.loadCompliance'), data: W.map(w => w.scores.load), yAxisID: 'y2', borderColor: '#22c55e', pointRadius: 4 }
           ]
         },
         options: { scales: { y: { beginAtZero: true }, y2: { position: 'right', min: 0, max: 100, grid: { display: false } } } }
@@ -2819,8 +3146,8 @@
         data: {
           labels,
           datasets: [
-            { label: 'Planned elevation (m)', data: W.map(w => w.planned.elevation && Math.round(w.planned.elevation)), backgroundColor: grey },
-            { label: 'Actual elevation (m)', data: W.map(w => Math.round(w.actual.elevation)), backgroundColor: '#fb923c' }
+            { label: I18N.t('chart.plannedElevation'), data: W.map(w => w.planned.elevation && Math.round(w.planned.elevation)), backgroundColor: grey },
+            { label: I18N.t('chart.actualElevation'), data: W.map(w => Math.round(w.actual.elevation)), backgroundColor: '#fb923c' }
           ]
         }
       });
@@ -2832,13 +3159,15 @@
         data: {
           labels,
           datasets: [
-            ...(hasPaceRange ? [{ label: 'Planned pace range', data: W.map(w => w.planned.runPaceRange), backgroundColor: 'rgba(34,197,94,0.25)', borderColor: '#22c55e', borderWidth: 1, barPercentage: 0.6 }] : []),
-            { type: 'line', label: 'Actual avg run pace', data: W.map(w => w.actual.runPace), borderColor: '#f87171', backgroundColor: '#f87171', pointRadius: 5, spanGaps: true }
+            ...(hasPaceRange ? [{ label: I18N.t('chart.plannedPaceRange'), data: W.map(w => w.planned.runPaceRange), backgroundColor: 'rgba(34,197,94,0.25)', borderColor: '#22c55e', borderWidth: 1, barPercentage: 0.6 }] : []),
+            { type: 'line', label: I18N.t('chart.actualAvgPace'), data: W.map(w => w.actual.runPace), borderColor: '#f87171', backgroundColor: '#f87171', pointRadius: 5, spanGaps: true }
           ]
         },
         options: {
-          scales: { y: Charts.paceAxis({ title: { display: true, text: 'min/km' }, min: paceVals.length ? Math.min(...paceVals) - 20 : undefined, max: paceVals.length ? Math.max(...paceVals) + 20 : undefined }) },
-          plugins: { tooltip: { callbacks: { label: ctx => Array.isArray(ctx.raw) ? `Plan: ${U.fmtPace(ctx.raw[0])}–${U.fmtPace(ctx.raw[1])} /km` : `Actual: ${U.fmtPace(ctx.raw)} /km` } } }
+          scales: { y: Charts.paceAxis({ title: { display: true, text: I18N.t('plan.minPerKmAxis') }, min: paceVals.length ? Math.min(...paceVals) - 20 : undefined, max: paceVals.length ? Math.max(...paceVals) + 20 : undefined }) },
+          plugins: { tooltip: { callbacks: { label: ctx => Array.isArray(ctx.raw)
+            ? I18N.t('chart.pacePlanRange', { range: `${U.fmtPace(ctx.raw[0])}–${U.fmtPace(ctx.raw[1])}` })
+            : I18N.t('chart.paceActualValue', { value: U.fmtPace(ctx.raw) }) } } }
         }
       });
 
@@ -2849,13 +3178,13 @@
         data: {
           labels,
           datasets: [
-            ...zLabels.map(([k, l, c]) => ({ label: `${l} plan`, stack: 'Planned', data: W.map(w => zd(w, 'planned')[k]), backgroundColor: alpha(c, 0.3) })),
-            ...zLabels.map(([k, l, c]) => ({ label: `${l} actual`, stack: 'Actual', data: W.map(w => zd(w, 'actual')[k]), backgroundColor: c }))
+            ...zLabels.map(([k, l, c]) => ({ label: I18N.t('chart.zonePlan', { zone: l }), stack: 'Planned', data: W.map(w => zd(w, 'planned')[k]), backgroundColor: alpha(c, 0.3) })),
+            ...zLabels.map(([k, l, c]) => ({ label: I18N.t('chart.zoneActual', { zone: l }), stack: 'Actual', data: W.map(w => zd(w, 'actual')[k]), backgroundColor: c }))
           ]
         },
         options: {
-          scales: { x: { stacked: true }, y: { stacked: true, max: 100, title: { display: true, text: '% of time' } } },
-          plugins: { tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${U.fmt(ctx.raw, 0)} %` } } }
+          scales: { x: { stacked: true }, y: { stacked: true, max: 100, title: { display: true, text: I18N.t('plan.percentOfTimeAxis') } } },
+          plugins: { tooltip: { callbacks: { label: ctx => I18N.t('chart.actualTooltip', { label: ctx.dataset.label, value: `${U.fmt(ctx.raw, 0)} ${I18N.t('unit.percent')}` }) } } }
         }
       });
 
@@ -2868,31 +3197,31 @@
           data: {
             labels: runs.map(a => U.fmtDate(a.date)),
             datasets: [
-              { label: 'Actual cadence', data: runs.map(a => a.avgCadence), borderColor: '#f87171', pointRadius: 4 },
-              { label: 'Planned min', data: runs.map(a => (rangeFor(a) || [])[0]), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0 },
-              { label: 'Planned max', data: runs.map(a => (rangeFor(a) || [])[1]), borderColor: '#22c55e', borderDash: [2, 4], pointRadius: 0, fill: '-1', backgroundColor: 'rgba(34,197,94,0.08)' }
+              { label: I18N.t('chart.actualCadence'), data: runs.map(a => a.avgCadence), borderColor: '#f87171', pointRadius: 4 },
+              { label: I18N.t('chart.plannedMin'), data: runs.map(a => (rangeFor(a) || [])[0]), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0 },
+              { label: I18N.t('chart.plannedMax'), data: runs.map(a => (rangeFor(a) || [])[1]), borderColor: '#22c55e', borderDash: [2, 4], pointRadius: 0, fill: '-1', backgroundColor: 'rgba(34,197,94,0.08)' }
             ]
           },
-          options: { scales: { y: { title: { display: true, text: 'spm' } } } }
+          options: { scales: { y: { title: { display: true, text: I18N.t('plan.spmAxis') } } } }
         });
-      } else Charts.empty('ch-cadenceCmp', 'No run cadence data');
+      } else Charts.empty('ch-cadenceCmp', I18N.t('empty.noCadence'));
 
       Charts.make('ch-recoveryCmp', {
         type: 'bar',
         data: {
           labels,
           datasets: [
-            { label: 'Max avg recovery h (plan)', data: W.map(w => w.planned.recovery && w.planned.recovery.maxAvgRecoveryHours), backgroundColor: grey },
-            { label: 'Avg recovery h (actual)', data: W.map(w => w.actual.avgRecovery && +w.actual.avgRecovery.toFixed(1)), backgroundColor: '#38bdf8' },
-            { type: 'line', label: 'ACWR (actual)', data: W.map(w => w.actual.acwr && +w.actual.acwr.toFixed(2)), yAxisID: 'y2', borderColor: '#f97316', pointRadius: 4 },
-            { type: 'line', label: 'ACWR plan max', data: W.map(w => w.planned.recovery && w.planned.recovery.acwrRange[1]), yAxisID: 'y2', borderColor: '#ef4444', borderDash: [6, 4], pointRadius: 0 },
-            { type: 'line', label: 'TSB (actual)', data: W.map(w => w.actual.tsb && +w.actual.tsb.toFixed(1)), yAxisID: 'y3', borderColor: '#a78bfa', pointRadius: 3 }
+            { label: I18N.t('chart.maxRecoveryPlan'), data: W.map(w => w.planned.recovery && w.planned.recovery.maxAvgRecoveryHours), backgroundColor: grey },
+            { label: I18N.t('chart.avgRecoveryActual'), data: W.map(w => w.actual.avgRecovery && +w.actual.avgRecovery.toFixed(1)), backgroundColor: '#38bdf8' },
+            { type: 'line', label: I18N.t('chart.acwrActual'), data: W.map(w => w.actual.acwr && +w.actual.acwr.toFixed(2)), yAxisID: 'y2', borderColor: '#f97316', pointRadius: 4 },
+            { type: 'line', label: I18N.t('chart.acwrPlanMax'), data: W.map(w => w.planned.recovery && w.planned.recovery.acwrRange[1]), yAxisID: 'y2', borderColor: '#ef4444', borderDash: [6, 4], pointRadius: 0 },
+            { type: 'line', label: I18N.t('chart.tsbActual'), data: W.map(w => w.actual.tsb && +w.actual.tsb.toFixed(1)), yAxisID: 'y3', borderColor: '#a78bfa', pointRadius: 3 }
           ]
         },
         options: {
           scales: {
-            y: { title: { display: true, text: 'hours' } },
-            y2: { position: 'right', min: 0, max: 2, grid: { display: false }, title: { display: true, text: 'ACWR' } },
+            y: { title: { display: true, text: I18N.t('plan.hoursAxis') } },
+            y2: { position: 'right', min: 0, max: 2, grid: { display: false }, title: { display: true, text: I18N.t('plan.acwrAxis') } },
             y3: { display: false }
           }
         }
@@ -2905,54 +3234,55 @@
     renderTargets(R) {
       const t = R.plan.targets, ref = R.ref, cards = [];
       const vo2T = Plan.targetAt(t.vo2max, ref);
-      if (vo2T != null || R.vo2Current != null) cards.push({ label: 'VO2max', actual: U.fmt(R.vo2Current, 1), target: U.fmt(vo2T, 1), score: vo2T && R.vo2Current ? U.clamp(R.vo2Current / vo2T * 100, 0, 100) : null, note: 'estimated from runs (HR + pace)' });
+      if (vo2T != null || R.vo2Current != null) cards.push({ label: 'VO2max', actual: U.fmt(R.vo2Current, 1), target: U.fmt(vo2T, 1), score: vo2T && R.vo2Current ? U.clamp(R.vo2Current / vo2T * 100, 0, 100) : null, note: I18N.t('plan.targetFromRuns') });
       const swims = R.acts.filter(a => a.sport === 'swim' && a.paceSec && a.date > U.addDays(ref, -28));
       const cssT = Plan.targetAt(t.css, ref);
       if (cssT != null || swims.length) {
         const p = U.mean(swims.map(a => a.paceSec));
-        cards.push({ label: 'Swim pace vs CSS', actual: `${U.fmtPace(p)}/100m`, target: `${U.fmtPace(cssT)}/100m`, score: p && cssT ? (p <= cssT ? 100 : U.clamp(100 - (p - cssT) / 15 * 100, 0, 100)) : null, note: 'avg pace (moving) of last 28 d' });
+        const per100 = I18N.t('unit.per100m');
+        cards.push({ label: I18N.t('plan.swimPaceVsCss'), actual: `${U.fmtPace(p)}${per100}`, target: `${U.fmtPace(cssT)}${per100}`, score: p && cssT ? (p <= cssT ? 100 : U.clamp(100 - (p - cssT) / 15 * 100, 0, 100)) : null, note: I18N.t('plan.swimPaceNote') });
       }
       const ftpT = Plan.targetAt(t.ftp, ref);
       if (ftpT != null) {
         const np = U.valid(R.acts.filter(a => a.sport === 'bike').map(a => a.normPower || a.avgPower));
-        cards.push({ label: 'FTP', actual: np.length ? `${Math.round(Math.max(...np) * 0.95)} W (est.)` : 'no power', target: `${Math.round(ftpT)} W`, score: np.length ? U.clamp(Math.max(...np) * 0.95 / ftpT * 100, 0, 100) : null, note: '95 % of best ride power' });
+        cards.push({ label: 'FTP', actual: np.length ? `${I18N.num(Math.round(Math.max(...np) * 0.95), 0)} ${I18N.t('unit.watts')}${I18N.t('chart.estimatedSuffix')}` : I18N.t('plan.ftpNoPower'), target: `${I18N.num(Math.round(ftpT), 0)} ${I18N.t('unit.watts')}`, score: np.length ? U.clamp(Math.max(...np) * 0.95 / ftpT * 100, 0, 100) : null, note: I18N.t('plan.ftpNote') });
       }
       R.dyn.metrics.forEach(m => {
         if (m.target == null) return;
-        cards.push({ label: m.label, actual: `${m.value.toFixed(m.decimals)} ${m.unit}`, target: `${m.target} ${m.unit}`, score: m.score, note: `${m.n} runs · ${m.band || ''}` });
+        cards.push({ label: m.label, actual: `${I18N.num(m.value, m.decimals)} ${m.unit}`, target: `${I18N.num(m.target, m.decimals)} ${m.unit}`, score: m.score, note: I18N.t('plan.runsBand', { count: I18N.num(m.n, 0), band: m.band ? I18N.bandText(m.band) : I18N.t('band.na') }) });
       });
       const rt = R.plan.raceTargets;
       $('targetCards').innerHTML = cards.map(c => `
         <div class="target-card">
           <div class="kpi-label">${Help.linkify(c.label)}</div>
-          <div class="target-vals"><b>${U.esc(c.actual)}</b><span>target ${U.esc(c.target)}</span></div>
+          <div class="target-vals"><b>${U.esc(c.actual)}</b><span>${U.esc(I18N.t('plan.targetPrefix', { value: c.target }))}</span></div>
           <div class="bar"><div style="width:${c.score || 0}%;background:${this.scoreColor(c.score || 0)}"></div></div>
           <small class="muted">${U.esc(c.note)}</small>
         </div>`).join('') + (rt ? `
         <div class="target-card race">
-          <div class="kpi-label">Race goals</div>
-          ${Object.entries(rt).map(([k, v]) => `<div class="race-row"><span>${U.esc(k.replace(/_/g, ' '))}</span><b>${U.esc(v)}</b></div>`).join('')}
-        </div>` : '') || '<p class="muted">No targets defined in plan.</p>';
+          <div class="kpi-label">${U.esc(I18N.t('plan.raceGoals'))}</div>
+          ${Object.entries(rt).map(([k, v]) => `<div class="race-row"><span>${U.esc(I18N.planRaceTarget(k))}</span><b>${U.esc(String(v))}</b></div>`).join('')}
+        </div>` : '') || `<p class="muted">${U.esc(I18N.t('plan.noTargets'))}</p>`;
     },
 
     renderWorkoutChart() {
       const R = this.state.result;
-      if (!R || !R.workouts.list.length) { Charts.empty('ch-workoutCmp', 'No planned workouts in the plan'); return; }
+      if (!R || !R.workouts.list.length) { Charts.empty('ch-workoutCmp', I18N.t('plan.noPlannedWorkouts')); return; }
       const metric = $('workoutMetric').value;
       const L = R.workouts.list.filter(w => w.status !== 'upcoming');
       const defs = {
-        duration: { unit: 'min', p: w => w.durationMin, a: w => w.actual && w.actual.duration / 60 },
-        distance: { unit: 'km', p: w => w.distanceKm, a: w => w.actual && w.actual.distanceKm },
-        load: { unit: 'load', p: w => w.load, a: w => w.actual && w.actual.load },
-        hr: { unit: 'bpm', p: w => w.hrBounds, a: w => w.actual && w.actual.avgHr, range: true },
-        pace: { unit: 'min/km · /100m', p: w => w.paceRange, a: w => w.actual && w.sport !== 'bike' ? w.actual.paceSec : null, range: true, pace: true },
-        cadence: { unit: 'spm', p: w => w.cadenceRange, a: w => w.actual && w.actual.cadence, range: true },
-        elevation: { unit: 'm', p: w => w.elevation, a: w => w.actual && w.actual.ascent },
-        recovery: { unit: 'h', p: w => w.recoveryHours, a: w => w.actual && w.actual.recoveryH }
+        duration: { unit: I18N.t('unit.min'), p: w => w.durationMin, a: w => w.actual && w.actual.duration / 60 },
+        distance: { unit: I18N.t('unit.km'), p: w => w.distanceKm, a: w => w.actual && w.actual.distanceKm },
+        load: { unit: I18N.t('unit.load'), p: w => w.load, a: w => w.actual && w.actual.load },
+        hr: { unit: I18N.t('unit.bpm'), p: w => w.hrBounds, a: w => w.actual && w.actual.avgHr, range: true },
+        pace: { unit: `${I18N.t('unit.minPerKm')} · ${I18N.t('unit.per100m')}`, p: w => w.paceRange, a: w => w.actual && w.sport !== 'bike' ? w.actual.paceSec : null, range: true, pace: true },
+        cadence: { unit: I18N.t('unit.spm'), p: w => w.cadenceRange, a: w => w.actual && w.actual.cadence, range: true },
+        elevation: { unit: I18N.t('unit.m'), p: w => w.elevation, a: w => w.actual && w.actual.ascent },
+        recovery: { unit: I18N.t('unit.h'), p: w => w.recoveryHours, a: w => w.actual && w.actual.recoveryH }
       };
       const d = defs[metric];
       const list = L.filter(w => d.p(w) != null || d.a(w) != null);
-      if (!list.length) { Charts.empty('ch-workoutCmp', 'No planned values for this metric'); return; }
+      if (!list.length) { Charts.empty('ch-workoutCmp', I18N.t('plan.noPlannedValues')); return; }
       const fmtV = v => (d.pace ? U.fmtPace(v) : U.fmt(v, metric === 'distance' ? 1 : 0));
       const rv = U.valid(list.flatMap(w => [d.a(w), ...(d.range ? (d.p(w) || []) : [])]));
       const pad = d.pace ? 20 : 5;
@@ -2962,15 +3292,27 @@
         data: {
           labels: list.map(w => `${U.fmtDate(w.date)} ${CONFIG.sportLabels[w.sport]}`),
           datasets: [
-            { label: `Planned (${d.unit})`, data: list.map(w => d.p(w)), backgroundColor: d.range ? 'rgba(34,197,94,0.25)' : 'rgba(148,163,184,0.35)', borderColor: '#22c55e', borderWidth: d.range ? 1 : 0 },
+            { label: I18N.t('plan.plannedUnit', { unit: d.unit }), data: list.map(w => d.p(w)), backgroundColor: d.range ? 'rgba(34,197,94,0.25)' : 'rgba(148,163,184,0.35)', borderColor: '#22c55e', borderWidth: d.range ? 1 : 0 },
             d.range
-              ? { type: 'line', label: 'Actual', data: list.map(w => d.a(w)), borderColor: '#f87171', backgroundColor: '#f87171', showLine: false, pointRadius: 6 }
-              : { label: `Actual (${d.unit})`, data: list.map(w => d.a(w)), backgroundColor: list.map(w => (w.actual ? CONFIG.sportColors[w.sport] : 'transparent')) }
+              ? { type: 'line', label: I18N.t('plan.actual'), data: list.map(w => d.a(w)), borderColor: '#f87171', backgroundColor: '#f87171', showLine: false, pointRadius: 6 }
+              : { label: I18N.t('plan.actualUnit', { unit: d.unit }), data: list.map(w => d.a(w)), backgroundColor: list.map(w => (w.actual ? CONFIG.sportColors[w.sport] : 'transparent')) }
           ]
         },
         options: {
           scales: { y: d.pace ? Charts.paceAxis(bounds) : bounds },
-          plugins: { tooltip: { callbacks: { label: ctx => Array.isArray(ctx.raw) ? `Plan: ${fmtV(ctx.raw[0])}–${fmtV(ctx.raw[1])}` : `${ctx.dataset.label}: ${fmtV(ctx.raw)}`, afterBody: items => { const w = list[items[0].dataIndex]; return `${w.title} · ${w.status}${w.score != null ? ` · score ${Math.round(w.score)}` : ''}`; } } } }
+          plugins: { tooltip: { callbacks: {
+            label: ctx => Array.isArray(ctx.raw)
+              ? I18N.t('plan.planValue', { value: `${fmtV(ctx.raw[0])}–${fmtV(ctx.raw[1])}` })
+              : I18N.t('chart.actualTooltip', { label: ctx.dataset.label, value: fmtV(ctx.raw) }),
+            afterBody: items => {
+              const w = list[items[0].dataIndex];
+              return I18N.t('chart.tooltipWithScore', {
+                title: I18N.planTitle(w.title),
+                status: I18N.workoutStatus(w.status),
+                score: w.score != null ? I18N.t('chart.scoreSuffix', { score: I18N.num(Math.round(w.score), 0) }) : ''
+              });
+            }
+          } } }
         }
       });
     },
@@ -2979,24 +3321,25 @@
       const st = { completed: 'good', partial: 'warn', 'off-target': 'bad', missed: 'bad', upcoming: 'info', today: 'info' };
       const rows = R.workouts.list.map(w => {
         const a = w.actual;
-        const paceP = w.sport === 'bike' ? (w.speedRange ? `${w.speedRange[0]}–${w.speedRange[1]} km/h` : '—') : (w.paceRange ? `${U.fmtPace(w.paceRange[0])}–${U.fmtPace(w.paceRange[1])}` : '—');
-        const paceA = !a ? '—' : w.sport === 'bike' ? (a.speedKmh ? `${a.speedKmh.toFixed(1)} km/h` : '—') : U.fmtPace(a.paceSec);
+        const num = v => I18N.num(v, Number.isInteger(v) ? 0 : 1);
+        const paceP = w.sport === 'bike' ? (w.speedRange ? `${num(w.speedRange[0])}–${num(w.speedRange[1])} ${I18N.t('unit.kmh')}` : '—') : (w.paceRange ? `${U.fmtPace(w.paceRange[0])}–${U.fmtPace(w.paceRange[1])}` : '—');
+        const paceA = !a ? '—' : w.sport === 'bike' ? (a.speedKmh ? `${U.fmt(a.speedKmh, 1)} ${I18N.t('unit.kmh')}` : '—') : U.fmtPace(a.paceSec);
         return `<tr>
           <td>${U.fmtDate(w.date)}${w.key ? ' <span class="key">★</span>' : ''}</td>
           <td>${this.sportBadge(w.sport)}</td>
-          <td>${U.esc(w.title)}<br><small class="muted">${U.esc(a ? a.title : w.notes)}</small></td>
-          <td>${this.badge(w.status, st[w.status])}</td>
+          <td>${U.esc(I18N.planTitle(w.title))}<br><small class="muted">${U.esc(a ? a.title : I18N.planNote(w.notes))}</small></td>
+          <td>${this.badge(I18N.workoutStatus(w.status), st[w.status] || 'info')}</td>
           <td>${U.fmt(a && a.duration / 60, 0)}<small> / ${U.fmt(w.durationMin, 0)}</small></td>
           <td>${U.fmt(a && a.distanceKm, 1)}<small> / ${U.fmt(w.distanceKm, 1)}</small></td>
           <td>${paceA}<small> / ${paceP}</small></td>
-          <td>${U.fmt(a && a.avgHr, 0)}<small> / ${w.hrBounds ? `${w.hrBounds[0]}–${w.hrBounds[1]}` : '—'}</small></td>
+          <td>${U.fmt(a && a.avgHr, 0)}<small> / ${w.hrBounds ? `${num(w.hrBounds[0])}–${num(w.hrBounds[1])}` : '—'}</small></td>
           <td>${U.fmt(a && a.load, 0)}<small> / ${U.fmt(w.load, 0)}</small></td>
           <td><b style="color:${w.score != null ? this.scoreColor(w.score) : 'inherit'}">${U.fmt(w.score, 0)}</b></td>
         </tr>`;
       });
-      $('workoutTable').innerHTML = rows.join('') || '<tr><td colspan="10" class="muted">No planned workouts defined (add "planned_workouts" to the plan).</td></tr>';
+      $('workoutTable').innerHTML = rows.join('') || `<tr><td colspan="10" class="muted">${U.esc(I18N.t('plan.noWorkoutsDefined'))}</td></tr>`;
       const un = R.workouts.unplanned;
-      $('unplannedNote').textContent = un.length ? `Unplanned sessions: ${un.map(a => `${U.fmtDate(a.date)} ${a.title}`).join(' · ')}` : '';
+      $('unplannedNote').textContent = un.length ? I18N.t('plan.unplannedSessions', { list: un.map(a => `${U.fmtDate(a.date)} ${a.title}`).join(' · ') }) : '';
     },
 
     /* ---------- Load ---------- */
@@ -3009,23 +3352,23 @@
         data: {
           labels,
           datasets: [
-            { label: 'Daily load', data: days.map(d => Math.round(d.load)), backgroundColor: 'rgba(167,139,250,0.55)', yAxisID: 'y' },
-            { type: 'line', label: 'Fitness (CTL)', data: days.map(d => +d.ctl.toFixed(1)), borderColor: '#60a5fa', pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
-            { type: 'line', label: 'Fatigue (ATL)', data: days.map(d => +d.atl.toFixed(1)), borderColor: '#f97316', pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
-            { type: 'line', label: 'Form (TSB)', data: days.map(d => +d.tsb.toFixed(1)), borderColor: '#22c55e', borderDash: [5, 4], pointRadius: 0, yAxisID: 'y2' }
+            { label: I18N.t('load.chartDailyLoad'), data: days.map(d => Math.round(d.load)), backgroundColor: 'rgba(167,139,250,0.55)', yAxisID: 'y' },
+            { type: 'line', label: I18N.t('load.chartFitnessCtl'), data: days.map(d => +d.ctl.toFixed(1)), borderColor: '#60a5fa', pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+            { type: 'line', label: I18N.t('load.chartFatigueAtl'), data: days.map(d => +d.atl.toFixed(1)), borderColor: '#f97316', pointRadius: 0, borderWidth: 2, yAxisID: 'y' },
+            { type: 'line', label: I18N.t('load.chartFormTsb'), data: days.map(d => +d.tsb.toFixed(1)), borderColor: '#22c55e', borderDash: [5, 4], pointRadius: 0, yAxisID: 'y2' }
           ]
         },
-        options: { interaction: { mode: 'index', intersect: false }, scales: { y: { title: { display: true, text: 'load' } }, y2: { position: 'right', grid: { display: false }, title: { display: true, text: 'TSB' } } } }
+        options: { interaction: { mode: 'index', intersect: false }, scales: { y: { title: { display: true, text: I18N.t('load.chartLoad') } }, y2: { position: 'right', grid: { display: false }, title: { display: true, text: I18N.t('load.chartTsb') } } } }
       });
       Charts.make('ch-acwr', {
         type: 'line',
         data: {
           labels,
           datasets: [
-            { label: 'ACWR', data: days.map(d => d.acwr && +d.acwr.toFixed(2)), borderColor: '#f97316', pointRadius: 2, borderWidth: 2, spanGaps: true },
-            { label: 'Sweet spot min 0.8', data: days.map(() => 0.8), borderColor: '#22c55e', borderDash: [4, 4], pointRadius: 0, borderWidth: 1 },
-            { label: 'Caution 1.3', data: days.map(() => 1.3), borderColor: '#eab308', borderDash: [4, 4], pointRadius: 0, borderWidth: 1, fill: '-1', backgroundColor: 'rgba(34,197,94,0.07)' },
-            { label: 'Danger 1.5', data: days.map(() => 1.5), borderColor: '#ef4444', borderDash: [4, 4], pointRadius: 0, borderWidth: 1 }
+            { label: I18N.t('load.chartAcwr'), data: days.map(d => d.acwr && +d.acwr.toFixed(2)), borderColor: '#f97316', pointRadius: 2, borderWidth: 2, spanGaps: true },
+            { label: I18N.t('load.chartSweetSpotMin'), data: days.map(() => 0.8), borderColor: '#22c55e', borderDash: [4, 4], pointRadius: 0, borderWidth: 1 },
+            { label: I18N.t('load.chartCaution'), data: days.map(() => 1.3), borderColor: '#eab308', borderDash: [4, 4], pointRadius: 0, borderWidth: 1, fill: '-1', backgroundColor: 'rgba(34,197,94,0.07)' },
+            { label: I18N.t('load.chartDanger'), data: days.map(() => 1.5), borderColor: '#ef4444', borderDash: [4, 4], pointRadius: 0, borderWidth: 1 }
           ]
         },
         options: { scales: { y: { suggestedMin: 0.4, suggestedMax: 1.8 } } }
@@ -3035,12 +3378,12 @@
         data: {
           labels,
           datasets: [
-            { label: 'Weekly strain', data: days.map(d => d.strain && Math.round(d.strain)), backgroundColor: 'rgba(248,113,113,0.45)' },
-            { type: 'line', label: 'Monotony', data: days.map(d => d.monotony && +d.monotony.toFixed(2)), borderColor: '#facc15', yAxisID: 'y2', pointRadius: 0, spanGaps: true },
-            { type: 'line', label: 'Monotony limit 2.0', data: days.map(() => 2), borderColor: '#ef4444', borderDash: [4, 4], yAxisID: 'y2', pointRadius: 0 }
+            { label: I18N.t('load.chartWeeklyStrain'), data: days.map(d => d.strain && Math.round(d.strain)), backgroundColor: 'rgba(248,113,113,0.45)' },
+            { type: 'line', label: I18N.t('load.chartMonotony'), data: days.map(d => d.monotony && +d.monotony.toFixed(2)), borderColor: '#facc15', yAxisID: 'y2', pointRadius: 0, spanGaps: true },
+            { type: 'line', label: I18N.t('load.chartMonotonyLimit'), data: days.map(() => 2), borderColor: '#ef4444', borderDash: [4, 4], yAxisID: 'y2', pointRadius: 0 }
           ]
         },
-        options: { scales: { y: { beginAtZero: true, title: { display: true, text: 'strain' } }, y2: { position: 'right', min: 0, suggestedMax: 3, grid: { display: false } } } }
+        options: { scales: { y: { beginAtZero: true, title: { display: true, text: I18N.t('load.chartStrain') } }, y2: { position: 'right', min: 0, suggestedMax: 3, grid: { display: false } } } }
       });
 
       const W = this.windowActs();
@@ -3049,16 +3392,16 @@
       if (sports.length) {
         Charts.make('ch-te', {
           type: 'bar',
-          data: { labels: teBins, datasets: sports.map(s => ({ label: CONFIG.sportLabels[s], data: teBins.map(b => W.filter(a => a.sport === s && a.teLabel === b).length), backgroundColor: CONFIG.sportColors[s] })) },
-          options: { scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 }, title: { display: true, text: 'sessions' } } } }
+          data: { labels: teBins.map(b => I18N.teLabel(b)), datasets: sports.map(s => ({ label: CONFIG.sportLabels[s], data: teBins.map(b => W.filter(a => a.sport === s && a.teLabel === b).length), backgroundColor: CONFIG.sportColors[s] })) },
+          options: { scales: { x: { stacked: true }, y: { stacked: true, ticks: { precision: 0 }, title: { display: true, text: I18N.t('load.chartSessions') } } } }
         });
-      } else Charts.empty('ch-te', 'No Training Effect data');
+      } else Charts.empty('ch-te', I18N.t('load.noTe'));
       const ints = ['Recovery', 'Endurance', 'Tempo', 'Threshold', 'VO2max'];
       const ic = ['#7dd3fc', '#34d399', '#facc15', '#fb923c', '#ef4444'];
       Charts.make('ch-intensity', {
         type: 'doughnut',
-        data: { labels: ints, datasets: [{ data: ints.map(i => +(U.sum(W.filter(a => a.intensity === i).map(a => a.duration)) / 3600).toFixed(1)), backgroundColor: ic, borderWidth: 0 }] },
-        options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} h` } } } }
+        data: { labels: ints.map(i => I18N.intensityLabel(i)), datasets: [{ data: ints.map(i => +(U.sum(W.filter(a => a.intensity === i).map(a => a.duration)) / 3600).toFixed(1)), backgroundColor: ic, borderWidth: 0 }] },
+        options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => I18N.t('ui.chartHoursValue', { label: ctx.label, value: I18N.num(ctx.parsed, 1) }) } } } }
       });
     },
 
@@ -3071,9 +3414,9 @@
         Charts.make('ch-zones', {
           type: 'doughnut',
           data: { labels: zl, datasets: [{ data: zt.map(t => +(t / 3600).toFixed(2)), backgroundColor: CONFIG.zoneColors, borderWidth: 0 }] },
-          options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} h (${(ctx.parsed / (U.sum(zt) / 3600) * 100).toFixed(0)} %)` } } } }
+          options: { cutout: '55%', plugins: { legend: { position: 'right' }, tooltip: { callbacks: { label: ctx => I18N.t('ui.zoneTooltip', { label: ctx.label, hours: I18N.num(ctx.parsed, 2), pct: I18N.num(ctx.parsed / (U.sum(zt) / 3600) * 100, 0) }) } } } }
         });
-      } else Charts.empty('ch-zones', 'No HR data');
+      } else Charts.empty('ch-zones', I18N.t('heart.noHr'));
 
       const wk = {};
       W.forEach(a => {
@@ -3086,10 +3429,10 @@
       if (keys.length) {
         Charts.make('ch-zonesWeekly', {
           type: 'bar',
-          data: { labels: keys.map(k => `wk ${U.fmtDate(U.parseDate(k))}`), datasets: [0, 1, 2, 3, 4].map(i => ({ label: `Z${i + 1}`, data: keys.map(k => +wk[k][i].toFixed(2)), backgroundColor: CONFIG.zoneColors[i] })) },
-          options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: 'hours' } } } }
+          data: { labels: keys.map(k => I18N.t('history.windowWk', { date: U.fmtDate(U.parseDate(k)) })), datasets: [0, 1, 2, 3, 4].map(i => ({ label: `Z${i + 1}`, data: keys.map(k => +wk[k][i].toFixed(2)), backgroundColor: CONFIG.zoneColors[i] })) },
+          options: { scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: I18N.t('load.chartHours') } } } }
         });
-      } else Charts.empty('ch-zonesWeekly', 'No HR data');
+      } else Charts.empty('ch-zonesWeekly', I18N.t('heart.noHr'));
 
       const runs = W.filter(a => a.ef);
       if (runs.length) {
@@ -3099,32 +3442,32 @@
           data: {
             labels: runs.map(a => U.fmtDate(a.date)),
             datasets: [
-              { label: 'Efficiency factor (m/min per bpm)', data: runs.map(a => +a.ef.toFixed(3)), borderColor: '#34d399', pointRadius: 4 },
-              ...(reg ? [{ label: 'Trend', data: runs.map((_, i) => +(reg.intercept + reg.slope * i).toFixed(3)), borderColor: 'rgba(148,163,184,0.7)', borderDash: [6, 4], pointRadius: 0 }] : [])
+              { label: I18N.t('heart.chartEf'), data: runs.map(a => +a.ef.toFixed(3)), borderColor: '#34d399', pointRadius: 4 },
+              ...(reg ? [{ label: I18N.t('heart.chartTrend'), data: runs.map((_, i) => +(reg.intercept + reg.slope * i).toFixed(3)), borderColor: 'rgba(148,163,184,0.7)', borderDash: [6, 4], pointRadius: 0 }] : [])
             ]
           }
         });
-      } else Charts.empty('ch-ef', 'Need runs ≥ 8 min with HR');
+      } else Charts.empty('ch-ef', I18N.t('heart.needRuns8'));
 
       const pts = W.filter(a => a.sport === 'run' && a.paceSec && a.avgHr && a.duration >= 480);
       if (pts.length) {
         Charts.make('ch-hrPace', {
           type: 'scatter',
-          data: { datasets: [{ label: 'Runs', data: pts.map(a => ({ x: a.paceSec, y: a.avgHr, d: a.date })), backgroundColor: pts.map((_, i) => alpha('#f87171', 0.3 + 0.7 * (i + 1) / pts.length)), pointRadius: 6 }] },
+          data: { datasets: [{ label: I18N.t('heart.chartRuns'), data: pts.map(a => ({ x: a.paceSec, y: a.avgHr, d: a.date })), backgroundColor: pts.map((_, i) => alpha('#f87171', 0.3 + 0.7 * (i + 1) / pts.length)), pointRadius: 6 }] },
           options: {
-            scales: { x: Charts.paceAxis({ title: { display: true, text: 'pace (min/km) — newer runs darker' } }), y: { title: { display: true, text: 'avg HR (bpm)' } } },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${U.fmtDate(ctx.raw.d)}: ${U.fmtPace(ctx.raw.x)} /km @ ${ctx.raw.y} bpm` } } }
+            scales: { x: Charts.paceAxis({ title: { display: true, text: I18N.t('heart.paceAxis') } }), y: { title: { display: true, text: I18N.t('heart.avgHrAxis') } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => I18N.t('chart.runTooltip', { date: U.fmtDate(ctx.raw.d), pace: U.fmtPace(ctx.raw.x), hr: I18N.num(ctx.raw.y, 0) }) } } }
           }
         });
-      } else Charts.empty('ch-hrPace', 'No run HR data');
+      } else Charts.empty('ch-hrPace', I18N.t('heart.noRunHr'));
 
       const zd = Compare.zoneDistFromTimes(zt);
       $('hrSummary').innerHTML = `
-        <li><span>Max HR ${Help.icon('max_hr')} (${U.esc(R.profile.maxHrSource)})</span><b>${R.profile.maxHr} bpm</b></li>
-        <li><span>Resting HR ${Help.icon('resting_hr')}</span><b>${R.profile.restHr} bpm</b></li>
-        <li><span>LTHR run / bike / swim ${Help.icon('lthr')}</span><b>${R.profile.lthr.run} / ${R.profile.lthr.bike} / ${R.profile.lthr.swim}</b></li>
-        <li><span>Time Z1–Z2 / Z3 / Z4–Z5 ${Help.icon('time_in_zone')}</span><b>${zd ? `${zd.z12.toFixed(0)} / ${zd.z3.toFixed(0)} / ${zd.z45.toFixed(0)} %` : '—'}</b></li>
-        <li><span>Sessions with HR ${Help.icon('hr')}</span><b>${W.filter(a => a.avgHr).length} / ${W.length}</b></li>`;
+        <li><span>${U.esc(I18N.t('heart.maxHrSource'))} ${Help.icon('max_hr')} (${U.esc(I18N.maxHrSourceText(R.profile.maxHrSource))})</span><b>${I18N.num(R.profile.maxHr, 0)} ${U.esc(I18N.t('unit.bpm'))}</b></li>
+        <li><span>${U.esc(I18N.t('heart.restingHr'))} ${Help.icon('resting_hr')}</span><b>${I18N.num(R.profile.restHr, 0)} ${U.esc(I18N.t('unit.bpm'))}</b></li>
+        <li><span>${U.esc(I18N.t('heart.lthr'))} ${Help.icon('lthr')}</span><b>${I18N.num(R.profile.lthr.run, 0)} / ${I18N.num(R.profile.lthr.bike, 0)} / ${I18N.num(R.profile.lthr.swim, 0)}</b></li>
+        <li><span>${U.esc(I18N.t('heart.timeZones'))} ${Help.icon('time_in_zone')}</span><b>${zd ? `${I18N.num(zd.z12, 0)} / ${I18N.num(zd.z3, 0)} / ${I18N.num(zd.z45, 0)} ${U.esc(I18N.t('unit.percent'))}` : '—'}</b></li>
+        <li><span>${U.esc(I18N.t('heart.sessionsWithHr'))} ${Help.icon('hr')}</span><b>${I18N.num(W.filter(a => a.avgHr).length, 0)} / ${I18N.num(W.length, 0)}</b></li>`;
     },
 
     /* ---------- Running ---------- */
@@ -3137,27 +3480,35 @@
           data: {
             labels: runs.map(a => U.fmtDate(a.date)),
             datasets: [
-              { label: 'Avg pace', data: runs.map(a => a.paceSec), borderColor: '#f87171', pointRadius: 4, borderWidth: 2 },
-              { label: 'Best pace', data: runs.map(a => a.bestPaceSec), borderColor: 'rgba(248,113,113,0.45)', borderDash: [4, 4], pointRadius: 2 },
-              { label: 'Avg HR', data: runs.map(a => a.avgHr), borderColor: '#60a5fa', yAxisID: 'y2', pointRadius: 2 }
+              { label: I18N.t('running.avgPace'), data: runs.map(a => a.paceSec), borderColor: '#f87171', pointRadius: 4, borderWidth: 2 },
+              { label: I18N.t('running.bestPace'), data: runs.map(a => a.bestPaceSec), borderColor: 'rgba(248,113,113,0.45)', borderDash: [4, 4], pointRadius: 2 },
+              { label: I18N.t('running.avgHr'), data: runs.map(a => a.avgHr), borderColor: '#60a5fa', yAxisID: 'y2', pointRadius: 2 }
             ]
           },
           options: {
             interaction: { mode: 'index', intersect: false },
-            scales: { y: Charts.paceAxis({ title: { display: true, text: 'min/km' } }), y2: { position: 'right', grid: { display: false }, title: { display: true, text: 'bpm' } } },
-            plugins: { tooltip: { callbacks: { label: ctx => ctx.dataset.yAxisID === 'y2' ? `Avg HR: ${ctx.raw} bpm` : `${ctx.dataset.label}: ${U.fmtPace(ctx.raw)} /km`, afterBody: items => { const a = runs[items[0].dataIndex]; return `${a.title} · ${U.fmt(a.distanceKm, 2)} km`; } } } }
+            scales: { y: Charts.paceAxis({ title: { display: true, text: I18N.t('plan.minPerKmAxis') } }), y2: { position: 'right', grid: { display: false }, title: { display: true, text: I18N.t('unit.bpm') } } },
+            plugins: { tooltip: { callbacks: {
+              label: ctx => ctx.dataset.yAxisID === 'y2'
+                ? I18N.t('running.avgHrTooltip', { value: I18N.num(ctx.raw, 0) })
+                : I18N.t('chart.actualTooltip', { label: ctx.dataset.label, value: `${U.fmtPace(ctx.raw)} ${I18N.t('unit.perKm')}` }),
+              afterBody: items => {
+                const a = runs[items[0].dataIndex];
+                return I18N.t('running.titleDistance', { title: a.title, distance: U.fmt(a.distanceKm, 2) });
+              }
+            } } }
           }
         });
-      } else Charts.empty('ch-pace', 'No runs in window');
+      } else Charts.empty('ch-pace', I18N.t('running.noRuns'));
 
       const pcRuns = W.filter(a => a.pc != null);
       if (pcRuns.length) {
         Charts.make('ch-pc', {
           type: 'bar',
-          data: { labels: pcRuns.map(a => U.fmtDate(a.date)), datasets: [{ label: 'Performance condition', data: pcRuns.map(a => a.pc), backgroundColor: pcRuns.map(a => (a.pc >= 0 ? '#22c55e' : '#ef4444')) }] },
+          data: { labels: pcRuns.map(a => U.fmtDate(a.date)), datasets: [{ label: I18N.t('running.performanceCondition'), data: pcRuns.map(a => a.pc), backgroundColor: pcRuns.map(a => (a.pc >= 0 ? '#22c55e' : '#ef4444')) }] },
           options: { scales: { y: { suggestedMin: -10, suggestedMax: 10 } }, plugins: { legend: { display: false } } }
         });
-      } else Charts.empty('ch-pc', 'Need runs ≥ 8 min with HR');
+      } else Charts.empty('ch-pc', I18N.t('running.needRuns8Pc'));
 
       const vRuns = W.filter(a => a.vo2 != null);
       if (vRuns.length) {
@@ -3166,20 +3517,20 @@
           data: {
             labels: vRuns.map(a => U.fmtDate(a.date)),
             datasets: [
-              { label: 'Per-run estimate', data: vRuns.map(a => +a.vo2.toFixed(1)), borderColor: 'transparent', backgroundColor: 'rgba(52,211,153,0.5)', pointRadius: 4, showLine: false },
-              { label: 'VO2max (rolling median)', data: vRuns.map(a => +a.vo2Smooth.toFixed(1)), borderColor: '#34d399', borderWidth: 2, pointRadius: 0 },
-              { label: 'Plan target', data: vRuns.map(a => { const t = Plan.targetAt(R.plan.targets.vo2max, a.date); return t && +t.toFixed(1); }), borderColor: '#facc15', borderDash: [6, 4], pointRadius: 0 }
+              { label: I18N.t('running.perRunEstimate'), data: vRuns.map(a => +a.vo2.toFixed(1)), borderColor: 'transparent', backgroundColor: 'rgba(52,211,153,0.5)', pointRadius: 4, showLine: false },
+              { label: I18N.t('running.vo2Rolling'), data: vRuns.map(a => +a.vo2Smooth.toFixed(1)), borderColor: '#34d399', borderWidth: 2, pointRadius: 0 },
+              { label: I18N.t('running.planTarget'), data: vRuns.map(a => { const t = Plan.targetAt(R.plan.targets.vo2max, a.date); return t && +t.toFixed(1); }), borderColor: '#facc15', borderDash: [6, 4], pointRadius: 0 }
             ]
           }
         });
-      } else Charts.empty('ch-vo2', 'Need runs ≥ 15 min with HR');
+      } else Charts.empty('ch-vo2', I18N.t('running.needRuns15Vo2'));
 
       const dynRuns = W.filter(a => a.sport === 'run');
       const t = R.plan.targets.dynamics;
       Object.entries(CONFIG.dynamics).forEach(([key, def]) => {
         const id = `ch-dyn-${key}`;
         const rs = dynRuns.filter(a => a[key] != null);
-        if (!rs.length) return Charts.empty(id, `No ${def.label.toLowerCase()} data`);
+        if (!rs.length) return Charts.empty(id, I18N.t('running.noDynData', { label: def.label.toLowerCase() }));
         const target = t[def.target] != null ? t[def.target] : (def.better === 'center' ? 50 : null);
         Charts.make(id, {
           type: 'line',
@@ -3187,7 +3538,7 @@
             labels: rs.map(a => U.fmtDate(a.date)),
             datasets: [
               { label: `${def.label} (${def.unit})`, data: rs.map(a => a[key]), borderColor: '#f87171', backgroundColor: '#f87171', pointRadius: 3 },
-              ...(target != null ? [{ label: 'Target', data: rs.map(() => target), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0 }] : [])
+              ...(target != null ? [{ label: I18N.t('running.targetSeries'), data: rs.map(() => target), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0 }] : [])
             ]
           },
           options: { plugins: { legend: { labels: { boxWidth: 8 } } } }
@@ -3197,11 +3548,11 @@
       $('economyCards').innerHTML = R.dyn.metrics.map(m => `
         <div class="eco-card band-${m.band || 'na'}">
           <div class="kpi-label">${U.esc(m.label)} ${Help.icon(DYN_HELP[m.key])}</div>
-          <div class="eco-val">${m.value.toFixed(m.decimals)} <small>${U.esc(m.unit)}</small></div>
-          <div class="eco-meta">${m.target != null ? `target ${m.target}` : 'no target'} · <span class="band">${U.esc(m.band || 'n/a')}</span></div>
+          <div class="eco-val">${U.fmt(m.value, m.decimals)} <small>${U.esc(m.unit)}</small></div>
+          <div class="eco-meta">${m.target != null ? U.esc(I18N.t('running.targetLabel', { value: U.fmt(m.target, m.decimals) })) : U.esc(I18N.t('running.noTarget'))} · <span class="band">${U.esc(I18N.bandText(m.band))}</span></div>
           <div class="bar"><div style="width:${m.score || 0}%;background:${this.scoreColor(m.score || 0)}"></div></div>
-        </div>`).join('') + (R.dyn.score != null ? `<div class="eco-card total"><div class="kpi-label">Economy score</div><div class="eco-val" style="color:${this.scoreColor(R.dyn.score)}">${Math.round(R.dyn.score)}</div><div class="eco-meta">vs plan targets (28 d)</div></div>` : '') ||
-        '<p class="muted">No running dynamics in this export.</p>';
+        </div>`).join('') + (R.dyn.score != null ? `<div class="eco-card total"><div class="kpi-label">${U.esc(I18N.t('running.economyScore'))}</div><div class="eco-val" style="color:${this.scoreColor(R.dyn.score)}">${I18N.num(Math.round(R.dyn.score), 0)}</div><div class="eco-meta">${U.esc(I18N.t('running.economyVsTargets'))}</div></div>` : '') ||
+        `<p class="muted">${U.esc(I18N.t('running.noDynamics'))}</p>`;
     },
 
     /* ---------- Recovery ---------- */
@@ -3213,31 +3564,34 @@
         data: {
           labels: days.map(d => U.fmtDate(d.date)),
           datasets: [
-            { type: 'line', label: 'Recovery remaining (h, end of day)', data: days.map(d => Math.round(d.recoveryRemaining)), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, pointRadius: 0, yAxisID: 'y' },
-            { label: 'Daily load', data: days.map(d => Math.round(d.load)), backgroundColor: 'rgba(167,139,250,0.45)', yAxisID: 'y2' }
+            { type: 'line', label: I18N.t('recovery.chartRemaining'), data: days.map(d => Math.round(d.recoveryRemaining)), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, pointRadius: 0, yAxisID: 'y' },
+            { label: I18N.t('recovery.chartDailyLoad'), data: days.map(d => Math.round(d.load)), backgroundColor: 'rgba(167,139,250,0.45)', yAxisID: 'y2' }
           ]
         },
-        options: { interaction: { mode: 'index', intersect: false }, scales: { y: { title: { display: true, text: 'hours' } }, y2: { position: 'right', grid: { display: false }, title: { display: true, text: 'load' } } } }
+        options: { interaction: { mode: 'index', intersect: false }, scales: { y: { title: { display: true, text: I18N.t('plan.hoursAxis') } }, y2: { position: 'right', grid: { display: false }, title: { display: true, text: I18N.t('plan.loadAxis') } } } }
       });
       const W = this.windowActs();
       Charts.make('ch-recActivity', {
         type: 'bar',
-        data: { labels: W.map(a => `${U.fmtDate(a.date)} ${CONFIG.sportLabels[a.sport]}`), datasets: [{ label: 'Recovery time (h)', data: W.map(a => Math.round(a.recoveryH)), backgroundColor: W.map(a => CONFIG.sportColors[a.sport]) }] },
-        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: ctx => { const a = W[ctx.dataIndex]; return `${a.title} · TE ${U.fmt(a.aerobicTE, 1)} · load ${U.fmt(a.load, 0)} (${a.recoverySource})`; } } } } }
+        data: { labels: W.map(a => `${U.fmtDate(a.date)} ${CONFIG.sportLabels[a.sport]}`), datasets: [{ label: I18N.t('recovery.chartRecoveryTime'), data: W.map(a => Math.round(a.recoveryH)), backgroundColor: W.map(a => CONFIG.sportColors[a.sport]) }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: ctx => {
+          const a = W[ctx.dataIndex];
+          return I18N.t('recovery.tooltipActivity', { title: a.title, te: U.fmt(a.aerobicTE, 1), load: U.fmt(a.load, 0), source: I18N.recoverySourceText(a.recoverySource) });
+        } } } } }
       });
       const d = R.lastDay;
       const last7 = R.load.days.slice(-7);
       const rest7 = last7.filter(x => x.load === 0).length;
       const hrT = R.trends.find(t => t.key === 'avgHr' && t.sport === 'run');
       const items = [
-        ['Recovery remaining', `${Math.round(d.recoveryRemaining)} h`, d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good', 'recovery_time'],
-        ['Rest days (7 d)', `${rest7}`, rest7 === 0 ? 'bad' : rest7 >= 1 ? 'good' : 'warn', 'rest_day'],
-        ['Form (TSB)', U.signed(d.tsb, 1), d.tsb < -30 ? 'bad' : d.tsb < -10 ? 'warn' : 'good', 'tsb'],
-        ['ACWR', U.fmt(d.acwr, 2), d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good', 'acwr'],
-        ['Monotony', U.fmt(d.monotony, 2), d.monotony > 2 ? 'bad' : d.monotony > 1.5 ? 'warn' : 'good', 'monotony'],
-        ['Strain (7 d)', U.fmt(d.strain, 0), 'info', 'strain'],
-        ['Run HR trend', hrT ? `${U.signed(hrT.perWeek, 1)} bpm/wk` : '—', 'info', 'hr_drift'],
-        ['Hard sessions (TE ≥ 4, 7 d)', `${R.acts.filter(a => a.aerobicTE >= 4 && a.date > U.addDays(R.ref, -7)).length}`, 'info', 'training_effect']
+        [I18N.t('recovery.remaining'), `${I18N.num(Math.round(d.recoveryRemaining), 0)} ${I18N.t('unit.h')}`, d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good', 'recovery_time'],
+        [I18N.t('recovery.restDays'), I18N.num(rest7, 0), rest7 === 0 ? 'bad' : rest7 >= 1 ? 'good' : 'warn', 'rest_day'],
+        [I18N.t('recovery.formTsb'), U.signed(d.tsb, 1), d.tsb < -30 ? 'bad' : d.tsb < -10 ? 'warn' : 'good', 'tsb'],
+        [I18N.t('load.chartAcwr'), U.fmt(d.acwr, 2), d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good', 'acwr'],
+        [I18N.t('recovery.monotony'), U.fmt(d.monotony, 2), d.monotony > 2 ? 'bad' : d.monotony > 1.5 ? 'warn' : 'good', 'monotony'],
+        [I18N.t('recovery.strain7'), U.fmt(d.strain, 0), 'info', 'strain'],
+        [I18N.t('recovery.runHrTrend'), hrT ? `${U.signed(hrT.perWeek, 1)} ${I18N.t('unit.bpm')}${I18N.t('unit.perWeek')}` : '—', 'info', 'hr_drift'],
+        [I18N.t('recovery.hardSessions'), I18N.num(R.acts.filter(a => a.aerobicTE >= 4 && a.date > U.addDays(R.ref, -7)).length, 0), 'info', 'training_effect']
       ];
       $('recoveryCards').innerHTML = items.map(([l, v, c, h]) => `<div class="kpi kpi-${c}"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div></div>`).join('');
     },
@@ -3245,7 +3599,7 @@
     /* ---------- Insights ---------- */
     renderInsights(R) {
       const list = (id, arr, cls, icon) => {
-        $(id).innerHTML = arr.map(i => `<li class="insight ${cls}"><span class="ico">${icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || '<li class="muted">None.</li>';
+        $(id).innerHTML = arr.map(i => `<li class="insight ${cls}"><span class="ico">${icon}</span><div><b>${Help.linkify(i.cat)}</b> ${Help.linkify(i.text)}</div></li>`).join('') || `<li class="muted">${U.esc(I18N.t('insights.none'))}</li>`;
       };
       list('list-alerts', R.insights.alerts, 'bad', '⚠');
       list('list-strengths', R.insights.strengths, 'good', '▲');
@@ -3254,36 +3608,42 @@
       $('analysisSections').innerHTML = R.sections.map(s => `
         <div class="card"><h3>${Help.linkify(s.title)}</h3><ul class="plain">${s.items.map(i => `<li>${Help.linkify(i)}</li>`).join('')}</ul></div>`).join('');
       const info = R.parsed;
+      const sources = [...new Set(R.acts.map(a => a.loadSource))].map(s => I18N.loadSourceText(s)).join(', ');
+      const zoneSource = R.acts.some(a => a.zonesEstimated) ? I18N.t('insights.dataZonesEstimated') : I18N.t('insights.dataZonesExport');
       $('dataNotes').innerHTML = `
-        <li>${R.allActs.length} activities parsed${info.skipped ? `, ${info.skipped} rows skipped` : ''}; ${Object.keys(info.map).length} Garmin columns recognised.</li>
-        ${info.unmapped.length ? `<li>Unrecognised columns (kept in raw data): ${U.esc(info.unmapped.join(', '))}</li>` : ''}
-        <li>Load source: ${U.esc([...new Set(R.acts.map(a => a.loadSource))].join(', '))}. HR zones ${R.acts.some(a => a.zonesEstimated) ? 'estimated from avg/max HR' : 'from export'}.</li>
-        ${R.enrichInfo.indoorSpeed ? `<li>Indoor ride distance estimated at ${R.enrichInfo.indoorSpeed.toFixed(1)} km/h.</li>` : ''}`;
+        <li>${U.esc(I18N.t('insights.dataParsed', {
+          activities: I18N.num(R.allActs.length, 0),
+          skipped: info.skipped ? I18N.t('insights.dataSkipped', { count: I18N.num(info.skipped, 0) }) : '',
+          columns: I18N.num(Object.keys(info.map).length, 0)
+        }))}</li>
+        ${info.unmapped.length ? `<li>${U.esc(I18N.t('insights.dataUnmapped', { columns: info.unmapped.join(', ') }))}</li>` : ''}
+        <li>${U.esc(I18N.t('insights.dataLoadSource', { sources, zoneSource }))}</li>
+        ${R.enrichInfo.indoorSpeed ? `<li>${U.esc(I18N.t('insights.dataIndoorSpeed', { speed: U.fmt(R.enrichInfo.indoorSpeed, 1) }))}</li>` : ''}`;
     },
 
     /* ---------- History ---------- */
     historyCols: [
-      { key: 'date', label: 'Date', get: a => a.date, fmt: a => `${U.fmtDate(a.date)} <small class="muted">${pad2(a.date.getHours())}:${pad2(a.date.getMinutes())}</small>` },
-      { key: 'sport', label: 'Sport', get: a => a.sport, fmt: a => UI.sportBadge(a.sport) },
-      { key: 'title', label: 'Title', get: a => a.title, fmt: a => U.esc(a.title) },
-      { key: 'duration', label: 'Time', get: a => a.duration, fmt: a => U.fmtHMS(a.duration) },
-      { key: 'distanceKm', label: 'Dist km', get: a => a.distanceKm, fmt: a => `${U.fmt(a.distanceKm, a.sport === 'swim' ? 2 : 1)}${a.distanceEstimated ? '<sup title="estimated">e</sup>' : ''}` },
-      { key: 'paceSec', label: 'Pace/Speed', help: 'pace', get: a => a.paceSec, fmt: a => UI.paceOf(a) },
-      { key: 'avgHr', label: 'HR avg/max', help: 'avg_hr', get: a => a.avgHr, fmt: a => `${U.fmt(a.avgHr, 0)}<small>/${U.fmt(a.maxHr, 0)}</small>` },
-      { key: 'aerobicTE', label: 'TE aer', help: 'aerobic_te', get: a => a.aerobicTE, fmt: a => U.fmt(a.aerobicTE, 1) },
-      { key: 'anaerobicTE', label: 'TE an', help: 'anaerobic_te', get: a => a.anaerobicTE, fmt: a => U.fmt(a.anaerobicTE, 1) },
-      { key: 'load', label: 'Load', help: 'training_load', get: a => a.load, fmt: a => U.fmt(a.load, 0) },
-      { key: 'intensity', label: 'Intensity', help: 'workout_intensity', get: a => a.IF, fmt: a => `${U.esc(a.intensity)} <small class="muted">${U.fmt(a.IF, 2)}</small>` },
-      { key: 'avgCadence', label: 'Cad', help: 'cadence', get: a => a.avgCadence, fmt: a => U.fmt(a.avgCadence, 0) },
-      { key: 'strideLength', label: 'Stride', help: 'stride_length', get: a => a.strideLength, fmt: a => U.fmt(a.strideLength, 2) },
-      { key: 'gct', label: 'GCT', help: 'gct', get: a => a.gct, fmt: a => U.fmt(a.gct, 0) },
-      { key: 'verticalOscillation', label: 'VO', help: 'vertical_oscillation', get: a => a.verticalOscillation, fmt: a => U.fmt(a.verticalOscillation, 1) },
-      { key: 'verticalRatio', label: 'VR', help: 'vertical_ratio', get: a => a.verticalRatio, fmt: a => U.fmt(a.verticalRatio, 1) },
-      { key: 'gctBalance', label: 'Bal L%', help: 'gct_balance', get: a => a.gctBalance, fmt: a => U.fmt(a.gctBalance, 1) },
-      { key: 'ascent', label: 'Asc m', help: 'elevation_gain', get: a => a.ascent, fmt: a => U.fmt(a.ascent, 0) },
-      { key: 'pc', label: 'PC', help: 'performance_condition', get: a => a.pc, fmt: a => U.signed(a.pc, 0) },
-      { key: 'recoveryH', label: 'Rec h', help: 'recovery_time', get: a => a.recoveryH, fmt: a => U.fmt(a.recoveryH, 0) },
-      { key: 'plan', label: 'Plan', help: 'compliance_score', get: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? w.score : -1; }, fmt: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? `<b style="color:${UI.scoreColor(w.score || 0)}">${U.fmt(w.score, 0)}</b>` : '<small class="muted">—</small>'; } }
+      { key: 'date', labelKey: 'history.colDate', get: a => a.date, fmt: a => `${U.fmtDate(a.date)} <small class="muted">${pad2(a.date.getHours())}:${pad2(a.date.getMinutes())}</small>` },
+      { key: 'sport', labelKey: 'history.colSport', get: a => a.sport, fmt: a => UI.sportBadge(a.sport) },
+      { key: 'title', labelKey: 'history.colTitle', get: a => a.title, fmt: a => U.esc(a.title) },
+      { key: 'duration', labelKey: 'history.colTime', get: a => a.duration, fmt: a => U.fmtHMS(a.duration) },
+      { key: 'distanceKm', labelKey: 'history.colDistance', get: a => a.distanceKm, fmt: a => `${U.fmt(a.distanceKm, a.sport === 'swim' ? 2 : 1)}${a.distanceEstimated ? `<sup title="${U.esc(I18N.t('history.estimatedTitle'))}">${U.esc(I18N.t('misc.estimatedShort'))}</sup>` : ''}` },
+      { key: 'paceSec', labelKey: 'history.colPace', help: 'pace', get: a => a.paceSec, fmt: a => UI.paceOf(a) },
+      { key: 'avgHr', labelKey: 'history.colHr', help: 'avg_hr', get: a => a.avgHr, fmt: a => `${U.fmt(a.avgHr, 0)}<small>/${U.fmt(a.maxHr, 0)}</small>` },
+      { key: 'aerobicTE', labelKey: 'history.colTeAer', help: 'aerobic_te', get: a => a.aerobicTE, fmt: a => U.fmt(a.aerobicTE, 1) },
+      { key: 'anaerobicTE', labelKey: 'history.colTeAn', help: 'anaerobic_te', get: a => a.anaerobicTE, fmt: a => U.fmt(a.anaerobicTE, 1) },
+      { key: 'load', labelKey: 'history.colLoad', help: 'training_load', get: a => a.load, fmt: a => U.fmt(a.load, 0) },
+      { key: 'intensity', labelKey: 'history.colIntensity', help: 'workout_intensity', get: a => a.IF, fmt: a => `${U.esc(I18N.intensityLabel(a.intensity))} <small class="muted">${U.fmt(a.IF, 2)}</small>` },
+      { key: 'avgCadence', labelKey: 'history.colCad', help: 'cadence', get: a => a.avgCadence, fmt: a => U.fmt(a.avgCadence, 0) },
+      { key: 'strideLength', labelKey: 'history.colStride', help: 'stride_length', get: a => a.strideLength, fmt: a => U.fmt(a.strideLength, 2) },
+      { key: 'gct', labelKey: 'history.colGct', help: 'gct', get: a => a.gct, fmt: a => U.fmt(a.gct, 0) },
+      { key: 'verticalOscillation', labelKey: 'history.colVo', help: 'vertical_oscillation', get: a => a.verticalOscillation, fmt: a => U.fmt(a.verticalOscillation, 1) },
+      { key: 'verticalRatio', labelKey: 'history.colVr', help: 'vertical_ratio', get: a => a.verticalRatio, fmt: a => U.fmt(a.verticalRatio, 1) },
+      { key: 'gctBalance', labelKey: 'history.colBalance', help: 'gct_balance', get: a => a.gctBalance, fmt: a => U.fmt(a.gctBalance, 1) },
+      { key: 'ascent', labelKey: 'history.colAscent', help: 'elevation_gain', get: a => a.ascent, fmt: a => U.fmt(a.ascent, 0) },
+      { key: 'pc', labelKey: 'history.colPc', help: 'performance_condition', get: a => a.pc, fmt: a => U.signed(a.pc, 0) },
+      { key: 'recoveryH', labelKey: 'history.colRecovery', help: 'recovery_time', get: a => a.recoveryH, fmt: a => U.fmt(a.recoveryH, 0) },
+      { key: 'plan', labelKey: 'history.colPlan', help: 'compliance_score', get: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? w.score : -1; }, fmt: a => { const w = UI.state.result.workouts.byAct[a.id]; return w ? `<b style="color:${UI.scoreColor(w.score || 0)}">${U.fmt(w.score, 0)}</b>` : '<small class="muted">—</small>'; } }
     ],
     renderHistory() {
       const R = this.state.result;
@@ -3299,7 +3659,7 @@
           if (y == null) return -1;
           return (x > y ? 1 : x < y ? -1 : 0) * dir;
         });
-      $('histHead').innerHTML = `<tr>${this.historyCols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(c.label)}${c.help ? Help.icon(c.help) : ''}</th>`).join('')}</tr>`;
+      $('histHead').innerHTML = `<tr>${this.historyCols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(I18N.t(c.labelKey))}${c.help ? Help.icon(c.help) : ''}</th>`).join('')}</tr>`;
       $('histHead').querySelectorAll('th').forEach(th => th.addEventListener('click', e => {
         if (e.target.closest('.info-icon')) return;
         const k = th.dataset.key;
@@ -3307,15 +3667,15 @@
         this.renderHistory();
       }));
       $('histBody').innerHTML = rows.map(a => `<tr>${this.historyCols.map(c => `<td>${c.fmt(a)}</td>`).join('')}</tr>`).join('') ||
-        `<tr><td colspan="${this.historyCols.length}" class="muted">No activities.</td></tr>`;
-      $('histCount').textContent = `${rows.length} activities`;
+        `<tr><td colspan="${this.historyCols.length}" class="muted">${U.esc(I18N.t('history.noActivities'))}</td></tr>`;
+      $('histCount').textContent = I18N.plural(rows.length, 'history.activityCount', { count: I18N.num(rows.length, 0) });
     }
   };
 
   /* =====================================================================
    * Exports / bootstrap
    * ===================================================================== */
-  const API = { CONFIG, U, CSV, Garmin, Plan, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, Help, PlanView };
+  const API = { CONFIG, U, CSV, Garmin, Plan, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, I18N, Help, PlanView };
   global.AthleteAnalyzer = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof document !== 'undefined') {

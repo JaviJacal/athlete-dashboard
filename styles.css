@@ -85,6 +85,12 @@ code { background: var(--card-2); padding: 1px 6px; border-radius: 6px; }
 .btn.ghost { background: transparent; }
 
 .select-wrap { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .82rem; }
+.lang-wrap {
+  padding: .18rem .25rem .18rem .55rem;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: rgba(15, 23, 42, 0.45);
+}
+.lang-wrap select { padding: .3rem .45rem; }
 select, input[type="search"] {
   font: inherit; color: var(--text); background: var(--card-2);
   border: 1px solid var(--border); border-radius: 8px; padding: .4rem .6rem;
@@ -239,7 +245,8 @@ ul.plain li { margin: .3rem 0; }
 .table.history th.desc::after { content: " ▼"; }
 .sport-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: .4rem; }
 .key { color: var(--warn); }
-.filters { display: flex; gap: .5rem; flex-wrap: wrap; }
+.filters { display: flex; gap: .5rem; flex-wrap: wrap; min-width: 0; }
+.filters select { min-width: 0; max-width: 100%; }
 
 /* ---------- Knowledge Center: help icons, smart terms, tooltip, modal, guide ---------- */
 .info-icon {
@@ -461,6 +468,8 @@ a.goal-chip:hover { background: color-mix(in srgb, var(--c) 40%, transparent); c
   .topbar { padding: .7rem 1rem; flex-direction: column; align-items: stretch; }
   main { padding: 1rem; }
   .tabs { padding: .4rem 1rem 0; }
+  .filters { width: 100%; }
+  .filters select { flex: 1 1 100%; }
   .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
   .span-2 { grid-column: auto; }
   .gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }

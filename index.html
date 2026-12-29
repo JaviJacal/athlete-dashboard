@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
   <script src="metrics_reference.js" defer></script>
+  <script src="metrics_reference_es.js" defer></script>
+  <script src="locales.js" defer></script>
+  <script src="plan_i18n_es.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -15,97 +18,104 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">◆</div>
       <div>
-        <h1 id="athleteName">Athlete Performance Analyzer</h1>
-        <p id="refDate" class="muted">Garmin data × personalised training plan</p>
+        <h1 id="athleteName" data-i18n="app.title">Athlete Performance Analyzer</h1>
+        <p id="refDate" class="muted" data-i18n="app.subtitle">Garmin data × personalised training plan</p>
       </div>
     </div>
     <div class="top-actions">
-      <a class="btn ghost plan-interface-link" href="?view=plan">Plan-only interface</a>
-      <a class="btn ghost analysis-interface-link" href="?view=analysis">Garmin analysis</a>
-      <label id="windowWrap" class="select-wrap" hidden>
-        <span>Window</span>
-        <select id="windowSelect">
-          <option value="14">14 days</option>
-          <option value="28">28 days</option>
-          <option value="42" selected>42 days</option>
-          <option value="90">90 days</option>
-          <option value="0">All</option>
+      <label class="select-wrap lang-wrap" for="langSelect">
+        <span data-i18n="nav.language">Language</span>
+        <select id="langSelect" data-i18n-aria-label="nav.language" aria-label="Language">
+          <option value="en" data-i18n="nav.langEn">English</option>
+          <option value="es" data-i18n="nav.langEs">Español</option>
         </select>
       </label>
-      <button id="btnPlan" class="btn ghost" hidden title="Your season plan explained">🗓 Training Plan</button>
-      <button id="btnGuide" class="btn ghost" title="Explanations of every metric, chart and training concept">📘 Athlete Guide</button>
-      <button id="btnFiles" class="btn ghost" hidden>Files</button>
-      <button id="btnPrint" class="btn ghost" hidden>Print / PDF</button>
+      <a class="btn ghost plan-interface-link" href="?view=plan" data-i18n="nav.planOnly">Plan-only interface</a>
+      <a class="btn ghost analysis-interface-link" href="?view=analysis" data-i18n="nav.garminAnalysis">Garmin analysis</a>
+      <label id="windowWrap" class="select-wrap" hidden>
+        <span data-i18n="nav.window">Window</span>
+        <select id="windowSelect">
+          <option value="14" data-i18n="nav.window14">14 days</option>
+          <option value="28" data-i18n="nav.window28">28 days</option>
+          <option value="42" selected data-i18n="nav.window42">42 days</option>
+          <option value="90" data-i18n="nav.window90">90 days</option>
+          <option value="0" data-i18n="nav.windowAll">All</option>
+        </select>
+      </label>
+      <button id="btnPlan" class="btn ghost" hidden title="Your season plan explained" data-i18n="nav.trainingPlan" data-i18n-title="nav.trainingPlanTitle">🗓 Training Plan</button>
+      <button id="btnGuide" class="btn ghost" title="Explanations of every metric, chart and training concept" data-i18n="nav.athleteGuide" data-i18n-title="nav.athleteGuideTitle">📘 Athlete Guide</button>
+      <button id="btnFiles" class="btn ghost" hidden data-i18n="nav.files">Files</button>
+      <button id="btnPrint" class="btn ghost" hidden data-i18n="nav.print">Print / PDF</button>
     </div>
   </header>
 
   <!-- Upload -->
   <section id="uploadPanel" class="upload-panel">
     <div class="upload-grid">
-      <div id="dropCsv" class="dropzone" tabindex="0" role="button" aria-label="Upload Garmin CSV">
+      <div id="dropCsv" class="dropzone" tabindex="0" role="button" aria-label="Upload Garmin CSV" data-i18n-aria-label="upload.csvAria">
         <div class="dz-icon">⇪</div>
-        <h2>Garmin Connect CSV</h2>
-        <p class="muted">Activities → Export CSV. Spanish, English and other language headers supported.</p>
-        <p id="csvStatus" class="dz-status">Drop file or click to browse</p>
+        <h2 data-i18n="upload.csvTitle">Garmin Connect CSV</h2>
+        <p class="muted" data-i18n="upload.csvDesc">Activities → Export CSV. Spanish, English and other language headers supported.</p>
+        <p id="csvStatus" class="dz-status" data-i18n="upload.dropOrClick">Drop file or click to browse</p>
         <input id="fileCsv" type="file" accept=".csv,text/csv" hidden>
       </div>
-      <div id="dropPlan" class="dropzone" tabindex="0" role="button" aria-label="Upload training plan JSON">
+      <div id="dropPlan" class="dropzone" tabindex="0" role="button" aria-label="Upload training plan JSON" data-i18n-aria-label="upload.planAria">
         <div class="dz-icon">☰</div>
-        <h2>Training plan (JSON)</h2>
-        <p class="muted">Optional. Season phases, weekly targets, planned workouts and target metrics.</p>
-        <p id="planStatus" class="dz-status">Drop file or click to browse</p>
+        <h2 data-i18n="upload.planTitle">Training plan (JSON)</h2>
+        <p class="muted" data-i18n="upload.planDesc">Optional. Season phases, weekly targets, planned workouts and target metrics.</p>
+        <p id="planStatus" class="dz-status" data-i18n="upload.dropOrClick">Drop file or click to browse</p>
         <input id="filePlan" type="file" accept=".json,application/json" hidden>
       </div>
     </div>
     <div class="upload-actions">
-      <button id="btnAnalyze" class="btn primary" disabled>Analyze performance</button>
-      <p class="muted small">All processing happens locally in your browser — no data leaves your device.</p>
+      <button id="btnAnalyze" class="btn primary" disabled data-i18n="upload.analyze">Analyze performance</button>
+      <p class="muted small" data-i18n="upload.localNote">All processing happens locally in your browser — no data leaves your device.</p>
     </div>
     <p id="uploadError" class="error" role="alert" hidden></p>
   </section>
 
   <nav id="tabs" class="tabs" hidden>
-    <button class="tab active" data-tab="overview">Overview</button>
-    <button class="tab" data-tab="season">🗓 Training Plan</button>
-    <button class="tab" data-tab="readiness">Readiness</button>
-    <button class="tab" data-tab="plan">Plan vs Actual</button>
-    <button class="tab" data-tab="load">Training Load</button>
-    <button class="tab" data-tab="heart">Heart Rate</button>
-    <button class="tab" data-tab="running">Running</button>
-    <button class="tab" data-tab="recovery">Recovery</button>
-    <button class="tab" data-tab="insights">Insights</button>
-    <button class="tab" data-tab="history">History</button>
-    <button class="tab" data-tab="guide">📘 Athlete Guide</button>
+    <button class="tab active" data-tab="overview" data-i18n="tab.overview">Overview</button>
+    <button class="tab" data-tab="season" data-i18n="tab.season">🗓 Training Plan</button>
+    <button class="tab" data-tab="readiness" data-i18n="tab.readiness">Readiness</button>
+    <button class="tab" data-tab="plan" data-i18n="tab.plan">Plan vs Actual</button>
+    <button class="tab" data-tab="load" data-i18n="tab.load">Training Load</button>
+    <button class="tab" data-tab="heart" data-i18n="tab.heart">Heart Rate</button>
+    <button class="tab" data-tab="running" data-i18n="tab.running">Running</button>
+    <button class="tab" data-tab="recovery" data-i18n="tab.recovery">Recovery</button>
+    <button class="tab" data-tab="insights" data-i18n="tab.insights">Insights</button>
+    <button class="tab" data-tab="history" data-i18n="tab.history">History</button>
+    <button class="tab" data-tab="guide" data-i18n="tab.guide">📘 Athlete Guide</button>
   </nav>
 
   <main id="dashboard" hidden>
-    <section id="kpiGrid" class="kpi-grid" aria-label="Key performance indicators"></section>
+    <section id="kpiGrid" class="kpi-grid" aria-label="Key performance indicators" data-i18n-aria-label="overview.kpiAria"></section>
 
     <!-- OVERVIEW -->
     <section class="tab-panel active" data-tab="overview">
       <div class="grid grid-3">
         <div class="card">
-          <h3>Plan compliance</h3>
+          <h3 data-i18n="overview.planCompliance">Plan compliance</h3>
           <div class="gauge"><div class="gauge-box"><canvas id="g-compliance"></canvas></div><div id="gv-compliance" class="gauge-value">—</div></div>
           <div id="complianceBreakdown" class="bars"></div>
         </div>
         <div class="card">
-          <h3>Readiness to train</h3>
+          <h3 data-i18n="overview.readinessToTrain">Readiness to train</h3>
           <div class="gauge"><div class="gauge-box"><canvas id="g-readiness-ov"></canvas></div><div id="gv-readiness-ov" class="gauge-value">—</div></div>
           <div id="readinessSummary"></div>
         </div>
         <div class="card">
-          <h3>Sport distribution <small class="muted">(hours)</small></h3>
+          <h3><span data-i18n="overview.sportDist">Sport distribution</span> <small class="muted" data-i18n="overview.hoursParen">(hours)</small></h3>
           <div class="chart-box"><canvas id="ch-sport"></canvas></div>
         </div>
       </div>
       <div class="grid grid-2">
         <div class="card">
-          <h3>Weekly hours — planned vs actual <small class="muted">(* = week in progress, prorated)</small></h3>
+          <h3><span data-i18n="overview.weeklyHours">Weekly hours — planned vs actual</span> <small class="muted" data-i18n="overview.weeklyHoursNote">(* = week in progress, prorated)</small></h3>
           <div class="chart-box"><canvas id="ch-weekHoursOv"></canvas></div>
         </div>
         <div class="card">
-          <h3>Key insights</h3>
+          <h3 data-i18n="overview.keyInsights">Key insights</h3>
           <ul id="topInsights" class="insights"></ul>
         </div>
       </div>
@@ -114,22 +124,22 @@
     <!-- READINESS -->
     <section class="tab-panel" data-tab="readiness">
       <div class="gauges">
-        <div class="card gauge-card"><h4>Readiness</h4><div class="gauge"><div class="gauge-box"><canvas id="g-readiness"></canvas></div><div id="gv-readiness" class="gauge-value">—</div></div><div id="gt-readiness" class="gauge-trend"></div></div>
-        <div class="card gauge-card"><h4>Fitness</h4><div class="gauge"><div class="gauge-box"><canvas id="g-fitness"></canvas></div><div id="gv-fitness" class="gauge-value">—</div></div><div id="gt-fitness" class="gauge-trend"></div></div>
-        <div class="card gauge-card"><h4>Fatigue</h4><div class="gauge"><div class="gauge-box"><canvas id="g-fatigue"></canvas></div><div id="gv-fatigue" class="gauge-value">—</div></div><div id="gt-fatigue" class="gauge-trend"></div></div>
-        <div class="card gauge-card"><h4>Recovery</h4><div class="gauge"><div class="gauge-box"><canvas id="g-recovery"></canvas></div><div id="gv-recovery" class="gauge-value">—</div></div><div id="gt-recovery" class="gauge-trend"></div></div>
-        <div class="card gauge-card"><h4>Overtraining risk</h4><div class="gauge"><div class="gauge-box"><canvas id="g-risk"></canvas></div><div id="gv-risk" class="gauge-value">—</div></div><div id="gt-risk" class="gauge-trend"></div></div>
+        <div class="card gauge-card"><h4 data-i18n="readiness.title">Readiness</h4><div class="gauge"><div class="gauge-box"><canvas id="g-readiness"></canvas></div><div id="gv-readiness" class="gauge-value">—</div></div><div id="gt-readiness" class="gauge-trend"></div></div>
+        <div class="card gauge-card"><h4 data-i18n="readiness.fitness">Fitness</h4><div class="gauge"><div class="gauge-box"><canvas id="g-fitness"></canvas></div><div id="gv-fitness" class="gauge-value">—</div></div><div id="gt-fitness" class="gauge-trend"></div></div>
+        <div class="card gauge-card"><h4 data-i18n="readiness.fatigue">Fatigue</h4><div class="gauge"><div class="gauge-box"><canvas id="g-fatigue"></canvas></div><div id="gv-fatigue" class="gauge-value">—</div></div><div id="gt-fatigue" class="gauge-trend"></div></div>
+        <div class="card gauge-card"><h4 data-i18n="readiness.recovery">Recovery</h4><div class="gauge"><div class="gauge-box"><canvas id="g-recovery"></canvas></div><div id="gv-recovery" class="gauge-value">—</div></div><div id="gt-recovery" class="gauge-trend"></div></div>
+        <div class="card gauge-card"><h4 data-i18n="readiness.overtrainingRisk">Overtraining risk</h4><div class="gauge"><div class="gauge-box"><canvas id="g-risk"></canvas></div><div id="gv-risk" class="gauge-value">—</div></div><div id="gt-risk" class="gauge-trend"></div></div>
       </div>
       <div class="card advice" id="readinessAdvice"></div>
       <div class="grid grid-2">
-        <div class="card"><h3>Athlete profile radar</h3><div class="chart-box tall"><canvas id="ch-radar"></canvas></div></div>
-        <div class="card"><h3>Readiness trend (56 days)</h3><div class="chart-box tall"><canvas id="ch-readinessTrend"></canvas></div></div>
+        <div class="card"><h3 data-i18n="readiness.profileRadar">Athlete profile radar</h3><div class="chart-box tall"><canvas id="ch-radar"></canvas></div></div>
+        <div class="card"><h3 data-i18n="readiness.trend56">Readiness trend (56 days)</h3><div class="chart-box tall"><canvas id="ch-readinessTrend"></canvas></div></div>
       </div>
       <div class="card">
-        <h3>Trend indicators <small class="muted">(linear regression, last 42 days)</small></h3>
+        <h3><span data-i18n="readiness.trendIndicators">Trend indicators</span> <small class="muted" data-i18n="readiness.trendNote">(linear regression, last 42 days)</small></h3>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Metric</th><th>Recent</th><th>Change</th><th>Direction</th><th>n</th></tr></thead>
+            <thead><tr><th data-i18n="readiness.tableMetric">Metric</th><th data-i18n="readiness.tableRecent">Recent</th><th data-i18n="readiness.tableChange">Change</th><th data-i18n="readiness.tableDirection">Direction</th><th data-i18n="readiness.tableN">n</th></tr></thead>
             <tbody id="trendTable"></tbody>
           </table>
         </div>
@@ -139,54 +149,54 @@
     <!-- PLAN VS ACTUAL -->
     <section class="tab-panel" data-tab="plan">
       <div id="planEmpty" class="card empty-state" hidden>
-        <h3>No training plan loaded</h3>
-        <p class="muted">Upload a training plan JSON (see <code>training_plan.json</code> and README) to compare planned vs actual execution.</p>
+        <h3 data-i18n="plan.noPlanTitle">No training plan loaded</h3>
+        <p class="muted" data-i18n-html="plan.noPlanDesc">Upload a training plan JSON (see <code>training_plan.json</code> and README) to compare planned vs actual execution.</p>
       </div>
       <div class="card">
-        <h3>Target metrics</h3>
+        <h3 data-i18n="plan.targetMetrics">Target metrics</h3>
         <div id="targetCards" class="target-grid"></div>
       </div>
       <div id="planContent">
         <div class="card">
-          <h3>Weekly compliance <small class="muted">(actual / planned)</small></h3>
+          <h3><span data-i18n="plan.weeklyCompliance">Weekly compliance</span> <small class="muted" data-i18n="plan.actualSlashPlanned">(actual / planned)</small></h3>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Week</th><th data-help-icon="base_phase">Phase</th><th>Start</th><th data-help-icon="compliance_score">Status</th><th data-help-icon="training_volume">Hours</th><th data-help-icon="swim_efficiency">Swim km</th><th data-help-icon="long_session">Bike km</th><th data-help-icon="long_session">Run km</th><th data-help-icon="training_load">Load</th><th data-help-icon="intensity_distribution">Z1–Z2 %</th><th data-help-icon="compliance_score">Score</th></tr></thead>
+              <thead><tr><th data-i18n="plan.colWeek">Week</th><th data-help-icon="base_phase" data-i18n="plan.colPhase">Phase</th><th data-i18n="plan.colStart">Start</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colHours">Hours</th><th data-help-icon="swim_efficiency" data-i18n="plan.colSwimKm">Swim km</th><th data-help-icon="long_session" data-i18n="plan.colBikeKm">Bike km</th><th data-help-icon="long_session" data-i18n="plan.colRunKm">Run km</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="intensity_distribution" data-i18n="plan.colZ12">Z1–Z2 %</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
               <tbody id="weekTable"></tbody>
             </table>
           </div>
         </div>
         <div class="grid grid-2">
-          <div class="card"><h3>Duration — planned vs actual</h3><div class="chart-box"><canvas id="ch-hours"></canvas></div></div>
-          <div class="card"><h3>Distance by sport — planned vs actual</h3><div class="chart-box"><canvas id="ch-distance"></canvas></div></div>
-          <div class="card"><h3>Training load — planned vs actual</h3><div class="chart-box"><canvas id="ch-loadCmp"></canvas></div></div>
-          <div class="card"><h3>Elevation — planned vs actual</h3><div class="chart-box"><canvas id="ch-elevCmp"></canvas></div></div>
-          <div class="card"><h3>Run pace — planned range vs actual</h3><div class="chart-box"><canvas id="ch-paceCmp"></canvas></div></div>
-          <div class="card"><h3>HR zones — planned vs actual</h3><div class="chart-box"><canvas id="ch-zoneCmp"></canvas></div></div>
-          <div class="card"><h3>Cadence — planned range vs actual</h3><div class="chart-box"><canvas id="ch-cadenceCmp"></canvas></div></div>
-          <div class="card"><h3>Recovery metrics — planned vs actual</h3><div class="chart-box"><canvas id="ch-recoveryCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartDuration">Duration — planned vs actual</h3><div class="chart-box"><canvas id="ch-hours"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartDistance">Distance by sport — planned vs actual</h3><div class="chart-box"><canvas id="ch-distance"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartLoad">Training load — planned vs actual</h3><div class="chart-box"><canvas id="ch-loadCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartElevation">Elevation — planned vs actual</h3><div class="chart-box"><canvas id="ch-elevCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartPace">Run pace — planned range vs actual</h3><div class="chart-box"><canvas id="ch-paceCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartZones">HR zones — planned vs actual</h3><div class="chart-box"><canvas id="ch-zoneCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartCadence">Cadence — planned range vs actual</h3><div class="chart-box"><canvas id="ch-cadenceCmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="plan.chartRecovery">Recovery metrics — planned vs actual</h3><div class="chart-box"><canvas id="ch-recoveryCmp"></canvas></div></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h3>Planned workouts vs execution</h3>
+            <h3 data-i18n="plan.plannedVsExecution">Planned workouts vs execution</h3>
             <label class="select-wrap">
-              <span>Metric</span>
+              <span data-i18n="plan.metricLabel">Metric</span>
               <select id="workoutMetric">
-                <option value="duration">Duration</option>
-                <option value="distance">Distance</option>
-                <option value="pace">Pace</option>
-                <option value="hr">Heart rate</option>
-                <option value="load">Training load</option>
-                <option value="cadence">Cadence</option>
-                <option value="elevation">Elevation</option>
-                <option value="recovery">Recovery time</option>
+                <option value="duration" data-i18n="plan.metricDuration">Duration</option>
+                <option value="distance" data-i18n="plan.metricDistance">Distance</option>
+                <option value="pace" data-i18n="plan.metricPace">Pace</option>
+                <option value="hr" data-i18n="plan.metricHr">Heart rate</option>
+                <option value="load" data-i18n="plan.metricLoad">Training load</option>
+                <option value="cadence" data-i18n="plan.metricCadence">Cadence</option>
+                <option value="elevation" data-i18n="plan.metricElevation">Elevation</option>
+                <option value="recovery" data-i18n="plan.metricRecovery">Recovery time</option>
               </select>
             </label>
           </div>
           <div class="chart-box tall"><canvas id="ch-workoutCmp"></canvas></div>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th>Date</th><th>Sport</th><th data-help-icon="key_session">Workout</th><th data-help-icon="compliance_score">Status</th><th data-help-icon="training_volume">Min</th><th>Km</th><th data-help-icon="pace">Pace/Speed</th><th data-help-icon="hr_zones">HR</th><th data-help-icon="training_load">Load</th><th data-help-icon="compliance_score">Score</th></tr></thead>
+              <thead><tr><th data-i18n="plan.colDate">Date</th><th data-i18n="plan.colSport">Sport</th><th data-help-icon="key_session" data-i18n="plan.colWorkout">Workout</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colMin">Min</th><th data-i18n="plan.colKm">Km</th><th data-help-icon="pace" data-i18n="plan.colPaceSpeed">Pace/Speed</th><th data-help-icon="hr_zones" data-i18n="plan.colHr">HR</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
               <tbody id="workoutTable"></tbody>
             </table>
           </div>
@@ -197,84 +207,84 @@
 
     <!-- LOAD -->
     <section class="tab-panel" data-tab="load">
-      <div class="card"><h3>Training load progression — fitness, fatigue & form</h3><div class="chart-box tall"><canvas id="ch-load"></canvas></div></div>
+      <div class="card"><h3 data-i18n="load.progression">Training load progression — fitness, fatigue &amp; form</h3><div class="chart-box tall"><canvas id="ch-load"></canvas></div></div>
       <div class="grid grid-2">
-        <div class="card"><h3>Acute:chronic workload ratio</h3><div class="chart-box"><canvas id="ch-acwr"></canvas></div></div>
-        <div class="card"><h3>Monotony & strain (Foster)</h3><div class="chart-box"><canvas id="ch-monotony"></canvas></div></div>
-        <div class="card"><h3>Aerobic Training Effect distribution</h3><div class="chart-box"><canvas id="ch-te"></canvas></div></div>
-        <div class="card"><h3>Workout intensity (hours)</h3><div class="chart-box"><canvas id="ch-intensity"></canvas></div></div>
+        <div class="card"><h3 data-i18n="load.acwr">Acute:chronic workload ratio</h3><div class="chart-box"><canvas id="ch-acwr"></canvas></div></div>
+        <div class="card"><h3 data-i18n="load.monotony">Monotony &amp; strain (Foster)</h3><div class="chart-box"><canvas id="ch-monotony"></canvas></div></div>
+        <div class="card"><h3 data-i18n="load.aerobicTe">Aerobic Training Effect distribution</h3><div class="chart-box"><canvas id="ch-te"></canvas></div></div>
+        <div class="card"><h3 data-i18n="load.intensity">Workout intensity (hours)</h3><div class="chart-box"><canvas id="ch-intensity"></canvas></div></div>
       </div>
     </section>
 
     <!-- HEART -->
     <section class="tab-panel" data-tab="heart">
       <div class="grid grid-3">
-        <div class="card"><h3>Time in HR zones</h3><div class="chart-box"><canvas id="ch-zones"></canvas></div></div>
-        <div class="card span-2"><h3>Weekly HR zone distribution</h3><div class="chart-box"><canvas id="ch-zonesWeekly"></canvas></div></div>
+        <div class="card"><h3 data-i18n="heart.timeInZones">Time in HR zones</h3><div class="chart-box"><canvas id="ch-zones"></canvas></div></div>
+        <div class="card span-2"><h3 data-i18n="heart.weeklyZones">Weekly HR zone distribution</h3><div class="chart-box"><canvas id="ch-zonesWeekly"></canvas></div></div>
       </div>
       <div class="grid grid-3">
-        <div class="card"><h3>HR profile</h3><ul id="hrSummary" class="mini-stats col"></ul></div>
-        <div class="card"><h3>Running efficiency factor</h3><div class="chart-box"><canvas id="ch-ef"></canvas></div></div>
-        <div class="card"><h3>HR vs pace</h3><div class="chart-box"><canvas id="ch-hrPace"></canvas></div></div>
+        <div class="card"><h3 data-i18n="heart.profile">HR profile</h3><ul id="hrSummary" class="mini-stats col"></ul></div>
+        <div class="card"><h3 data-i18n="heart.ef">Running efficiency factor</h3><div class="chart-box"><canvas id="ch-ef"></canvas></div></div>
+        <div class="card"><h3 data-i18n="heart.hrVsPace">HR vs pace</h3><div class="chart-box"><canvas id="ch-hrPace"></canvas></div></div>
       </div>
     </section>
 
     <!-- RUNNING -->
     <section class="tab-panel" data-tab="running">
-      <div class="card"><h3>Pace evolution</h3><div class="chart-box tall"><canvas id="ch-pace"></canvas></div></div>
+      <div class="card"><h3 data-i18n="running.paceEvolution">Pace evolution</h3><div class="chart-box tall"><canvas id="ch-pace"></canvas></div></div>
       <div class="grid grid-2">
-        <div class="card"><h3>Performance condition</h3><div class="chart-box"><canvas id="ch-pc"></canvas></div></div>
-        <div class="card"><h3>VO2max evolution</h3><div class="chart-box"><canvas id="ch-vo2"></canvas></div></div>
+        <div class="card"><h3 data-i18n="running.performanceCondition">Performance condition</h3><div class="chart-box"><canvas id="ch-pc"></canvas></div></div>
+        <div class="card"><h3 data-i18n="running.vo2Evolution">VO2max evolution</h3><div class="chart-box"><canvas id="ch-vo2"></canvas></div></div>
       </div>
       <div class="card">
-        <h3>Running economy scorecard <small class="muted">(duration-weighted, last 28 days)</small></h3>
+        <h3><span data-i18n="running.economyScorecard">Running economy scorecard</span> <small class="muted" data-i18n="running.economyNote">(duration-weighted, last 28 days)</small></h3>
         <div id="economyCards" class="eco-grid"></div>
       </div>
       <div class="grid grid-3">
-        <div class="card"><h4>Cadence</h4><div class="chart-box small"><canvas id="ch-dyn-avgCadence"></canvas></div></div>
-        <div class="card"><h4>Stride length</h4><div class="chart-box small"><canvas id="ch-dyn-strideLength"></canvas></div></div>
-        <div class="card"><h4>Ground contact time</h4><div class="chart-box small"><canvas id="ch-dyn-gct"></canvas></div></div>
-        <div class="card"><h4>Vertical oscillation</h4><div class="chart-box small"><canvas id="ch-dyn-verticalOscillation"></canvas></div></div>
-        <div class="card"><h4>Vertical ratio</h4><div class="chart-box small"><canvas id="ch-dyn-verticalRatio"></canvas></div></div>
-        <div class="card"><h4>GCT balance</h4><div class="chart-box small"><canvas id="ch-dyn-gctBalance"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.cadence">Cadence</h4><div class="chart-box small"><canvas id="ch-dyn-avgCadence"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.strideLength">Stride length</h4><div class="chart-box small"><canvas id="ch-dyn-strideLength"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.gct">Ground contact time</h4><div class="chart-box small"><canvas id="ch-dyn-gct"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.verticalOscillation">Vertical oscillation</h4><div class="chart-box small"><canvas id="ch-dyn-verticalOscillation"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.verticalRatio">Vertical ratio</h4><div class="chart-box small"><canvas id="ch-dyn-verticalRatio"></canvas></div></div>
+        <div class="card"><h4 data-i18n="running.gctBalance">GCT balance</h4><div class="chart-box small"><canvas id="ch-dyn-gctBalance"></canvas></div></div>
       </div>
     </section>
 
     <!-- RECOVERY -->
     <section class="tab-panel" data-tab="recovery">
       <div id="recoveryCards" class="kpi-grid compact"></div>
-      <div class="card"><h3>Recovery timeline</h3><div class="chart-box tall"><canvas id="ch-recTimeline"></canvas></div></div>
-      <div class="card"><h3>Recovery time per activity</h3><div class="chart-box"><canvas id="ch-recActivity"></canvas></div></div>
+      <div class="card"><h3 data-i18n="recovery.timeline">Recovery timeline</h3><div class="chart-box tall"><canvas id="ch-recTimeline"></canvas></div></div>
+      <div class="card"><h3 data-i18n="recovery.perActivity">Recovery time per activity</h3><div class="chart-box"><canvas id="ch-recActivity"></canvas></div></div>
     </section>
 
     <!-- INSIGHTS -->
     <section class="tab-panel" data-tab="insights">
       <div class="grid grid-2">
-        <div class="card"><h3>Alerts</h3><ul id="list-alerts" class="insights"></ul></div>
-        <div class="card"><h3>Recommendations</h3><ul id="list-recs" class="insights"></ul></div>
-        <div class="card"><h3>Strengths</h3><ul id="list-strengths" class="insights"></ul></div>
-        <div class="card"><h3>Weaknesses</h3><ul id="list-weaknesses" class="insights"></ul></div>
+        <div class="card"><h3 data-i18n="insights.alerts">Alerts</h3><ul id="list-alerts" class="insights"></ul></div>
+        <div class="card"><h3 data-i18n="insights.recommendations">Recommendations</h3><ul id="list-recs" class="insights"></ul></div>
+        <div class="card"><h3 data-i18n="insights.strengths">Strengths</h3><ul id="list-strengths" class="insights"></ul></div>
+        <div class="card"><h3 data-i18n="insights.weaknesses">Weaknesses</h3><ul id="list-weaknesses" class="insights"></ul></div>
       </div>
       <div id="analysisSections" class="grid grid-2"></div>
-      <div class="card"><h3>Data notes</h3><ul id="dataNotes" class="plain small"></ul></div>
+      <div class="card"><h3 data-i18n="insights.dataNotes">Data notes</h3><ul id="dataNotes" class="plain small"></ul></div>
     </section>
 
     <!-- HISTORY -->
     <section class="tab-panel" data-tab="history">
       <div class="card">
         <div class="card-head">
-          <h3>Workout history <small id="histCount" class="muted"></small></h3>
+          <h3><span data-i18n="history.title">Workout history</span> <small id="histCount" class="muted"></small></h3>
           <div class="filters">
-            <select id="histSport" aria-label="Filter by sport">
-              <option value="all">All sports</option>
-              <option value="run">Run</option>
-              <option value="bike">Bike</option>
-              <option value="swim">Swim</option>
-              <option value="strength">Strength</option>
-              <option value="hike">Hike/Walk</option>
-              <option value="other">Other</option>
+            <select id="histSport" aria-label="Filter by sport" data-i18n-aria-label="history.filterBySport">
+              <option value="all" data-i18n="history.allSports">All sports</option>
+              <option value="run" data-i18n="history.sport.run">Run</option>
+              <option value="bike" data-i18n="history.sport.bike">Bike</option>
+              <option value="swim" data-i18n="history.sport.swim">Swim</option>
+              <option value="strength" data-i18n="history.sport.strength">Strength</option>
+              <option value="hike" data-i18n="history.sport.hike">Hike/Walk</option>
+              <option value="other" data-i18n="history.sport.other">Other</option>
             </select>
-            <input id="histSearch" type="search" placeholder="Search title…" aria-label="Search activities">
+            <input id="histSearch" type="search" placeholder="Search title…" aria-label="Search activities" data-i18n-placeholder="history.searchPlaceholder" data-i18n-aria-label="history.searchAria">
           </div>
         </div>
         <div class="table-wrap">
@@ -288,53 +298,53 @@
     <!-- TRAINING PLAN (virtual coach) -->
     <section class="tab-panel" data-tab="season">
       <div id="planViewEmpty" class="card empty-state">
-        <h3>No training plan loaded</h3>
-        <p class="muted">Upload your <code>training_plan.json</code> on the start screen (button "Files") to see your season, phases and workouts explained.</p>
+        <h3 data-i18n="planView.emptyTitle">No training plan loaded</h3>
+        <p class="muted" data-i18n-html="planView.emptyDesc">Upload your <code>training_plan.json</code> on the start screen (button "Files") to see your season, phases and workouts explained.</p>
       </div>
       <div id="planView" hidden>
         <div id="pvHeader" class="grid grid-3"></div>
         <div class="card coach-card">
-          <h3>🧭 Your coach's answers</h3>
+          <h3 data-i18n="planView.coachAnswers">🧭 Your coach's answers</h3>
           <dl id="pvCoach" class="coach-qa"></dl>
         </div>
         <div id="pvSummary" class="kpi-grid"></div>
         <div class="card">
-          <h3>🗺 Your journey to race day <small class="muted">— click a phase or a week</small></h3>
+          <h3><span data-i18n="planView.journeyTitle">🗺 Your journey to race day</span> <small class="muted" data-i18n="planView.journeyHint">— click a phase or a week</small></h3>
           <div id="pvTimeline"></div>
         </div>
         <div id="pvPhase" class="card phase-card"></div>
         <div class="card">
-          <h3>Season overview — weekly hours &amp; load</h3>
+          <h3 data-i18n="planView.seasonOverview">Season overview — weekly hours &amp; load</h3>
           <div class="chart-box"><canvas id="ch-plan-weeks"></canvas></div>
         </div>
         <div class="card" id="pvWeekCard">
           <div class="card-head">
-            <h3>📅 Weekly plan explorer</h3>
+            <h3 data-i18n="planView.weekExplorer">📅 Weekly plan explorer</h3>
             <div class="filters">
-              <button type="button" id="pvPrev" class="btn ghost">‹ Prev</button>
-              <select id="pvWeekSelect" aria-label="Select week"></select>
-              <button type="button" id="pvNext" class="btn ghost">Next ›</button>
-              <button type="button" id="pvToday" class="btn ghost">Current week</button>
+              <button type="button" id="pvPrev" class="btn ghost" data-i18n="planView.prev">‹ Prev</button>
+              <select id="pvWeekSelect" aria-label="Select week" data-i18n-aria-label="planView.selectWeekAria"></select>
+              <button type="button" id="pvNext" class="btn ghost" data-i18n="planView.next">Next ›</button>
+              <button type="button" id="pvToday" class="btn ghost" data-i18n="planView.currentWeek">Current week</button>
             </div>
           </div>
           <div id="pvWeek"></div>
           <div class="grid grid-2">
-            <div class="card inner"><h4>Volume by sport</h4><div class="chart-box"><canvas id="ch-week-dist"></canvas></div></div>
-            <div class="card inner"><h4>This week builds…</h4><div class="chart-box"><canvas id="ch-goal-map"></canvas></div></div>
+            <div class="card inner"><h4 data-i18n="planView.volumeBySport">Volume by sport</h4><div class="chart-box"><canvas id="ch-week-dist"></canvas></div></div>
+            <div class="card inner"><h4 data-i18n="planView.thisWeekBuilds">This week builds…</h4><div class="chart-box"><canvas id="ch-goal-map"></canvas></div></div>
           </div>
-          <h3>🗒 Daily workouts</h3>
+          <h3 data-i18n="planView.dailyWorkouts">🗒 Daily workouts</h3>
           <div id="pvDays"></div>
         </div>
         <div class="card">
-          <h3>📖 What is pyramidal training?</h3>
+          <h3 data-i18n="planView.pyramidTitle">📖 What is pyramidal training?</h3>
           <div class="grid grid-2">
             <div id="pvPyramidText" class="pyr-text"></div>
-            <div class="card inner"><h4>The pyramid</h4><div class="chart-box tall"><canvas id="ch-pyramid"></canvas></div></div>
+            <div class="card inner"><h4 data-i18n="planView.pyramidLabel">The pyramid</h4><div class="chart-box tall"><canvas id="ch-pyramid"></canvas></div></div>
           </div>
-          <div class="card inner"><h4>Training models compared with your plan</h4><div class="chart-box tall"><canvas id="ch-models"></canvas></div></div>
+          <div class="card inner"><h4 data-i18n="planView.modelsCompared">Training models compared with your plan</h4><div class="chart-box tall"><canvas id="ch-models"></canvas></div></div>
         </div>
         <div class="card">
-          <h3>🚀 Readiness journey — current state → race day</h3>
+          <h3 data-i18n="planView.journeyReadiness">🚀 Readiness journey — current state → race day</h3>
           <div class="grid grid-2">
             <div id="pvJourney" class="journey"></div>
             <div class="chart-box tall"><canvas id="ch-journey"></canvas></div>
@@ -346,17 +356,17 @@
     <!-- ATHLETE GUIDE -->
     <section class="tab-panel" data-tab="guide">
       <div class="card guide-hero">
-        <h2>📘 Athlete Guide</h2>
-        <p class="muted">Plain-language explanations of every metric, score, chart and training concept in this dashboard — and what each one means for your Half Ironman 70.3. Click any ⓘ icon or underlined term anywhere in the app to jump straight here.</p>
-        <input id="guideSearch" type="search" placeholder="Search metrics, acronyms or concepts… (e.g. VO2max, CSS, brick, cadence)" aria-label="Search the athlete guide">
+        <h2 data-i18n="guide.title">📘 Athlete Guide</h2>
+        <p class="muted" data-i18n="guide.intro">Plain-language explanations of every metric, score, chart and training concept in this dashboard — and what each one means for your Half Ironman 70.3. Click any ⓘ icon or underlined term anywhere in the app to jump straight here.</p>
+        <input id="guideSearch" type="search" placeholder="Search metrics, acronyms or concepts… (e.g. VO2max, CSS, brick, cadence)" aria-label="Search the athlete guide" data-i18n-placeholder="guide.searchPlaceholder" data-i18n-aria-label="guide.searchAria">
         <div id="guideViews" class="seg" role="tablist">
-          <button type="button" data-view="all" class="active">All</button>
-          <button type="button" data-view="metrics">Metrics glossary</button>
-          <button type="button" data-view="training">Training glossary</button>
-          <button type="button" data-view="acronyms">Acronym dictionary</button>
-          <button type="button" data-view="garmin">Garmin terminology</button>
-          <button type="button" data-view="triathlon">Triathlon terminology</button>
-          <button type="button" data-view="charts">Chart guide</button>
+          <button type="button" data-view="all" class="active" data-i18n="guide.viewAll">All</button>
+          <button type="button" data-view="metrics" data-i18n="guide.viewMetrics">Metrics glossary</button>
+          <button type="button" data-view="training" data-i18n="guide.viewTraining">Training glossary</button>
+          <button type="button" data-view="acronyms" data-i18n="guide.viewAcronyms">Acronym dictionary</button>
+          <button type="button" data-view="garmin" data-i18n="guide.viewGarmin">Garmin terminology</button>
+          <button type="button" data-view="triathlon" data-i18n="guide.viewTriathlon">Triathlon terminology</button>
+          <button type="button" data-view="charts" data-i18n="guide.viewCharts">Chart guide</button>
         </div>
         <div id="guideCats" class="chips"></div>
         <small id="guideCount" class="muted"></small>
@@ -365,7 +375,7 @@
     </section>
   </main>
 
-  <footer class="footer muted small">
+  <footer class="footer muted small" data-i18n="footer.text">
     Athlete Performance Analyzer · Metrics marked "est." are model estimates, not Garmin Firstbeat values. See README for methodology.
   </footer>
 </body>

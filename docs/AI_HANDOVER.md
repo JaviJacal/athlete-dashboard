@@ -18,6 +18,12 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   history with `git filter-repo` (old README athlete values also scrubbed), replaced it
   with a newly generated fictional demo plan ("Demo Athlete"), and force-pushed rewritten
   `main` and `gh-pages`. Existing clones must be re-cloned.
+- Session 5 (same date): added full English/Spanish localization: `locales.js` (1007 keys
+  per locale), `metrics_reference_es.js`, `plan_i18n_es.js`; `I18N` core engine; language
+  selector with browser-language default, `localStorage` persistence and live switching;
+  locale number/date formatting; localized all UI/Help/PlanView/dynamic insights/errors/charts;
+  updated workflow artifact and docs; regression suite now 24 checks. Headless Chrome
+  desktop/mobile EN/ES verification passed with no overflow/console errors.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
@@ -40,7 +46,13 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   auto-loads `training_plan.json`; `?view=analysis` keeps full dashboard; file:// keeps
   analysis default. Used relative asset paths everywhere; added SVG favicon.
 - Pages workflow artifact contains only static site files (`index.html`, `styles.css`,
-  `script.js`, `metrics_reference.js`, `training_plan.json`, `favicon.svg`), not tests/docs.
+  `script.js`, `locales.js`, `metrics_reference.js`, `metrics_reference_es.js`,
+  `plan_i18n_es.js`, `training_plan.json`, `favicon.svg`), not tests/docs.
+- Localization architecture: English base data/schema stays unchanged; UI strings live in
+  `locales.js` (identical `en`/`es` keys, `{placeholder}` templates, plural bases); Spanish
+  Knowledge Center and plan text are display-only overlays merged by id/key. Internal
+  matching keys (phase/workout types, metric ids, tags) stay English. Only locale choice is
+  persisted (`localStorage` `apa.locale`); uploaded files never leave memory.
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
 
 ## Assumptions
@@ -62,22 +74,29 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   Pages, make repo public or deploy the static files manually to Netlify/Vercel/Cloudflare.
 - `TODO:` Is offline Chart.js bundling desired, or is the CDN acceptable?
 - `TODO:` Should UI/browser automation tests be added later? Current suite covers the
-  headless analysis core only.
+  headless analysis core (including i18n catalogue/overlay/engine checks) only.
+- `TODO:` Consider committing a browser smoke script or CI step for EN/ES desktop/mobile
+  checks; the current EN/ES browser verification was run ad hoc with headless Chrome/CDP.
+- `TODO:` Any external/custom plan strings not present in the demo plan will fall back to
+  English; extend `plan_i18n_es.js` if new plan content is added.
 
 ## Relevant files
 
 - Application:
-  - `index.html` — markup, scripts, tab list (11 tabs), Chart.js CDN.
-  - `script.js` — all logic; core layers at top, UI/Help/PlanView lower; exports at bottom.
-  - `metrics_reference.js` — data-only reference content (`window.METRICS_REFERENCE`).
-  - `styles.css` — theme, responsive, `.plan-only`, print.
+  - `index.html` — markup, language selector, scripts, tab list (11 tabs), Chart.js CDN.
+  - `script.js` — all logic; includes `I18N` core, localized Help/PlanView/UI; exports at bottom.
+  - `locales.js` — data-only EN/ES translation catalogue (1007 keys each).
+  - `metrics_reference.js` — data-only English reference content (`window.METRICS_REFERENCE`).
+  - `metrics_reference_es.js` — data-only Spanish reference overlay.
+  - `plan_i18n_es.js` — data-only Spanish plan-content overlay.
+  - `styles.css` — theme, responsive, language selector, `.plan-only`, print.
   - `training_plan.json` — fictional demo plan / schema example ("Demo Athlete").
   - `favicon.svg` — relative-path site icon.
 - Deployment:
   - `.github/workflows/pages.yml` — GitHub Pages artifact/deploy workflow.
   - Remote branches `main` and `gh-pages` (both pushed to origin).
 - Tests:
-  - `tests/regression.js` — zero-dependency headless regression checks (17 checks).
+  - `tests/regression.js` — zero-dependency headless regression checks (24 checks, incl. i18n).
   - `tests/fixtures/sample_activities.csv` — synthetic non-sensitive fixture.
 - Documentation:
   - `README.md` — formats, metrics formulas, extension points, security.
@@ -94,6 +113,9 @@ git log --oneline -10
 
 node --check script.js
 node --check metrics_reference.js
+node --check metrics_reference_es.js
+node --check locales.js
+node --check plan_i18n_es.js
 node --check tests/regression.js
 node tests/regression.js
 node -e "const A=require('./script.js'); console.log(Object.keys(A).join(','))"
@@ -130,8 +152,9 @@ There is no test/build command.
 ## Next actions for the next AI partner
 
 1. Ask the maintainer to enable GitHub Pages (Settings → Pages → Source: GitHub Actions, or
-   deploy from `gh-pages` branch root). If unavailable on the repo plan, deploy the six
-   static files (`index.html`, `styles.css`, `script.js`, `metrics_reference.js`,
+   deploy from `gh-pages` branch root). If unavailable on the repo plan, deploy the nine
+   static files (`index.html`, `styles.css`, `script.js`, `locales.js`,
+   `metrics_reference.js`, `metrics_reference_es.js`, `plan_i18n_es.js`,
    `training_plan.json`, `favicon.svg`) via Netlify/Vercel/Cloudflare manual upload.
 2. Verify `https://javijacal.github.io/athlete-dashboard/` on desktop and mobile after
    deployment (root should render Training Plan; `?view=analysis` should show upload UI).

@@ -6,8 +6,11 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 |------|---------|
 | `index.html` | Dashboard layout (11 tabs, including Training Plan and Athlete Guide) |
 | `styles.css` | Responsive dark theme |
-| `script.js` | Analysis engine + Chart.js rendering + help system (modular, documented) |
-| `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (data only) |
+| `script.js` | Analysis engine + Chart.js rendering + help system + locale engine (modular, documented) |
+| `locales.js` | Single translation catalogue (`window.APP_LOCALES`) with identical `en` / `es` keys and `{placeholder}` templates (data only) |
+| `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (English base, data only) |
+| `metrics_reference_es.js` | Spanish display overlay for `metrics_reference.js` (data only, keyed by metric/chart/phase/objective/model id) |
+| `plan_i18n_es.js` | Spanish display overlay for training-plan content (titles, notes, phases, workout types, race targets) |
 | `training_plan.json` | Fictional demo plan for a fictional IRONMAN 70.3 athlete ("Demo Athlete") |
 | `favicon.svg` | Site icon |
 | `tests/regression.js` | Zero-dependency headless regression checks for the analysis core |
@@ -333,6 +336,16 @@ The tab contains:
 | `weekly_progression[]` | `"objective"`, `"notes"` |
 
 Weeks without detailed workouts show representative sessions (long ride, long run, swim volume) derived from the weekly targets.
+
+## 8. Languages (English / Español)
+
+* The **Language** selector in the top bar switches the entire interface, Training Plan view and Athlete Guide live without a reload. The initial language follows the browser language when it is `en` or `es`, otherwise English; the choice is persisted in `localStorage` (`apa.locale`). `<html lang>` and `document.title` update with the locale.
+* All UI strings live in `locales.js` (`en` and `es` maps, identical keys, no hardcoded UI text in `index.html`/`script.js`). Interpolation uses `{name}` placeholders and countable items use `I18N.plural` (`<base>One` / `<base>Other` with `Intl.PluralRules`), never concatenated translated fragments.
+* Spanish educational content is a display overlay: `metrics_reference_es.js` merges by id/key over the English `metrics_reference.js`, and `plan_i18n_es.js` maps exact English plan titles, workout types, notes, phase objectives, athlete gender and race-target keys to Spanish. The English base data and plan JSON schema stay unchanged and backward compatible.
+* Formatting uses `Intl.NumberFormat` and `Intl.DateTimeFormat` with `en-US` / `es-ES`: dates, decimal commas and thousands dots in Spanish (e.g. `12.345,5`), localized month/weekday names. Standard units (`km`, `m`, `h`, `min`, `W`, `bpm`/`lpm`, `spm`, `ms`, `cm`, `%`, `min/km`, `/100m`, `ml/kg/min`) remain conventional symbols; `bpm` becomes `lpm` in Spanish.
+* Switching language preserves the selected plan, week/phase, active tab, window/select/search inputs and scroll position. In the analysis view the core re-runs on the loaded CSV/plan so generated insights, compliance labels and status text switch language too.
+* **Intentionally untranslated terms:** brand/proper names (`Garmin`, `IRONMAN 70.3`, `Demo Athlete`), standard technical acronyms and terms without a universally used Spanish equivalent (`VO2max`, `FTP`, `CSS`, `CTL`, `ATL`, `TSB`, `ACWR`, `TSS`, `hrTSS`, `IF`, `NP`, `LTHR`, `GCT`, `SWOLF`, `DPS`, `HRV`/`VFC` where context permits, `brick`, `tempo`, `sweet spot`, `indoor`, `core`, `5K`/`10K`, `Half Ironman`), and file/format labels (`CSV`, `JSON`, `training_plan.json`). Phase names `Base 1` / `Base 2` keep the standard `Base` term; `Build 1` → `Construcción 1`, `Peak` → `Pico`, `Taper` → `Descarga`/`Afinamiento` depending on context.
+* Add new UI text to both `en` and `es` in `locales.js`; add new educational content to both `metrics_reference.js` and `metrics_reference_es.js`; add any new plan string to `plan_i18n_es.js`. `node tests/regression.js` checks key parity, placeholder parity, overlay completeness and localized engine output.
 
 ## Security & privacy
 * Files are read with the `File` API and never leave the browser.
