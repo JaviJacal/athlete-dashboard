@@ -120,12 +120,12 @@ There is no test/build command.
   HTTPS GitHub credential stored locally is invalid and Firebase login token is expired.
 - If changing static files, update/retire the `gh-pages` branch (or rely on the GitHub
   Actions workflow, which deploys from `main` once Pages is enabled).
-- The pre-rewrite athlete plan was purged from reachable history on 2026-12-29, but GitHub
-  still serves the old commit by SHA after a force-push (`git fetch origin <old-sha>`
-  succeeded). Before making the repository public, delete and recreate it from the rewritten
-  local clone, or ask GitHub Support to purge the old commit/objects. Do not re-introduce real
-  athlete data or old commit SHAs.
-- After the force-push history rewrite, any old clone must be re-cloned before committing.
+- The old athlete plan was purged from history on 2026-12-29. After a force-push GitHub still
+  served the old commit by SHA, so the GitHub repository was deleted and recreated and the
+  rewritten history was force-pushed to it (`4832a13`); the old commit is no longer fetchable
+  (`upload-pack: not our ref`). Do not re-introduce real athlete data or old commit SHAs.
+- After the history rewrite/recreated remote, any old clone must be re-cloned before
+  committing.
 
 ## Next actions for the next AI partner
 

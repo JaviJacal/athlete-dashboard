@@ -156,8 +156,9 @@ Performed in the current session (2026-12-29):
   46 canvases, no overflow and no console/network errors; `/?view=analysis` renders the
   upload/analysis interface without errors.
 - History check after rewrite: `git log --all -- training_plan.json` is empty before the new
-  demo-plan commit, and no old athlete name/HR values remain in reachable history (GitHub
-  may retain replaced objects by SHA until purged; see [AI_HANDOVER.md](AI_HANDOVER.md)).
+  demo-plan commit, and no old athlete name/HR values remain in reachable history. The
+  GitHub repository was deleted and recreated on 2026-12-29 and the rewritten `main` and
+  `gh-pages` pushed; the old commit is no longer fetchable by SHA from the new remote.
 - Public deployment NOT verified: `https://javijacal.github.io/athlete-dashboard/` returns
   404 because Pages is not enabled in repository settings.
 
