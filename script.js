@@ -2323,7 +2323,12 @@
     planOnly: false,
 
     init() {
-      this.planOnly = new URLSearchParams(global.location.search).get('view') === 'plan';
+      const params = new URLSearchParams(global.location.search);
+      const view = params.get('view');
+      const http = /^https?:$/.test(global.location.protocol);
+      // Static deployments open the Training Plan on the root URL. Use ?view=analysis
+      // for the full Garmin analysis interface, or ?view=plan for plan-only locally.
+      this.planOnly = view === 'plan' || (view == null && http);
       Help.init();
       if (typeof global.Chart === 'undefined') this.error('Chart.js could not be loaded (offline?). Charts will be unavailable.');
       else Charts.setup();
@@ -2369,7 +2374,7 @@
         this.state.tab = 'season';
       }
       // Over http(s) the plan next to index.html is loaded automatically; file:// blocks fetch, so upload is used instead.
-      if (!this.planOnly && /^https?:$/.test(global.location.protocol)) {
+      if (http) {
         fetch('training_plan.json').then(r => (r.ok ? r.json() : null))
           .then(json => { if (json && !this.state.planJson) this.setPlan(json, 'training_plan.json (auto-loaded)'); })
           .catch(() => {});

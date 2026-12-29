@@ -9,6 +9,7 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 | `script.js` | Analysis engine + Chart.js rendering + help system (modular, documented) |
 | `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (data only) |
 | `training_plan.json` | Sample plan for an IRONMAN 70.3 athlete |
+| `favicon.svg` | Site icon |
 | `tests/regression.js` | Zero-dependency headless regression checks for the analysis core |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture used by the regression checks |
 
@@ -20,6 +21,16 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 4. Click **Analyze performance**. Use **Window** to change the analysis window (14 / 28 / 42 / 90 days / all).
 
 The tabs are Overview · Training Plan · Readiness · Plan vs Actual · Training Load · Heart Rate · Running · Recovery · Insights · History · Athlete Guide (9 analysis tabs plus Training Plan and Athlete Guide).
+
+### Static hosting
+The repository root is deployment-ready for any static host (no build step). All asset paths are
+relative, so the site works at a domain root or a subpath. Served over `http(s)`:
+
+* The root URL (`index.html`) automatically loads `training_plan.json` and opens the
+  **Training Plan** view.
+* `?view=analysis` opens the full Garmin analysis interface.
+* `?view=plan` forces the plan-only interface (also useful locally under `file://` with a
+  manually uploaded plan).
 
 ---
 

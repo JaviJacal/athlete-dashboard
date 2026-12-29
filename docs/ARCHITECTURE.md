@@ -23,6 +23,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `script.js` | One IIFE containing the analysis core and all UI logic. Exported as `window.AthleteAnalyzer` and `module.exports` (see §4). |
 | `metrics_reference.js` | Data-only content for the Athlete Knowledge Center (`window.METRICS_REFERENCE`): metrics, categories, chart guides, phase profiles, training models, objectives, workout types, sport defaults. |
 | `training_plan.json` | Sample IRONMAN 70.3 plan demonstrating the optional plan schema; also auto-loaded over HTTP. |
+| `favicon.svg` | Static site icon referenced with a relative path. |
 | `tests/regression.js` | Zero-dependency Node regression script (`assert`) exercising `Engine.analyze` headlessly. |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture (English headers, mixed sports, edge cases). |
 | `README.md` | Authoritative user/format/metric documentation. |
@@ -86,7 +87,8 @@ Engine.analyze(csvText, planJson, opts)
 Bootstrap: UI.init()
   ├─ Help.init() + Charts.setup()
   ├─ binds upload/drop, tabs, guide, plan view, window selector, history controls
-  ├─ ?view=plan → plan-only mode (hides analysis UI, starts on Training Plan tab)
+  ├─ ?view=plan → plan-only mode; ?view=analysis → full dashboard
+  ├─ http(s) root URL (no view param) → plan-only mode (static deployment default)
   └─ http(s) → fetch('training_plan.json') if no plan uploaded yet
 ```
 
@@ -94,6 +96,9 @@ Reference date rule (`Engine.referenceDate`): if `now` is within 14 days after t
 activity, use `now`; otherwise use the end of the last activity day.
 
 Over `file://`, `fetch` of the local plan is blocked by browsers, so the plan must be uploaded.
+Over `http(s)`, the root URL opens the plan-only Training Plan view; `?view=analysis` exposes
+the upload/analysis interface. The root contains `index.html` and uses relative paths for all
+local assets, so it can be hosted at a domain root or subpath without a build step.
 
 ## 5. Key dependencies
 
