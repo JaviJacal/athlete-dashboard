@@ -130,7 +130,7 @@ check('indoor ride distance estimated from outdoor average without a plan', () =
 check('plan indoor bike speed overrides the estimate', () => {
   const indoor = byDay(withPlan.allActs, '2026-10-19', 'Indoor trainer ride');
   assert.equal(indoor.distanceEstimated, true);
-  approx(indoor.distanceKm, 28, 1e-9, 'indoor distanceKm');
+  approx(indoor.distanceKm, 30, 1e-9, 'indoor distanceKm');
 });
 
 check('missing HR uses fallback IF and marks it estimated', () => {
@@ -173,7 +173,7 @@ check('running dynamics targets are evaluated', () => {
 });
 
 check('plan recovery targets are normalized from JSON', () => {
-  assert.equal(withPlan.plan.recoveryTargets.maxAvgRecoveryHours, 36);
+  assert.equal(withPlan.plan.recoveryTargets.maxAvgRecoveryHours, 34);
   assert.deepEqual(withPlan.plan.recoveryTargets.acwrRange, [0.8, 1.3]);
 });
 

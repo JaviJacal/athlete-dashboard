@@ -22,7 +22,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `styles.css` | Dark responsive theme, component styles, `.plan-only` mode, print styles, responsive breakpoints at 1200/960/720 px. |
 | `script.js` | One IIFE containing the analysis core and all UI logic. Exported as `window.AthleteAnalyzer` and `module.exports` (see §4). |
 | `metrics_reference.js` | Data-only content for the Athlete Knowledge Center (`window.METRICS_REFERENCE`): metrics, categories, chart guides, phase profiles, training models, objectives, workout types, sport defaults. |
-| `training_plan.json` | Sample IRONMAN 70.3 plan demonstrating the optional plan schema; also auto-loaded over HTTP. |
+| `training_plan.json` | Fictional demo IRONMAN 70.3 plan ("Demo Athlete") demonstrating the optional plan schema; also auto-loaded over HTTP. |
 | `favicon.svg` | Static site icon referenced with a relative path. |
 | `tests/regression.js` | Zero-dependency Node regression script (`assert`) exercising `Engine.analyze` headlessly. |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture (English headers, mixed sports, edge cases). |

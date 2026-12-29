@@ -8,7 +8,7 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 | `styles.css` | Responsive dark theme |
 | `script.js` | Analysis engine + Chart.js rendering + help system (modular, documented) |
 | `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (data only) |
-| `training_plan.json` | Sample plan for an IRONMAN 70.3 athlete |
+| `training_plan.json` | Fictional demo plan for a fictional IRONMAN 70.3 athlete ("Demo Athlete") |
 | `favicon.svg` | Site icon |
 | `tests/regression.js` | Zero-dependency headless regression checks for the analysis core |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture used by the regression checks |
@@ -90,38 +90,38 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
   },
   "season_plan": {
     "start_date": "2026-10-12", "race_date": "2027-02-21", "event": "IRONMAN 70.3",
-    "phases": [ { "name": "Base 1", "weeks": [1,2,3], "objective": "…", "target_hours": 13,
+    "phases": [ { "name": "Base 1", "weeks": [1,2,3], "objective": "…", "target_hours": 10.4,
                   "zone_distribution": { "z1_z2": 85, "z3": 10, "z4_z5": 5 } } ]   // or z1…z5
   },
-  "recovery_targets": { "max_avg_recovery_hours": 36, "acwr_range": [0.8, 1.3],
-                        "tsb_range": [-30, 5], "min_rest_days": 1 },
-  "weekly_defaults": { "run_pace_range": ["5:20","5:50"], "run_cadence_range": [172,182] },
+  "recovery_targets": { "max_avg_recovery_hours": 34, "acwr_range": [0.8, 1.3],
+                        "tsb_range": [-25, 8], "min_rest_days": 1 },
+  "weekly_defaults": { "run_pace_range": ["5:55","6:30"], "run_cadence_range": [168,178] },
   "weekly_progression": [
-    { "week": 1, "start": "2026-10-15",            // start optional → start_date + 7·(week-1)
-      "target_hours": 12, "swim_km": 14, "bike_km": 110, "run_km": 28,
-      "long_ride_km": 60, "long_run_km": 10, "expected_training_load": 650,
-      "elevation_gain_m": 600, "run_pace_range": ["5:20","5:50"], "run_cadence_range": [172,182],
+    { "week": 1, "start": "2026-10-12",            // start optional → start_date + 7·(week-1)
+      "target_hours": 10.1, "swim_km": 6.4, "bike_km": 77, "run_km": 31,
+      "long_ride_km": 50, "long_run_km": 9, "expected_training_load": 528,
+      "elevation_gain_m": 717, "run_pace_range": ["5:55","6:30"], "run_cadence_range": [168,178],
       "zone_distribution": { … },                  // overrides the phase
       "recovery_targets": { … },                   // overrides the global targets
       "recovery_week": false, "race_week": false, "goal_race_targets": { … } }
   ],
   "planned_workouts": [
-    { "date": "2026-10-16", "sport": "run", "workout_type": "Tempo", "title": "WU + 6 km tempo + CD",
-      "duration_min": 60, "distance_km": 11,
-      "pace_range": ["5:05","5:35"],               // run: min/km, swim: min/100 m
-      "speed_range_kmh": [24, 29],                 // bike
-      "hr_zone": "Z3-Z4",                          // or "hr_range": [150, 175]
-      "time_in_zones": { "z1": 5, "z2": 25, "z3": 40, "z4": 30, "z5": 0 },
-      "elevation_gain_m": 30, "training_load": 75, "cadence_range": [172, 182],
-      "expected_recovery_hours": 36, "key_session": true, "notes": "" }
+    { "date": "2026-10-16", "sport": "run", "workout_type": "Steady", "title": "Steady aerobic run 7 km",
+      "duration_min": 43, "distance_km": 7,
+      "pace_range": ["5:55","6:20"],               // run: min/km, swim: min/100 m
+      "speed_range_kmh": [24, 28],                 // bike
+      "hr_zone": "Z2",                             // or "hr_range": [150, 175]
+      "time_in_zones": { "z1": 15, "z2": 70, "z3": 15, "z4": 0, "z5": 0 },
+      "elevation_gain_m": 35, "training_load": 42, "cadence_range": [170, 180],
+      "expected_recovery_hours": 16, "key_session": false, "notes": "" }
   ],
   "target_metrics": {
     "vo2max": { "october": 44, "november": 45, "race_day": 50 },             // month keys or ISO dates
-    "running_dynamics": { "cadence_target": 178, "ground_contact_time_target_ms": 235,
-      "vertical_oscillation_target_cm": 7.5, "vertical_ratio_target_percent": 7.0,
-      "stride_length_target_m": 1.25, "gct_balance_target_percent": 50 },
+    "running_dynamics": { "cadence_target": 174, "ground_contact_time_target_ms": 252,
+      "vertical_oscillation_target_cm": 8.6, "vertical_ratio_target_percent": 8.0,
+      "stride_length_target_m": 1.12, "gct_balance_target_percent": 50 },
     "cycling": { "ftp_october": 190, "ftp_december": 205, "ftp_february": 220 },
-    "swimming": { "css_october": "2:00", "css_december": "1:55", "css_february": "1:50" }
+    "swimming": { "css_october": "2:05", "css_december": "1:59", "css_february": "1:54" }
   }
 }
 ```

@@ -14,6 +14,10 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   view by default; `?view=analysis` is the full dashboard. Added `favicon.svg` and
   `.github/workflows/pages.yml`; pushed `main` and `gh-pages` to origin. Verified locally
   with headless Chrome desktop/mobile/subpath with no console errors.
+- Session 4 (same date): removed the original `training_plan.json` from every commit in
+  history with `git filter-repo` (old README athlete values also scrubbed), replaced it
+  with a newly generated fictional demo plan ("Demo Athlete"), and force-pushed rewritten
+  `main` and `gh-pages`. Existing clones must be re-cloned.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
@@ -56,8 +60,6 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 - `TODO:` **Enable hosting** — GitHub Pages is prepared but not enabled; user must choose
   Settings → Pages → Source GitHub Actions (or `gh-pages` branch root). If repo plan lacks
   Pages, make repo public or deploy the static files manually to Netlify/Vercel/Cloudflare.
-- `TODO:` Review `training_plan.json` privacy before making it public: it contains a named
-  athlete profile (name, age, gender, HR thresholds) already committed in the repo.
 - `TODO:` Is offline Chart.js bundling desired, or is the CDN acceptable?
 - `TODO:` Should UI/browser automation tests be added later? Current suite covers the
   headless analysis core only.
@@ -69,7 +71,7 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   - `script.js` — all logic; core layers at top, UI/Help/PlanView lower; exports at bottom.
   - `metrics_reference.js` — data-only reference content (`window.METRICS_REFERENCE`).
   - `styles.css` — theme, responsive, `.plan-only`, print.
-  - `training_plan.json` — sample plan / schema example.
+  - `training_plan.json` — fictional demo plan / schema example ("Demo Athlete").
   - `favicon.svg` — relative-path site icon.
 - Deployment:
   - `.github/workflows/pages.yml` — GitHub Pages artifact/deploy workflow.
@@ -118,8 +120,12 @@ There is no test/build command.
   HTTPS GitHub credential stored locally is invalid and Firebase login token is expired.
 - If changing static files, update/retire the `gh-pages` branch (or rely on the GitHub
   Actions workflow, which deploys from `main` once Pages is enabled).
-- `training_plan.json` contains a demo/real named athlete profile; assess privacy before
-  exposing the site publicly.
+- The pre-rewrite athlete plan was purged from reachable history on 2026-12-29, but GitHub
+  still serves the old commit by SHA after a force-push (`git fetch origin <old-sha>`
+  succeeded). Before making the repository public, delete and recreate it from the rewritten
+  local clone, or ask GitHub Support to purge the old commit/objects. Do not re-introduce real
+  athlete data or old commit SHAs.
+- After the force-push history rewrite, any old clone must be re-cloned before committing.
 
 ## Next actions for the next AI partner
 

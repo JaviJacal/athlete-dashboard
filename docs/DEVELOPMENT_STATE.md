@@ -8,10 +8,12 @@ on `main`, current files.
 
 ## Current repository state
 
-- Branch: `main`, deployed content commit prep in progress; `gh-pages` branch mirrors main
-  (or is updated before push).
-- Remote: `origin` → `git@github.com:JaviJacal/athlete-dashboard.git` (private repo; SSH push
-  works from this environment, GitHub API has no valid token).
+- Branch: `main` and `gh-pages` (rewritten history; existing old clones must be re-cloned).
+- Remote: `origin` → `git@github.com:JaviJacal/athlete-dashboard.git` (SSH push works from
+  this environment, GitHub API has no valid token).
+- History note: the original `training_plan.json` and its README athlete values were removed
+  from all commits with `git filter-repo` on 2026-12-29; a new fictional demo plan
+  ("Demo Athlete") is committed instead.
 - No `package.json`, browser automation or CI checks. A headless Node regression suite
   exists under `tests/`. GitHub Pages deployment workflow is in `.github/workflows/pages.yml`.
 - Deployment status: **prepared, not yet live** — GitHub Pages is not enabled for the repo
@@ -66,6 +68,14 @@ on `main`, current files.
    - Local Chrome (headless, desktop 1280×900 + mobile 390×844, root and subpath
      `/athlete-dashboard/`) verified: plan renders (Base 1 through Taper, 46 canvases),
      Chart.js loads, no console/network errors, no horizontal overflow.
+8. **Fictional demo plan + history cleanup** (current session):
+   - Rewrote all commits with `git filter-repo` to remove `training_plan.json` and scrub
+     the old named athlete/HR values from README history; pruned old local objects.
+   - Generated a schema-compatible 19-week fictional IRONMAN 70.3 plan for "Demo Athlete"
+     (202 workouts, phases Base 1–Taper, race target 5:48:00).
+   - Updated `tests/regression.js` expectations for the demo plan's indoor speed (30) and
+     recovery target (34), and updated the README plan example.
+   - Force-pushed rewritten `main` and `gh-pages` to origin.
 
 ## Work in progress
 
@@ -80,9 +90,8 @@ on `main`, current files.
    - Source: **GitHub Actions** (runs `.github/workflows/pages.yml` from `main`), or
    - Source: Deploy from a branch → `gh-pages` → `/ (root)`.
    - Expected URL: `https://javijacal.github.io/athlete-dashboard/`.
-   - If the repository is private on a plan without Pages, either make the repo public
-     (after reviewing `training_plan.json` for personal data) or use Netlify/Vercel/
-     Cloudflare Pages manual upload of the static files.
+   - If Pages is unavailable on the repository plan, make the repo public (the demo plan is
+     fictional) or use Netlify/Vercel/Cloudflare Pages manual upload of the static files.
 2. After Pages is enabled, re-run the workflow (or push any commit) and verify the live URL
    on desktop and mobile.
 3. Optional next product step: ask the maintainer for the next feature/backlog item
@@ -142,6 +151,13 @@ Performed in the current session (2026-12-29):
   - Desktop 1280×900 at `/?view=analysis`: full upload/analysis interface shown, no errors.
   - Subpath `/athlete-dashboard/` (both desktop/mobile): all assets and plan fetch work, no
     console/network errors.
+- Re-verified after adding the fictional demo plan (Chrome headless, 2026-12-29):
+  desktop 1280×900 and mobile 390×844 at `/` render plan-only mode with Base 1–Taper,
+  46 canvases, no overflow and no console/network errors; `/?view=analysis` renders the
+  upload/analysis interface without errors.
+- History check after rewrite: `git log --all -- training_plan.json` is empty before the new
+  demo-plan commit, and no old athlete name/HR values remain in reachable history (GitHub
+  may retain replaced objects by SHA until purged; see [AI_HANDOVER.md](AI_HANDOVER.md)).
 - Public deployment NOT verified: `https://javijacal.github.io/athlete-dashboard/` returns
   404 because Pages is not enabled in repository settings.
 

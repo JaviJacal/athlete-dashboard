@@ -21,7 +21,7 @@ guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for stru
 | `styles.css` | Dark responsive theme, plan-only mode, print layout |
 | `script.js` | Analysis core + UI (single IIFE, classic script, no modules) |
 | `metrics_reference.js` | Data-only Athlete Knowledge Center content (`window.METRICS_REFERENCE`) |
-| `training_plan.json` | Sample IRONMAN 70.3 training plan / plan-schema fixture |
+| `training_plan.json` | Fictional IRONMAN 70.3 demo plan ("Demo Athlete") / plan-schema fixture |
 | `favicon.svg` | Static site icon |
 | `.github/workflows/pages.yml` | GitHub Pages static deployment workflow |
 | `tests/regression.js` | Zero-dependency headless regression checks (Node built-ins only) |
@@ -100,8 +100,8 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
   season-plan format (`season_plan` + `weekly_progression` + `target_metrics`) must keep
   working. Do not require new plan fields.
 - **No secrets or real personal data.** Never commit credentials, tokens or real athlete
-  exports. The repo's sample plan contains a demo athlete profile; do not add more personal
-  data or CSVs. The 25 MB upload limit and local-only processing are security invariants.
+  exports. The repo's sample plan contains a fictional demo athlete profile; do not add real
+  personal data or CSVs. The 25 MB upload limit and local-only processing are security invariants.
 
 ## Files/directories to avoid
 
