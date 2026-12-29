@@ -1,0 +1,120 @@
+# AGENTS.md — Contributor & AI Rules
+
+This file is the entry point for any AI partner or developer working in this repository.
+Read it before changing code or documentation.
+
+## Project in one paragraph
+
+**Athlete Performance Analyzer** is a 100% client-side browser dashboard that compares a
+Garmin Connect Activities CSV against an optional training-plan JSON. There is no backend,
+build step, package manager or test framework. Everything (parsing, metrics, charts, help
+content, training-plan view) lives in static files. See [README.md](README.md) for the user
+guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for structure,
+[docs/DEVELOPMENT_STATE.md](docs/DEVELOPMENT_STATE.md) for status, and
+[docs/AI_HANDOVER.md](docs/AI_HANDOVER.md) for session context.
+
+## Repository layout
+
+| Path | Role |
+|---|---|
+| `index.html` | Single-page markup, tabs, upload panel, chart canvases |
+| `styles.css` | Dark responsive theme, plan-only mode, print layout |
+| `script.js` | Analysis core + UI (single IIFE, classic script, no modules) |
+| `metrics_reference.js` | Data-only Athlete Knowledge Center content (`window.METRICS_REFERENCE`) |
+| `training_plan.json` | Sample IRONMAN 70.3 training plan / plan-schema fixture |
+| `README.md` | User/format/metric documentation (authoritative for formulas and schema) |
+| `docs/` | AI continuity documentation (architecture, state, handover) |
+
+## Required commands
+
+There is no `package.json`, no npm scripts, no build tool. Node.js (if available) is used
+only for syntax/smoke checks. Do not introduce a bundler or dependency system unless the
+task explicitly requires it.
+
+```powershell
+# Syntax checks (run after editing JS)
+node --check script.js
+node --check metrics_reference.js
+
+# Headless smoke check: core API must load and export
+node -e "const A=require('./script.js'); console.log(Object.keys(A).join(','))"
+
+# Verify reference data parses and exposes expected sections
+node -e "const fs=require('fs'),vm=require('vm');const c={window:{}};vm.runInNewContext(fs.readFileSync('metrics_reference.js','utf8'),c);console.log(Object.keys(c.window.METRICS_REFERENCE).join(','))"
+```
+
+Manual run: open `index.html` directly (`file://`) or serve the folder with any static HTTP
+server. Over `http(s)` the app auto-loads `training_plan.json`; under `file://` the plan must
+be uploaded manually. `?view=plan` opens the plan-only interface.
+
+## Quality gates (before considering a change done)
+
+1. `node --check` passes for every edited JS file.
+2. Core API still loads in Node via `require('./script.js')` when `script.js` is touched.
+3. `metrics_reference.js` still parses as valid JS data.
+4. Manual browser check (Chrome/Chromium at minimum):
+   - No console errors on load, upload, analyze and tab switch.
+   - Works on desktop and a narrow mobile width (~390 px), no horizontal scroll.
+   - Test both `index.html` and `index.html?view=plan`.
+   - Check with CSV-only and with CSV + plan (and plan-only where relevant).
+5. If behavior/formulas/format changed, update `README.md` and the docs in `docs/`.
+6. No automated test suite exists — state clearly in the handover what was manually verified
+   and what was not.
+
+## Coding constraints
+
+- **Stay client-side.** No backend, no telemetry, no uploading user files. The only external
+  resource is Chart.js from jsDelivr (`index.html`); keep it that way unless offline support
+  is explicitly requested.
+- **Keep the analysis core DOM-free.** `CONFIG`, `U`, `CSV`, `Garmin`, `Plan`, `Metrics`,
+  `LoadModel`, `Readiness`, `Score`, `Compare`, `Insights`, `Engine` must run in Node without
+  `document`/`window`. Export new core modules through the existing `API` /
+  `global.AthleteAnalyzer` / `module.exports` block at the bottom of `script.js`.
+- **Follow existing style.** Classic script inside one IIFE, `'use strict'`, `const`/`let`,
+  small helper functions in `U`, section banner comments (`/* ==== ... ==== */`), no ES
+  modules/imports, no build step.
+- **Garmin values win over estimates.** If a CSV column supplies a value (training load,
+  VO2max, recovery, performance condition, HR zone times), use it; only estimate when absent.
+  Document any new estimate in `README.md` §3.
+- **Data-only reference content.** `metrics_reference.js` contains no logic; it only assigns
+  the `window.METRICS_REFERENCE` object. New phase/workout/objective/chart explanations go
+  there, not hardcoded in UI.
+- **Charts need help guides.** Every new chart canvas needs a matching `charts["<canvas id>"]`
+  entry in `metrics_reference.js` so the automatic help icon / "What am I looking at?" works.
+- **New metrics need entries.** Add metric definitions to `metrics` in
+  `metrics_reference.js`; exposing the athlete's own value also requires a line in
+  `UI.helpValues` in `script.js`.
+- **Escape all untrusted/file text before DOM insertion.** Use `U.esc(...)` for anything
+  derived from uploaded CSV/JSON, and keep the 25 MB file-size limit in `UI.readText`.
+- **Keep `training_plan.json` schema-compatible.** Every plan section is optional; older
+  season-plan format (`season_plan` + `weekly_progression` + `target_metrics`) must keep
+  working. Do not require new plan fields.
+- **No secrets or real personal data.** Never commit credentials, tokens or real athlete
+  exports. The repo's sample plan contains a demo athlete profile; do not add more personal
+  data or CSVs. The 25 MB upload limit and local-only processing are security invariants.
+
+## Files/directories to avoid
+
+- `.git/` internals — never edit or delete git metadata.
+- Do not commit user-uploaded Garmin CSVs, real training plans, screenshots with personal
+  data, or generated build artifacts.
+- Do not add `node_modules/`, lockfiles or a bundler config without an explicit requirement.
+- Avoid editing `metrics_reference.js` by hand for logic changes — it is data only; code
+  belongs in `script.js`.
+- Avoid rewriting `README.md` formula/schema sections without verifying against `script.js`.
+
+## Mandatory rules for AI contributors
+
+1. Read `AGENTS.md`, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
+   [docs/DEVELOPMENT_STATE.md](docs/DEVELOPMENT_STATE.md) before starting work.
+2. Inspect the repository for evidence; never invent features, commands or history. Mark
+   unknown or unverifiable facts with `TODO:` or `UNKNOWN:`.
+3. Do not rewrite application code when the task is documentation-only.
+4. After any material change, update:
+   - [docs/DEVELOPMENT_STATE.md](docs/DEVELOPMENT_STATE.md) (progress, next step, validation),
+   - [docs/AI_HANDOVER.md](docs/AI_HANDOVER.md) (session context, decisions, open questions),
+   - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) only if structure/boundaries/invariants change,
+   - `README.md` if user-facing behavior, schema or formulas change.
+5. Keep documentation concise, current and cross-linked; prefer file/section links over
+   duplicating large content. Never include secrets, credentials or sensitive environment
+   values.
