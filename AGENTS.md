@@ -22,6 +22,8 @@ guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for stru
 | `script.js` | Analysis core + UI (single IIFE, classic script, no modules) |
 | `metrics_reference.js` | Data-only Athlete Knowledge Center content (`window.METRICS_REFERENCE`) |
 | `training_plan.json` | Sample IRONMAN 70.3 training plan / plan-schema fixture |
+| `tests/regression.js` | Zero-dependency headless regression checks (Node built-ins only) |
+| `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format CSV fixture |
 | `README.md` | User/format/metric documentation (authoritative for formulas and schema) |
 | `docs/` | AI continuity documentation (architecture, state, handover) |
 
@@ -39,6 +41,9 @@ node --check metrics_reference.js
 # Headless smoke check: core API must load and export
 node -e "const A=require('./script.js'); console.log(Object.keys(A).join(','))"
 
+# Headless regression suite (zero-dependency; must pass)
+node tests/regression.js
+
 # Verify reference data parses and exposes expected sections
 node -e "const fs=require('fs'),vm=require('vm');const c={window:{}};vm.runInNewContext(fs.readFileSync('metrics_reference.js','utf8'),c);console.log(Object.keys(c.window.METRICS_REFERENCE).join(','))"
 ```
@@ -49,17 +54,20 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
 
 ## Quality gates (before considering a change done)
 
-1. `node --check` passes for every edited JS file.
+1. `node --check` passes for every edited JS file (including `tests/regression.js`).
 2. Core API still loads in Node via `require('./script.js')` when `script.js` is touched.
 3. `metrics_reference.js` still parses as valid JS data.
-4. Manual browser check (Chrome/Chromium at minimum):
+4. `node tests/regression.js` passes with no failures. When changing parsing, metrics,
+   plan normalization or scoring, extend the regression checks and keep the fixture
+   synthetic/non-sensitive.
+5. Manual browser check (Chrome/Chromium at minimum):
    - No console errors on load, upload, analyze and tab switch.
    - Works on desktop and a narrow mobile width (~390 px), no horizontal scroll.
    - Test both `index.html` and `index.html?view=plan`.
    - Check with CSV-only and with CSV + plan (and plan-only where relevant).
-5. If behavior/formulas/format changed, update `README.md` and the docs in `docs/`.
-6. No automated test suite exists — state clearly in the handover what was manually verified
-   and what was not.
+6. If behavior/formulas/format changed, update `README.md` and the docs in `docs/`.
+7. There is still no browser automation or CI — state clearly in the handover what was
+   manually verified and what was not.
 
 ## Coding constraints
 

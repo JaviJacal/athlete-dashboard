@@ -6,43 +6,52 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 
 ## Session context (as of 2026-12-29)
 
-- Task: create/update continuity documentation (`AGENTS.md`, `docs/*.md`).
-- No application code was changed.
-- Repo state at start: branch `main`, clean tree, commit `6c25ae3`.
-- Existing docs before this pass: only `README.md` (detailed, user-facing, ~323 lines).
-- Project is a static client-side dashboard: `index.html`, `styles.css`, `script.js`,
-  `metrics_reference.js`, `training_plan.json`. No backend/build/tests/dependencies.
-- Latest feature completed: Training Plan virtual coach view (`?view=plan`), knowledge
-  center before it.
+- Session 1: created continuity docs (`AGENTS.md`, `docs/*.md`). No application code changed.
+- Session 2 (same date): added zero-dependency headless regression harness
+  (`tests/regression.js`) with synthetic fixture
+  (`tests/fixtures/sample_activities.csv`), and reconciled `README.md` count drift.
+  No `script.js`/`index.html`/`styles.css`/`metrics_reference.js`/`training_plan.json`
+  changes.
+- Repo started at branch `main`, clean tree, commit `6c25ae3`. Current changes are
+  uncommitted until the maintainer commits them.
+- Project is a static client-side dashboard. No backend/build/CI; Node is only used for
+  checks (Node v22.18.0 was available).
+- Latest feature before this work: Training Plan virtual coach view (`?view=plan`) and
+  Athlete Knowledge Center.
 
-## Decisions made in this documentation pass
+## Decisions made
 
 - Kept documentation to four files: root `AGENTS.md` plus `docs/ARCHITECTURE.md`,
-  `docs/DEVELOPMENT_STATE.md`, `docs/AI_HANDOVER.md`.
-- Did **not** add extra docs: `README.md` already documents CSV/plan formats, metric
-  formulas and extension points in depth, so new docs link to it instead of duplicating.
+  `docs/DEVELOPMENT_STATE.md`, `docs/AI_HANDOVER.md`; `README.md` remains authoritative for
+  formats/formulas and is linked rather than duplicated.
+- Regression harness uses only Node built-ins (`assert/strict`, `fs`, `path`) and requires
+  `../script.js` via its existing `module.exports` core; no test framework or npm install.
+- Fixture is fully synthetic and deterministic (fixed `now = 2026-11-15 23:59` local),
+  covering run/bike/swim/strength, indoor bike with no distance, pool swim in metres,
+  missing HR, Garmin load vs TSS vs hrTSS, running dynamics, and a Spanish/semicolon CSV
+  variant in-script.
+- Fixed README counts to measured values: 11 tabs and 102 reference entries + 39 chart
+  guides; added tests files and `node tests/regression.js` to README.
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
-- Avoided copying personal data or sensitive values; the sample plan's demo athlete name is
-  not repeated in docs.
 
 ## Assumptions
 
 - `README.md` formulas and schema are the intended source of truth unless code disagrees;
   code behavior is authoritative where drift was noticed.
 - Manual browser validation described in commit messages is trusted as historical evidence,
-  but was not re-run in this documentation-only pass (no sample CSV available).
-- The project is intended to stay zero-dependency/static unless the user asks otherwise.
+  but was not re-run in this session (no real/sample browser CSV run).
+- The project should stay zero-dependency/static unless asked otherwise.
 
 ## Open questions
 
-- `TODO:` What is the intended next feature or bug fix? No roadmap/backlog is recorded.
-- `TODO:` Should automated tests / CI be introduced? If yes, which runner (Node built-in
-  test runner vs other)? A non-sensitive CSV fixture would be needed.
+- `TODO:` What is the intended next product feature or bug fix? No roadmap/backlog is
+  recorded in the repo.
+- `TODO:` Should CI (e.g. GitHub Actions) run `node tests/regression.js`? No CI exists.
 - `UNKNOWN:` Supported browser matrix / minimum browser versions.
 - `UNKNOWN:` Deployment target (local `file://`, static hosting, GitHub Pages, etc.).
-- `TODO:` Should `README.md` counts be corrected ("9 tabs", "about 74 metric entries") and
-  should a sample CSV be committed? Confirm before editing user-facing docs/fixtures.
 - `TODO:` Is offline Chart.js bundling desired, or is the CDN acceptable?
+- `TODO:` Should UI/browser automation tests be added later? Current suite covers the
+  headless analysis core only.
 
 ## Relevant files
 
@@ -52,6 +61,9 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   - `metrics_reference.js` — data-only reference content (`window.METRICS_REFERENCE`).
   - `styles.css` — theme, responsive, `.plan-only`, print.
   - `training_plan.json` — sample plan / schema example.
+- Tests:
+  - `tests/regression.js` — zero-dependency headless regression checks (17 checks).
+  - `tests/fixtures/sample_activities.csv` — synthetic non-sensitive fixture.
 - Documentation:
   - `README.md` — formats, metrics formulas, extension points, security.
   - `AGENTS.md` — mandatory contributor/AI rules and checks.
@@ -67,6 +79,8 @@ git log --oneline -10
 
 node --check script.js
 node --check metrics_reference.js
+node --check tests/regression.js
+node tests/regression.js
 node -e "const A=require('./script.js'); console.log(Object.keys(A).join(','))"
 
 # Optional local server for HTTP-only behaviors (plan auto-load)
@@ -85,18 +99,18 @@ There is no test/build command.
 - Don't break optional plan schema compatibility (`season_plan` + `weekly_progression` +
   `target_metrics` must keep working) or `file://` usage.
 - Never commit real athlete CSVs, credentials or sensitive data.
-- README has minor drift (tab count, reference entry count); verify against files before
-  relying on counts.
+- Keep `tests/fixtures/sample_activities.csv` synthetic and non-sensitive.
 - Chart.js comes from CDN; offline environments show charts unavailable unless localized.
+- `script.js` remains unchanged by the session's test/README work; avoid unnecessary edits
+  to it when touching only docs/tests.
 
 ## Next actions for the next AI partner
 
 1. Read `AGENTS.md` and `docs/ARCHITECTURE.md` before editing.
-2. Confirm with the user whether the priority is:
-   - adding a headless test harness + non-sensitive sample CSV fixture (recommended for
-     regression safety), or
-   - reconciling README drift, or
-   - a new feature/backlog item (not recorded in repo).
-3. After changes: run syntax/smoke checks, do manual desktop + ~390 px browser verification
-   (CSV-only, CSV+plan, `?view=plan`), and update `README.md`, `DEVELOPMENT_STATE.md` and
-   `AI_HANDOVER.md`.
+2. Confirm with the user whether to:
+   - add CI running `node tests/regression.js`,
+   - extend regression coverage for any newly modified core rules, or
+   - implement a new feature/backlog item (not recorded in repo).
+3. After changes: run syntax checks, `node tests/regression.js`, do manual desktop + ~390 px
+   browser verification (CSV-only, CSV+plan, `?view=plan`), and update `README.md`,
+   `DEVELOPMENT_STATE.md` and `AI_HANDOVER.md`.

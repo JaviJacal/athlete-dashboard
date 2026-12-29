@@ -23,6 +23,8 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `script.js` | One IIFE containing the analysis core and all UI logic. Exported as `window.AthleteAnalyzer` and `module.exports` (see §4). |
 | `metrics_reference.js` | Data-only content for the Athlete Knowledge Center (`window.METRICS_REFERENCE`): metrics, categories, chart guides, phase profiles, training models, objectives, workout types, sport defaults. |
 | `training_plan.json` | Sample IRONMAN 70.3 plan demonstrating the optional plan schema; also auto-loaded over HTTP. |
+| `tests/regression.js` | Zero-dependency Node regression script (`assert`) exercising `Engine.analyze` headlessly. |
+| `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture (English headers, mixed sports, edge cases). |
 | `README.md` | Authoritative user/format/metric documentation. |
 | `docs/` | Continuity docs for AI partners. |
 
@@ -57,6 +59,9 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
   edits, not code changes.
 - **Data source adapters:** everything downstream of `Garmin` consumes the normalized
   activity object. A future FIT/TCX/GPX/API source should implement the same output shape.
+- **Headless testing boundary:** `tests/regression.js` requires `script.js` in Node and
+  exercises the DOM-free core with `tests/fixtures/sample_activities.csv` and the sample
+  plan; no browser, DOM or external packages are needed.
 - **Plan optionality:** `Plan.empty()` is always valid; dashboard analytics work without a
   plan, and the Training Plan view works without Garmin data.
 - **No persistence:** uploaded files live in memory only (`UI.state`); nothing is written to
@@ -96,7 +101,7 @@ Over `file://`, `fetch` of the local plan is blocked by browsers, so the plan mu
 |---|---|---|
 | Chart.js 4.4.1 | CDN in `index.html` | Only external runtime resource; missing CDN shows an error and charts are unavailable. |
 | Browser APIs | `script.js` | File API/drag-drop, `fetch` (http only), `URLSearchParams`, `print()`, DOM, `requestAnimationFrame`. |
-| Node.js (dev only) | `AGENTS.md` checks | Optional; used for `node --check` and headless `require('./script.js')`. |
+| Node.js (dev only) | `AGENTS.md` checks, `tests/regression.js` | Optional; used for `node --check`, headless `require('./script.js')` and the regression suite (built-in `assert`/`fs`/`path` only). |
 | Plain JS/JSON data files | repo | No bundler, transpiler, framework or npm dependency. |
 
 ## 6. Architectural decisions

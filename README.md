@@ -4,11 +4,13 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 
 | File | Purpose |
 |------|---------|
-| `index.html` | Dashboard layout (9 tabs + Athlete Guide) |
+| `index.html` | Dashboard layout (11 tabs, including Training Plan and Athlete Guide) |
 | `styles.css` | Responsive dark theme |
 | `script.js` | Analysis engine + Chart.js rendering + help system (modular, documented) |
 | `metrics_reference.js` | Athlete Knowledge Center content: metrics, concepts and chart guides (data only) |
 | `training_plan.json` | Sample plan for an IRONMAN 70.3 athlete |
+| `tests/regression.js` | Zero-dependency headless regression checks for the analysis core |
+| `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture used by the regression checks |
 
 ## Quick start
 
@@ -17,7 +19,7 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 3. Optionally drop a training plan JSON into the second zone.
 4. Click **Analyze performance**. Use **Window** to change the analysis window (14 / 28 / 42 / 90 days / all).
 
-The tabs are Overview · Readiness · Plan vs Actual · Training Load · Heart Rate · Running · Recovery · Insights · History.
+The tabs are Overview · Training Plan · Readiness · Plan vs Actual · Training Load · Heart Rate · Running · Recovery · Insights · History · Athlete Guide (9 analysis tabs plus Training Plan and Athlete Guide).
 
 ---
 
@@ -235,7 +237,7 @@ The radar chart combines Fitness, Freshness (100 − fatigue), Recovery, Efficie
 | New coaching rule | Add a rule in `Insights.generate` (`add('weaknesses' \| 'strengths' \| 'alerts' \| 'recommendations', category, text)`) |
 | Tune models | `CONFIG` (CTL/ATL constants, default IF, LTHR offsets, zone %, tolerances), `Readiness.at` weights |
 | FIT/TCX/GPX or the Garmin API | Write a new adapter that outputs the same activity object as `Garmin.normalize`. Everything downstream is source-agnostic |
-| Headless/unit testing | The core (`CONFIG`…`Engine`) has no DOM dependencies and is exported as `window.AthleteAnalyzer` / `module.exports`: `Engine.analyze(csvText, planJson, { now })` |
+| Headless/unit testing | The core (`CONFIG`…`Engine`) has no DOM dependencies and is exported as `window.AthleteAnalyzer` / `module.exports`: `Engine.analyze(csvText, planJson, { now })`. Run the existing regression checks with `node tests/regression.js` |
 
 ### Normalized activity object (abridged)
 ```js
@@ -250,7 +252,7 @@ The radar chart combines Fitness, Freshness (100 − fatigue), Recovery, Efficie
 
 ## 6. Athlete Knowledge Center
 
-The dashboard explains itself. All of the content lives in `metrics_reference.js`: about 74 metric and concept entries plus about 33 chart guides. That file is plain JSON assigned to `window.METRICS_REFERENCE`, so it loads from `file://` without `fetch()`.
+The dashboard explains itself. All of the content lives in `metrics_reference.js`: 102 entries (44 metrics, 24 concepts, 9 dashboard scores, 5 race objectives and 20 workout types) plus 39 chart guides. That file is plain JSON assigned to `window.METRICS_REFERENCE`, so it loads from `file://` without `fetch()`.
 
 * **ⓘ icons + tooltips:** KPI cards, gauges, table headers, economy cards and recovery cards each have an icon. Hovering shows a short definition, the athlete's own value with a grade (poor / average / good / excellent), and a *Learn more* link.
 * **Chart help:** the help icon and the *What am I looking at?* link are added automatically to every card that contains a chart. They open a modal covering what the chart represents, how to read it, warning signs, positive indicators and recommended actions.
