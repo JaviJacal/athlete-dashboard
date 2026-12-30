@@ -42,7 +42,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `CSV` | RFC-4180 CSV parser, auto-detects `,` or `;`, handles quotes/BOM. |
 | `Garmin` | Maps multi-language CSV headers via `FIELD_ALIASES` to normalized activity objects; records unmapped columns. |
 | `Sports` | Shared profiles/relevance rules for activities, metrics, athlete fields, plan fields, charts, history and help; localized station prescriptions, legacy fallback warnings and non-mutating plan projection. |
-| `Plan` | Normalizes optional plan JSON: athlete profile, phases, weeks, workouts, targets, recovery targets, interpolation, defaults. `todaySchedule` selects all workouts by local calendar date and distinguishes explicit rest, missing sessions and unscheduled targets. |
+| `Plan` | Normalizes optional plan JSON, including per-session `how_to_execute` steps and unscheduled `session_templates`; localizes steps through the plan overlay with explicit fallback warnings. `todaySchedule` selects dated workouts only. |
 | `Metrics` | Per-activity derived metrics: IF, load, intensity, zone times, EF, performance condition, VO2max, recovery, pace variability. |
 | `LoadModel` | Daily load series, CTL/ATL/TSB, ACWR, monotony, strain, recovery remaining, training status (localized labels). |
 | `Readiness` | Daily readiness sub-scores and overall readiness; series for trends (localized labels/advice). |
@@ -63,7 +63,14 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
   compatibility/tests, but browser-only code paths are guarded by `typeof document`).
 - **Content vs logic:** `metrics_reference.js` holds educational text/taxonomies only;
   `script.js` holds all behavior. New plan/workout/phase explanations should require data
-  edits, not code changes.
+  edits, not code changes. Session execution instructions are owned by plan JSON
+  (`how_to_execute` arrays), not reference entries. Spanish exact-step translations live
+  in `plan_i18n_es.js` → `executionSteps`.
+- **Execution boundary:** normalized `howToExecute` arrays survive sport projection.
+  `PlanView.executionHtml` renders escaped localized lists for Today, weekly cards and
+  workout help. Help retains the initiating workout id across language changes/back;
+  generic guide entries group distinct instruction variants from compatible sessions/
+  templates. Unscheduled templates never become workouts or analytics inputs.
 - **Data source adapters:** everything downstream of `Garmin` consumes the normalized
   activity object. A future FIT/TCX/GPX/API source should implement the same output shape.
 - **Headless testing boundary:** `tests/regression.js` requires `script.js` in Node and
@@ -150,9 +157,10 @@ local assets, so it can be hosted at a domain root or subpath without a build st
    in README §3; Garmin values always take precedence.
 6. **Optional, schema-tolerant plan** — all plan sections optional; original season-plan
    format remains supported; monthly targets interpolate linearly.
-7. **Data-driven education** — Knowledge Center and Training Plan explanations live in
-   `metrics_reference.js`, enabling plan overrides (`purpose`, `contributes_to`, weekly
-   `objective`/`notes`) without code edits.
+7. **Data-driven education** — general explanations live in `metrics_reference.js`.
+   Session execution belongs to plan `how_to_execute` arrays with Spanish plan overlays;
+   other plan overrides (`purpose`, `contributes_to`, weekly `objective`/`notes`) remain
+   supported without code edits. See [README §7](../README.md#session-execution-instructions).
 8. **Rule-based coaching insights** — deterministic rules in `Insights.generate`/`sections`,
    not external AI or network calls.
 9. **Two entry modes** — full analysis interface (`index.html`) and plan-only interface

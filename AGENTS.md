@@ -100,7 +100,9 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
   Document any new estimate in `README.md` §3.
 - **Data-only reference content.** `metrics_reference.js` contains no logic; it only assigns
   the `window.METRICS_REFERENCE` object. New phase/workout/objective/chart explanations go
-  there (and in `metrics_reference_es.js` for Spanish), not hardcoded in UI.
+  there (and in `metrics_reference_es.js` for Spanish), not hardcoded in UI. Exception:
+  session execution steps belong in the plan's `how_to_execute` arrays, with exact-step
+  Spanish translations in `plan_i18n_es.js` → `executionSteps`, never in reference data.
 - **Single translation source.** UI strings belong in `locales.js` (`en`/`es` parity);
   use `I18N.t`, `I18N.plural` and `{placeholder}` templates rather than concatenating
   translated fragments. Keep internal matching keys (metric ids, phase/workout types, tags)

@@ -1231,7 +1231,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_easy", "acronym": "Easy Run", "full_name": "Easy Aerobic Run", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A relaxed, conversational run in Zone 2, sometimes finished with short strides.",
       "why_it_matters": "This workout develops aerobic endurance and increases your ability to sustain effort for long periods with minimal fatigue.",
-      "execution": "Keep HR in Zone 2 (you can speak in full sentences). Slow down on hills. Strides: 6 × 20 s fast but relaxed with full recovery.",
       "tips_to_improve": ["Use an HR cap.", "Run on soft surfaces when possible."],
       "contributes_to": ["aerobic_capacity", "half_marathon", "running_economy"],
       "related_metrics": ["zone2", "hr_zones", "cadence"]
@@ -1240,7 +1239,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_long_run", "acronym": "Long Run", "full_name": "Long Run Session", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "The longest run of the week, mostly in Zone 2, sometimes with a race-pace finish.",
       "why_it_matters": "This workout builds the durability to run the full half marathon: stronger tendons and muscles, better fat burning and the mental confidence of time on your feet.",
-      "execution": "Start slower than you think. Fuel every 30–40 min on runs over 75 min. If a fast finish is planned, hold goal pace (5:00 /km) only in the last kilometres.",
       "tips_to_improve": ["Increase by ≤ 1–2 km per week.", "Practise race gels and drinks."],
       "contributes_to": ["half_marathon", "fatigue_resistance", "aerobic_capacity", "muscular_endurance"],
       "related_metrics": ["long_session", "zone2", "hr_drift"]
@@ -1249,7 +1247,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_tempo", "acronym": "Tempo", "full_name": "Tempo / Race-Pace Run", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Sustained efforts at or near half-marathon race pace, with easy running before and after.",
       "why_it_matters": "This workout teaches your body and brain the rhythm of race pace so 5:00 /km feels controlled and familiar on race day.",
-      "execution": "Warm up 15–20 min easy. Run the reps at the target pace in the notes — not faster. Cool down easy.",
       "tips_to_improve": ["Even splits.", "Relaxed shoulders and quick cadence."],
       "contributes_to": ["half_marathon", "race_readiness", "running_economy"],
       "related_metrics": ["race_pace", "threshold_training", "pace"]
@@ -1258,7 +1255,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_steady", "acronym": "Steady", "full_name": "Steady Run", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A continuous run at upper Zone 2 / low Zone 3.",
       "why_it_matters": "This workout raises the pace you can hold aerobically, bridging easy running and race pace.",
-      "execution": "Comfortable but focused; HR should stay below Zone 3's upper limit.",
       "contributes_to": ["aerobic_capacity", "half_marathon"],
       "related_metrics": ["zone2", "hr_zones"]
     },
@@ -1266,7 +1262,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_threshold", "acronym": "Threshold Run", "full_name": "Threshold Run", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Repeated efforts of 1.5–3 km around your lactate threshold pace with short recoveries.",
       "why_it_matters": "This workout raises your lactate threshold, so race pace becomes a smaller percentage of your maximum and feels easier.",
-      "execution": "Hard but controlled — you could hold it for ~1 hour. Keep reps even; stop if form breaks down.",
       "contributes_to": ["half_marathon", "muscular_endurance", "running_economy"],
       "related_metrics": ["threshold_training", "lthr"]
     },
@@ -1274,7 +1269,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_intervals", "acronym": "Intervals", "full_name": "VO2max Interval Run", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Short, fast repetitions (800 m–1.2 km) at 5K–10K pace with jog recoveries.",
       "why_it_matters": "This workout raises your VO2max — the ceiling of your aerobic engine — and improves running economy at speed.",
-      "execution": "Thorough warm-up. Reps fast but smooth; full jog recovery. Quality over quantity.",
       "contributes_to": ["aerobic_capacity", "running_economy", "half_marathon"],
       "related_metrics": ["vo2max", "hr_zones", "anaerobic_te"]
     },
@@ -1282,7 +1276,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_brick", "acronym": "Brick", "full_name": "Brick Session", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A run started immediately after a bike ride.",
       "why_it_matters": "This workout trains your body to transition from cycling to running efficiently, a critical skill in triathlon racing.",
-      "execution": "Change quickly. Start with a quick, light cadence; settle into target pace after 1–2 km. Don't start faster than goal pace.",
       "contributes_to": ["half_marathon", "fatigue_resistance", "race_readiness"],
       "related_metrics": ["brick", "transitions", "cadence"]
     },
@@ -1290,7 +1283,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_long_ride", "acronym": "Long Ride", "full_name": "Long Endurance Ride", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "The longest ride of the week, mostly Zone 2, sometimes with race-effort blocks.",
       "why_it_matters": "This workout builds the endurance to ride 90 km at race effort and still have legs to run, and is your main rehearsal for race nutrition.",
-      "execution": "Steady power/HR; eat 60–90 g carbs per hour; hold race-effort blocks at the speed in the notes.",
       "tips_to_improve": ["Ride your race bike in race position.", "Practise drinking in aero position."],
       "contributes_to": ["bike_endurance", "aerobic_capacity", "fatigue_resistance", "race_readiness"],
       "related_metrics": ["long_session", "variability_index", "zone2"]
@@ -1299,7 +1291,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_bike_endurance", "acronym": "Endurance Ride", "full_name": "Endurance Ride", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A steady Zone 2 ride, often indoors.",
       "why_it_matters": "This workout adds aerobic cycling volume with little fatigue, strengthening your bike-specific endurance.",
-      "execution": "Smooth pedalling at 85–95 rpm; HR in Zone 2. Spin-ups if noted.",
       "contributes_to": ["bike_endurance", "aerobic_capacity"],
       "related_metrics": ["zone2", "power_zones"]
     },
@@ -1307,7 +1298,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_bike_recovery", "acronym": "Recovery Spin", "full_name": "Recovery Spin", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A very easy ride in Zone 1.",
       "why_it_matters": "This workout increases blood flow to tired muscles and speeds recovery without adding fatigue.",
-      "execution": "Truly easy — if in doubt, go easier. Light gear, high cadence.",
       "contributes_to": ["fatigue_resistance"],
       "related_metrics": ["recovery_score", "hr_zones"]
     },
@@ -1315,7 +1305,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_sweet_spot", "acronym": "Sweet Spot", "full_name": "Sweet-Spot / Tempo Ride", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Long intervals at 88–94 % of FTP (upper Zone 3).",
       "why_it_matters": "This workout raises your FTP and muscular endurance efficiently, so race power feels easier.",
-      "execution": "Hold steady effort for each block; recover 3–5 min easy between.",
       "contributes_to": ["ftp", "muscular_endurance", "bike_endurance"],
       "related_metrics": ["power_zones", "ftp", "threshold_training"]
     },
@@ -1323,7 +1312,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_bike_threshold", "acronym": "FTP Session", "full_name": "FTP / Threshold Bike Session", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Intervals at 95–105 % of FTP (Zone 4).",
       "why_it_matters": "This workout improves your Functional Threshold Power, allowing you to sustain higher power outputs during the cycling portion of your race.",
-      "execution": "Warm up well; hold each interval steady; full recovery between.",
       "contributes_to": ["ftp", "muscular_endurance"],
       "related_metrics": ["ftp", "intensity_factor", "threshold_training"]
     },
@@ -1331,7 +1319,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_swim_endurance", "acronym": "Aerobic Swim", "full_name": "Aerobic Endurance Swim", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Continuous or long-interval swimming at a comfortable aerobic pace.",
       "why_it_matters": "This workout builds swim-specific endurance and lets you practise efficient technique over distance.",
-      "execution": "Relaxed breathing, long strokes, consistent pace per 100 m.",
       "contributes_to": ["swim_efficiency", "aerobic_capacity"],
       "related_metrics": ["swolf", "css", "swim_efficiency"]
     },
@@ -1339,7 +1326,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_css", "acronym": "CSS Set", "full_name": "CSS Interval Swim", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Repeats of 100–500 m at your Critical Swim Speed with short rests.",
       "why_it_matters": "This workout raises your swim threshold, so your 1:40 /100 m race pace becomes more comfortable.",
-      "execution": "Hold the CSS pace on every repeat; 10–20 s rest. Consistency beats speed.",
       "contributes_to": ["swim_efficiency", "race_readiness"],
       "related_metrics": ["css", "stroke_rate"]
     },
@@ -1347,7 +1333,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_technique", "acronym": "Technique", "full_name": "Technique & Drill Swim", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A swim focused on drills, pull buoy and stroke mechanics.",
       "why_it_matters": "This workout improves your stroke efficiency — swimming faster for the same effort is the cheapest speed in triathlon.",
-      "execution": "Quality over speed: catch-up, fingertip drag, single-arm, sculling. Count strokes per length.",
       "contributes_to": ["swim_efficiency"],
       "related_metrics": ["swolf", "stroke_length"]
     },
@@ -1355,7 +1340,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_swim_race_pace", "acronym": "Race-Pace Swim", "full_name": "Race-Pace / Race-Simulation Swim", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Long repeats or a continuous swim at goal race pace (1:40 /100 m).",
       "why_it_matters": "This workout teaches you to hold race pace for the full 1.9 km and builds confidence for the swim start.",
-      "execution": "Even pace; practise sighting every 6–8 strokes if possible.",
       "contributes_to": ["swim_efficiency", "race_readiness"],
       "related_metrics": ["race_pace", "css"]
     },
@@ -1363,7 +1347,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_swim_recovery", "acronym": "Recovery Swim", "full_name": "Recovery Swim", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Short, very easy swim after a hard day.",
       "why_it_matters": "This workout loosens the body and speeds recovery while maintaining feel for the water.",
-      "execution": "Easy, smooth strokes; mix in backstroke.",
       "contributes_to": ["swim_efficiency", "fatigue_resistance"],
       "related_metrics": ["recovery_score"]
     },
@@ -1371,7 +1354,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_strength", "acronym": "Strength", "full_name": "Strength & Mobility Session", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "Gym work for hips, glutes, legs, core and mobility, including plyometrics.",
       "why_it_matters": "This workout makes your body more resilient to training load and improves running economy and power on the bike.",
-      "execution": "Controlled technique; 2–4 sets of 6–12 reps; avoid heavy legs before key sessions.",
       "contributes_to": ["muscular_endurance", "running_economy", "fatigue_resistance"],
       "related_metrics": ["gct", "gct_balance", "running_economy"]
     },
@@ -1379,7 +1361,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_test", "acronym": "Test", "full_name": "Fitness Test", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A standardised all-out effort (e.g. 400 m + 200 m CSS test, 20-min FTP test).",
       "why_it_matters": "This workout measures your current fitness so training zones and race targets stay accurate.",
-      "execution": "Do it rested (end of a recovery week); warm up thoroughly; pace evenly.",
       "contributes_to": ["race_readiness", "swim_efficiency"],
       "related_metrics": ["css", "ftp", "lthr"]
     },
@@ -1387,7 +1368,6 @@ window.METRICS_REFERENCE = {
       "id": "wo_race_sim", "acronym": "Race Sim", "full_name": "Race-Pace Session", "category": "Workouts", "type": "workout", "tags": ["triathlon"],
       "definition": "A session that rehearses race pace, pacing strategy and nutrition.",
       "why_it_matters": "This workout builds confidence and tells you exactly how race pace feels after hours of effort.",
-      "execution": "Use race equipment and nutrition; hold the planned pace, not faster.",
       "contributes_to": ["race_readiness", "fatigue_resistance"],
       "related_metrics": ["race_pace", "brick"]
     }

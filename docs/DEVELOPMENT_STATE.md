@@ -3,10 +3,41 @@
 Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [AI_HANDOVER.md](AI_HANDOVER.md) · [README.md](../README.md)
 
-Last updated: 2026-12-30 (sport-aware views + English/Spanish desktop/mobile verification). Basis:
+Last updated: 2026-12-30 (per-session execution migration + EN/ES desktop/mobile verification). Basis:
 git history on `main`, current files.
 
-## Latest change: sport-aware views
+## Latest change: per-session execution instructions
+
+- Moved execution instructions out of both reference datasets into per-session
+  `how_to_execute` English step arrays. Spanish exact-step translations are in
+  `plan_i18n_es.js` → `executionSteps` (35 unique steps). All **202 sessions** matched
+  their previous workout-type/default instructions.
+- Preserved all **20 original instruction sets verbatim in both languages**. Three
+  unscheduled sets are retained as `session_templates`: `wo_swim_race_pace`, `wo_test`,
+  `wo_race_sim`. Templates never enter the calendar or analytics; generic templates
+  need no sport. All pre-existing plan data was verified unchanged.
+- Today/weekly cards retain native details expansion with structured ordered steps.
+  Workout help reads the selected session; generic guide entries deduplicate identical
+  variants and include applicable templates. Modal language changes/back preserve the
+  session id. No reference execution definitions/readers remain.
+- Legacy/missing instructions are omitted with a deduplicated warning; invalid steps
+  warn and are omitted. Missing Spanish uses English with a localized visible note and
+  warning. Three new `plan.execution*` keys: **1059 keys per locale**.
+- Validation: **35 regression checks passed**, edited-JS syntax, bilingual migration
+  parity, Node core/reference/JSON checks and `git diff --check`. Chromium at desktop
+  1280×844 and mobile 390×844, EN/ES: all eight sport profiles passed plan/Today card
+  checks, including synthetic per-session variants, missing fields and translation
+  fallback. All 20 guide instruction sets remain available with the demo plan.
+  All 11 analysis tabs passed with synthetic CSV + plan; cycling-filtered instructions,
+  native keyboard/emulated-touch expansion, modal Back and live language switching
+  passed. Spanish mobile instructions visually inspected. No captured console/page
+  errors or horizontal overflow.
+- Still static, no dependencies/build/backend/deployment changes. Browser checks are ad
+  hoc; public hosting, physical devices and other engines were not tested. Without a
+  loaded plan, execution sections are intentionally absent. Schema details:
+  [README §7](../README.md#session-execution-instructions).
+
+## Previous change: sport-aware views
 
 - Added the exported DOM-free `Sports` configuration for running, cycling, swimming,
   triathlon, Hyrox, strength, hiking and other. It drives activity/metric/chart/history/

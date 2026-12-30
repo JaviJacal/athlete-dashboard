@@ -119,7 +119,8 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
       "hr_zone": "Z2",                             // or "hr_range": [150, 175]
       "time_in_zones": { "z1": 15, "z2": 70, "z3": 15, "z4": 0, "z5": 0 },
       "elevation_gain_m": 35, "training_load": 42, "cadence_range": [170, 180],
-      "expected_recovery_hours": 16, "key_session": false, "notes": "" }
+      "expected_recovery_hours": 16, "key_session": false, "notes": "",
+      "how_to_execute": ["Comfortable but focused; HR should stay below Zone 3's upper limit."] }
   ],
   "target_metrics": {
     "vo2max": { "october": 44, "november": 45, "race_day": 50 },             // month keys or ISO dates
@@ -356,7 +357,7 @@ The tab contains:
 | Plan content | Where its explanations come from |
 |---|---|
 | Phases (matched by name, e.g. "Base 2" → base) | `phases` and `phase_keywords` in `metrics_reference.js` |
-| Workouts (`sport` + `workout_type`) | `workout_types`, falling back to `sport_defaults`. Workout entries carry the *why*, execution notes and `contributes_to` objectives |
+| Workouts (`sport` + `workout_type`) | Reference `workout_types`, falling back to `sport_defaults`, supply the *why* and `contributes_to` objectives. Execution steps belong to each plan session (below). |
 | Race objectives | `objectives` |
 | Training models and the pyramid | `training_models` |
 
@@ -364,10 +365,48 @@ The tab contains:
 
 | Where | Fields |
 |---|---|
-| `planned_workouts[]` | `"purpose"` (custom "why"), `"contributes_to": ["half_marathon", "ftp"]` |
+| `planned_workouts[]` | `"purpose"` (custom "why"), `"contributes_to": ["half_marathon", "ftp"]`, `"how_to_execute": ["Step one.", "Step two."]` |
 | `weekly_progression[]` | `"objective"`, `"notes"` |
 
 Weeks without detailed workouts show representative sessions (long ride, long run, swim volume) derived from the weekly targets.
+
+### Session execution instructions
+
+**How to execute it** is an optional `how_to_execute` array of non-empty English text
+steps on each `planned_workouts[]` / legacy `workouts[]` entry. Previously the cards
+inherited a generic paragraph from the reference workout type; they now read only
+the selected session's steps. Today and the weekly explorer share the same native
+details/summary control, with an ordered list inside.
+
+Before (instructions inherited from the reference):
+```json
+{"sport":"run","workout_type":"Easy"}
+```
+After (instructions supplied by the session):
+```json
+{"sport":"run","workout_type":"Easy","how_to_execute":["Keep HR in Zone 2 (you can speak in full sentences).","Slow down on hills.","Strides: 6 × 20 s fast but relaxed with full recovery."]}
+```
+
+Spanish steps are exact-string translations in `plan_i18n_es.js` → `executionSteps`,
+following the existing plan-overlay pattern. Editing/adding an English step requires
+updating that map. A missing Spanish translation keeps the English step and adds a
+localized notice and console warning. Missing instructions render no execution section;
+legacy/incomplete dated sessions warn once. Invalid field values/steps warn and are omitted.
+An explicit empty array intentionally omits the section. Uploaded instructions are escaped.
+
+All **202 scheduled sessions** were migrated using their previous workout-type/default
+lookup, with both languages preserved verbatim (joining steps with a space reproduces
+the old paragraphs). No scheduled session was unmatched. Three reference instruction
+sets had no scheduled match and are preserved as undated `session_templates[]`:
+`wo_swim_race_pace`, `wo_test`, `wo_race_sim`. Templates use the same instruction field;
+`sport` is optional for generic templates. They never enter Today, weekly totals or
+compliance. They are not automatically assigned to legacy sessions.
+
+Workout help modals read the active plan too: opening from a session keeps that session's
+instructions, including while changing language or using Back. Generic guide entries
+deduplicate identical plan instructions; different variants are grouped by session title.
+The three unscheduled templates preserve their guide content. Without a loaded plan,
+execution sections are omitted rather than fetched from reference data.
 
 ## 8. Languages (English / Español)
 

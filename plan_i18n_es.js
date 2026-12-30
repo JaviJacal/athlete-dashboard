@@ -8,6 +8,45 @@
   'use strict';
 
   const PLAN_I18N_ES = {
+    /* ---------- Per-session execution steps ---------- */
+    executionSteps: {
+      'Keep HR in Zone 2 (you can speak in full sentences).': 'Mantén la FC en zona 2 (puedes hablar con frases completas).',
+      'Slow down on hills.': 'Baja el ritmo en cuestas.',
+      'Strides: 6 × 20 s fast but relaxed with full recovery.': 'Aceleraciones: 6 × 20 s rápidas pero relajadas con recuperación completa.',
+      'Start slower than you think.': 'Empieza más despacio de lo que crees.',
+      'Fuel every 30–40 min on runs over 75 min.': 'Aliméntate cada 30–40 min en carreras de más de 75 min.',
+      'If a fast finish is planned, hold goal pace (5:00 /km) only in the last kilometres.': 'Si hay final rápido planificado, mantén el ritmo objetivo (5:00 /km) solo en los últimos kilómetros.',
+      'Warm up 15–20 min easy.': 'Calienta 15–20 min suave.',
+      'Run the reps at the target pace in the notes — not faster.': 'Corre las repeticiones al ritmo objetivo que figura en las notas, no más rápido.',
+      'Cool down easy.': 'Vuelve a la calma suave.',
+      'Comfortable but focused; HR should stay below Zone 3\'s upper limit.': 'Cómoda pero concentrada; la FC debe mantenerse por debajo del límite superior de la zona 3.',
+      'Hard but controlled — you could hold it for ~1 hour.': 'Duro pero controlado: podrías mantenerlo ~1 hora.',
+      'Keep reps even; stop if form breaks down.': 'Mantén repeticiones regulares; para si la técnica se rompe.',
+      'Thorough warm-up.': 'Calentamiento completo.',
+      'Reps fast but smooth; full jog recovery.': 'Repeticiones rápidas pero fluidas; recuperación completa al trote.',
+      'Quality over quantity.': 'Calidad antes que cantidad.',
+      'Change quickly.': 'Cambia rápido.',
+      'Start with a quick, light cadence; settle into target pace after 1–2 km.': 'Empieza con una cadencia rápida y ligera; encuentra el ritmo objetivo tras 1–2 km.',
+      'Don\'t start faster than goal pace.': 'No salgas más rápido que el ritmo objetivo.',
+      'Steady power/HR; eat 60–90 g carbs per hour; hold race-effort blocks at the speed in the notes.': 'Potencia/FC constantes; come 60–90 g de hidratos por hora; mantén los bloques a esfuerzo de carrera a la velocidad indicada en las notas.',
+      'Smooth pedalling at 85–95 rpm; HR in Zone 2.': 'Pedaleo fluido a 85–95 rpm; FC en zona 2.',
+      'Spin-ups if noted.': 'Aceleraciones de cadencia si se indican.',
+      'Truly easy — if in doubt, go easier.': 'Realmente suave: si dudas, ve aún más suave.',
+      'Light gear, high cadence.': 'Desarrollo ligero, cadencia alta.',
+      'Hold steady effort for each block; recover 3–5 min easy between.': 'Mantén un esfuerzo constante en cada bloque; recupera 3–5 min suave entre bloques.',
+      'Warm up well; hold each interval steady; full recovery between.': 'Calienta bien; mantén cada serie constante; recuperación completa entre series.',
+      'Relaxed breathing, long strokes, consistent pace per 100 m.': 'Respiración relajada, brazadas largas, ritmo constante por 100 m.',
+      'Hold the CSS pace on every repeat; 10–20 s rest.': 'Mantén el ritmo CSS en cada repetición; 10–20 s de descanso.',
+      'Consistency beats speed.': 'La constancia supera a la velocidad.',
+      'Quality over speed: catch-up, fingertip drag, single-arm, sculling.': 'Calidad antes que velocidad: catch-up, fingertip drag, un solo brazo, sculling.',
+      'Count strokes per length.': 'Cuenta las brazadas por largo.',
+      'Even pace; practise sighting every 6–8 strokes if possible.': 'Ritmo regular; practica el avistamiento cada 6–8 brazadas si es posible.',
+      'Easy, smooth strokes; mix in backstroke.': 'Brazadas suaves y fluidas; combina con espalda.',
+      'Controlled technique; 2–4 sets of 6–12 reps; avoid heavy legs before key sessions.': 'Técnica controlada; 2–4 series de 6–12 repeticiones; evita piernas pesadas antes de sesiones clave.',
+      'Do it rested (end of a recovery week); warm up thoroughly; pace evenly.': 'Hazlo descansado (al final de una semana de recuperación); calienta a fondo; regula el esfuerzo de forma uniforme.',
+      'Use race equipment and nutrition; hold the planned pace, not faster.': 'Usa el material y la nutrición de carrera; mantén el ritmo planificado, no más rápido.'
+    },
+
     /* ---------- Season phases ---------- */
     phases: {
       'Base 1': 'Base 1',
@@ -36,6 +75,9 @@
 
     /* ---------- Planned workout titles (95 unique) ---------- */
     titles: {
+      'Race-Pace / Race-Simulation Swim': 'Natación a ritmo de carrera / simulación de carrera',
+      'Fitness Test': 'Test de forma física',
+      'Race-Pace Session': 'Sesión a ritmo de carrera',
       'Indoor endurance ride': 'Rodaje indoor de resistencia',
       'Aerobic swim 2400 m': 'Natación aeróbica 2400 m',
       'Tempo run 3 x 2 km': 'Carrera tempo 3 x 2 km',
@@ -171,6 +213,9 @@
 
     /* ---------- Workout types (17 unique) ---------- */
     workoutTypes: {
+      'Race pace': 'Ritmo de carrera',
+      'Test': 'Test de forma física',
+      'Race simulation': 'Simulación de carrera',
       'Endurance': 'Resistencia',
       'Tempo': 'Tempo',
       'Technique': 'Técnica',
