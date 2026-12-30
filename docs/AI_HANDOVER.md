@@ -53,6 +53,20 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   Spanish mobile screenshot inspected. All 32 regressions also pass in Los Angeles,
   Madrid and Auckland timezones. Non-running compliance omits running dynamics, and
   context refresh dismisses stale tooltips.
+- Session 8 (2026-12-30): moved all execution text from both reference datasets into plan
+  session `how_to_execute` arrays plus `plan_i18n_es.js.executionSteps`. Approved approach:
+  English in JSON, Spanish in the existing exact-string overlay; unmatched definitions
+  preserved as unscheduled templates, not invented calendar workouts. All 202 sessions
+  matched; all 20 EN/ES paragraphs verified verbatim by joining steps. Three orphan sets:
+  `wo_swim_race_pace`, `wo_test`, `wo_race_sim`. All other plan data is unchanged.
+  Shared cards/Today/help render plan steps; help retains initiating session context.
+  Legacy/invalid data warns and omits instructions; missing Spanish keeps English with
+  an explicit localized note. **35 regressions pass / 1059 locale keys**. Chromium
+  1280/390 px EN/ES checks passed across all eight sport views, synthetic missing/
+  translated/untranslated variants, all 20 guide instruction sets, and all 11 analysis
+  tabs with CSV + plan. Native keyboard/emulated-touch expansion, modal Back and
+  live-language context passed; Spanish mobile instructions visually inspected.
+  No captured console/page errors or overflow. Static deployment files unchanged.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
@@ -104,6 +118,14 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   `sport.station/sets/reps/weightKg/distanceM/phasePurpose/phaseFatigue`,
   eight `sportProfile.*` keys and eight `station.*` keys. All have matching EN/ES
   placeholders. Custom authored plan text retains the existing exact-overlay fallback.
+- Execution ownership: plan `planned_workouts[]` / legacy `workouts[]` own
+  `how_to_execute: string[]`; normalized `howToExecute` survives sport projection.
+  Optional `session_templates[]` use the same schema without a date; generic templates
+  omit sport. They preserve unscheduled guide content, never supply automatic legacy
+  session defaults, and never enter analytics. Three new UI keys:
+  `plan.executionMissing`, `plan.executionInvalid`, `plan.executionFallback`.
+  Add every new English execution step to the Spanish `executionSteps` overlay.
+  See [README §7](../README.md#session-execution-instructions).
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
 
 ## Assumptions
@@ -136,7 +158,7 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 - Application:
   - `index.html` — markup, language/sport selectors, scripts, sport-filtered tabs, Chart.js CDN.
   - `script.js` — all logic; includes `I18N`/`Sports` core, localized Help/PlanView/UI; exports at bottom.
-  - `locales.js` — data-only EN/ES translation catalogue (1056 keys each).
+  - `locales.js` — data-only EN/ES translation catalogue (1059 keys each).
   - `metrics_reference.js` — data-only English reference content (`window.METRICS_REFERENCE`).
   - `metrics_reference_es.js` — data-only Spanish reference overlay.
   - `plan_i18n_es.js` — data-only Spanish plan-content overlay.
@@ -147,7 +169,7 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   - `.github/workflows/pages.yml` — GitHub Pages artifact/deploy workflow.
   - Remote branches `main` and `gh-pages` (both pushed to origin).
 - Tests:
-  - `tests/regression.js` — zero-dependency headless regression checks (32 checks, incl. i18n/sport/Today).
+  - `tests/regression.js` — zero-dependency headless regression checks (35 checks, incl. i18n/sport/Today/execution).
   - `tests/fixtures/sample_activities.csv` — synthetic non-sensitive fixture.
 - Documentation:
   - `README.md` — formats, metrics formulas, extension points, security.

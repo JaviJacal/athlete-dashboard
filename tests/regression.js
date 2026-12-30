@@ -247,10 +247,11 @@ check('Spanish plan overlay covers every plan string and helper', () => {
     assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.phases, ph.name), `missing phase translation: ${ph.name}`);
     assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.phaseObjectives, ph.objective), `missing phase objective: ${ph.objective}`);
   });
-  P.planned_workouts.forEach(w => {
+  P.planned_workouts.concat(P.session_templates).forEach(w => {
     if (w.title) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.titles, w.title), `missing workout title: ${w.title}`);
     if (w.workout_type) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.workoutTypes, w.workout_type), `missing workout type: ${w.workout_type}`);
     if (w.notes) assert.ok(Object.prototype.hasOwnProperty.call(PLAN_ES.notes, w.notes), `missing workout note: ${w.notes}`);
+    (w.how_to_execute || []).forEach(step => assert.ok(PLAN_ES.executionSteps[step], `missing execution translation: ${step}`));
   });
   const raceWeek = P.weekly_progression.find(w => w.goal_race_targets);
   assert.ok(raceWeek, 'demo plan should include goal race targets');
@@ -490,6 +491,94 @@ check('reference data and information cards no longer contain the removed race-r
   const es = require(path.join(ROOT, 'metrics_reference_es.js'));
   Object.values(es.metrics).forEach(m => assert.ok(!(field in m)));
   assert.ok(!SCRIPT_TEXT.includes(field));
+});
+
+check('execution instructions belong to sessions and unscheduled templates, not reference data', () => {
+  const vm = require('vm'), context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'metrics_reference.js'), 'utf8'), context);
+  const es = require(path.join(ROOT, 'metrics_reference_es.js'));
+  context.window.METRICS_REFERENCE.metrics.forEach(m => assert.ok(!('execution' in m)));
+  Object.values(es.metrics).forEach(m => assert.ok(!('execution' in m)));
+  const before = JSON.stringify(PLAN_JSON);
+  const plan = A.Plan.normalize(PLAN_JSON);
+  assert.ok(plan.workouts.every(w => w.howToExecute.length));
+  assert.deepEqual(plan.sessionTemplates.map(w => w.id), ['wo_swim_race_pace', 'wo_test', 'wo_race_sim']);
+  assert.ok(plan.sessionTemplates.every(w => !w.date && w.howToExecute.length));
+  for (const sport of Object.keys(A.Sports.profiles)) {
+    const projected = A.Plan.normalize(PLAN_JSON, sport);
+    assert.ok(projected.workouts.every(w => w.howToExecute.length));
+    assert.ok(projected.sessionTemplates.every(w => !w.sport || A.Sports.activities(sport).includes(w.sport)));
+  }
+  assert.equal(JSON.stringify(PLAN_JSON), before);
+  assert.equal(plan.workouts.length, PLAN_JSON.planned_workouts.length, 'templates must not become scheduled workouts');
+  const prev = A.I18N.locale;
+  try {
+    for (const locale of ['en', 'es']) {
+      A.I18N.setLocale(locale, false);
+      plan.workouts.concat(plan.sessionTemplates).forEach(w => {
+        const actual = A.Plan.localizeExecution(w.howToExecute);
+        assert.equal(actual.fallback, false);
+        assert.deepEqual(actual.steps, w.howToExecute.map(s => locale === 'es' ? PLAN_ES.executionSteps[s] : s));
+      });
+    }
+  } finally { A.I18N.setLocale(prev, false); }
+});
+
+check('missing, malformed and untranslated instructions warn safely without breaking plans', () => {
+  const warnings = [], warn = console.warn, locale = A.I18N.locale;
+  A.Plan.instructionWarnings.clear();
+  console.warn = (...args) => warnings.push(args.join(' '));
+  try {
+    A.I18N.setLocale('en', false);
+    const raw = { sport: 'running', workouts: [{ date: '2026-12-30', sport: 'run' }] };
+    const legacy = A.Plan.normalize(raw);
+    assert.deepEqual(legacy.workouts[0].howToExecute, []);
+    A.Plan.normalize(raw);
+    assert.equal(warnings.length, 1, 'legacy warning should not repeat');
+    assert.deepEqual(A.Plan.executionSteps('not an array'), []);
+    assert.deepEqual(A.Plan.executionSteps([null, '', 'Valid step.']), ['Valid step.']);
+    assert.equal(warnings.length, 2, 'invalid input must warn once');
+    A.I18N.setLocale('es', false);
+    assert.deepEqual(A.Plan.localizeExecution(['Untranslated custom step.']), { steps: ['Untranslated custom step.'], fallback: true });
+    assert.ok(warnings[2].includes(ES['plan.executionFallback']));
+    const html = A.PlanView.executionHtml(['<img src=x onerror=alert(1)>']);
+    assert.ok(html.includes('&lt;img'));
+    assert.ok(!html.includes('<img'));
+    assert.ok(html.includes(ES['plan.executionFallback']));
+  } finally { console.warn = warn; A.I18N.setLocale(locale, false); }
+});
+
+check('session cards and help read the selected session instructions with no reference fallback', () => {
+  const vm = require('vm'), context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'metrics_reference.js'), 'utf8'), context);
+  const prev = { ref: A.Help.ref, byId: A.Help.byId, re: A.Help.re, plan: A.PlanView.plan, R: A.PlanView.R, locale: A.I18N.locale };
+  try {
+    A.I18N.setLocale('en', false);
+    A.Help.ref = context.window.METRICS_REFERENCE;
+    A.Help.byId = Object.fromEntries(A.Help.ref.metrics.map(m => [m.id, m]));
+    A.Help.re = null;
+    A.PlanView.R = null;
+    const raw = { sport: 'running', workouts: [
+      { id: 'first', date: '2026-12-30', sport: 'run', workout_type: 'Easy', how_to_execute: ['First custom step.'] },
+      { id: 'second', date: '2026-12-30', sport: 'run', workout_type: 'Easy', how_to_execute: ['Second custom step.'] },
+      { id: 'missing', date: '2026-12-30', sport: 'run', workout_type: 'Easy' }
+    ] };
+    A.PlanView.plan = A.Plan.normalize(raw);
+    const sessions = A.Plan.todaySchedule(A.PlanView.plan, new Date(2026, 11, 30)).workouts;
+    const html = A.PlanView.workoutCard(sessions[0]);
+    assert.ok(html.includes('First custom step.'));
+    assert.ok(html.includes('<ol class="execution-steps">'));
+    assert.ok(!html.includes('Second custom step.'));
+    assert.ok(!A.PlanView.workoutCard(sessions[2]).includes('execution-steps'));
+    assert.ok(!A.PlanView.helpExecution('wo_easy', 'first').includes('Second custom step.'));
+    assert.equal(A.PlanView.helpExecution('wo_easy', 'missing'), '');
+    assert.ok(A.PlanView.helpExecution('wo_easy').includes('Second custom step.'));
+    A.PlanView.plan = A.Plan.normalize(PLAN_JSON);
+    assert.ok(A.PlanView.helpExecution('wo_swim_race_pace').includes(PLAN_JSON.session_templates[0].how_to_execute[0]));
+  } finally {
+    A.Help.ref = prev.ref; A.Help.byId = prev.byId; A.Help.re = prev.re;
+    A.PlanView.plan = prev.plan; A.PlanView.R = prev.R; A.I18N.setLocale(prev.locale, false);
+  }
 });
 
 console.log(`\n${passed} checks passed${process.exitCode ? ' (with failures)' : ''}`);

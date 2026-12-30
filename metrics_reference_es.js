@@ -2311,7 +2311,6 @@
         "Usa un tope de FC.",
         "Corre sobre superficies blandas cuando sea posible."
       ],
-      "execution": "Mantén la FC en zona 2 (puedes hablar con frases completas). Baja el ritmo en cuestas. Aceleraciones: 6 × 20 s rápidas pero relajadas con recuperación completa.",
       "acronym": "Carrera suave"
     },
     "wo_long_run": {
@@ -2329,7 +2328,6 @@
         "Aumenta ≤ 1–2 km por semana.",
         "Practica los geles y bebidas de carrera."
       ],
-      "execution": "Empieza más despacio de lo que crees. Aliméntate cada 30–40 min en carreras de más de 75 min. Si hay final rápido planificado, mantén el ritmo objetivo (5:00 /km) solo en los últimos kilómetros.",
       "acronym": "Tirada larga"
     },
     "wo_tempo": {
@@ -2347,7 +2345,6 @@
         "Parciales regulares.",
         "Hombros relajados y cadencia rápida."
       ],
-      "execution": "Calienta 15–20 min suave. Corre las repeticiones al ritmo objetivo que figura en las notas, no más rápido. Vuelve a la calma suave."
     },
     "wo_steady": {
       "full_name": "Carrera constante",
@@ -2359,7 +2356,6 @@
       ],
       "definition": "Una carrera continua en zona 2 alta / zona 3 baja.",
       "why_it_matters": "Este entrenamiento eleva el ritmo que puedes sostener aeróbicamente y sirve de puente entre la carrera suave y el ritmo de carrera.",
-      "execution": "Cómoda pero concentrada; la FC debe mantenerse por debajo del límite superior de la zona 3.",
       "acronym": "Constante"
     },
     "wo_threshold": {
@@ -2373,7 +2369,6 @@
       ],
       "definition": "Esfuerzos repetidos de 1,5–3 km alrededor de tu ritmo de umbral de lactato con recuperaciones cortas.",
       "why_it_matters": "Este entrenamiento sube tu umbral de lactato, de modo que el ritmo de carrera supone un porcentaje menor de tu máximo y se siente más fácil.",
-      "execution": "Duro pero controlado: podrías mantenerlo ~1 hora. Mantén repeticiones regulares; para si la técnica se rompe."
     },
     "wo_intervals": {
       "full_name": "Series de VO2max",
@@ -2387,7 +2382,6 @@
       ],
       "definition": "Repeticiones cortas y rápidas (800 m–1,2 km) a ritmo de 5K–10K con recuperaciones al trote.",
       "why_it_matters": "Este entrenamiento eleva tu VO2max, el techo de tu motor aeróbico, y mejora la economía de carrera a velocidad.",
-      "execution": "Calentamiento completo. Repeticiones rápidas pero fluidas; recuperación completa al trote. Calidad antes que cantidad.",
       "acronym": "Intervalos"
     },
     "wo_brick": {
@@ -2401,7 +2395,6 @@
       ],
       "definition": "Una carrera que empieza inmediatamente después de una salida en bici.",
       "why_it_matters": "Este entrenamiento enseña a tu cuerpo a pasar del ciclismo a la carrera de forma eficiente, una habilidad clave en triatlón.",
-      "execution": "Cambia rápido. Empieza con una cadencia rápida y ligera; encuentra el ritmo objetivo tras 1–2 km. No salgas más rápido que el ritmo objetivo."
     },
     "wo_long_ride": {
       "full_name": "Salida larga de resistencia",
@@ -2418,7 +2411,6 @@
         "Monta tu bici de carrera en posición de carrera.",
         "Practica beber en posición aerodinámica."
       ],
-      "execution": "Potencia/FC constantes; come 60–90 g de hidratos por hora; mantén los bloques a esfuerzo de carrera a la velocidad indicada en las notas.",
       "acronym": "Bici larga"
     },
     "wo_bike_endurance": {
@@ -2432,7 +2424,6 @@
       ],
       "definition": "Una salida constante en zona 2, a menudo en rodillo.",
       "why_it_matters": "Este entrenamiento añade volumen aeróbico de ciclismo con poca fatiga, reforzando tu resistencia específica en bici.",
-      "execution": "Pedaleo fluido a 85–95 rpm; FC en zona 2. Aceleraciones de cadencia si se indican."
     },
     "wo_bike_recovery": {
       "full_name": "Pedaleo de recuperación",
@@ -2445,7 +2436,6 @@
       ],
       "definition": "Una salida muy suave en zona 1.",
       "why_it_matters": "Este entrenamiento aumenta el flujo sanguíneo a los músculos cansados y acelera la recuperación sin añadir fatiga.",
-      "execution": "Realmente suave: si dudas, ve aún más suave. Desarrollo ligero, cadencia alta."
     },
     "wo_sweet_spot": {
       "full_name": "Salida sweet spot / tempo",
@@ -2458,7 +2448,6 @@
       ],
       "definition": "Series largas al 88–94 % de la FTP (zona 3 alta).",
       "why_it_matters": "Este entrenamiento sube tu FTP y tu resistencia muscular de forma eficiente, para que la potencia de carrera se sienta más fácil.",
-      "execution": "Mantén un esfuerzo constante en cada bloque; recupera 3–5 min suave entre bloques."
     },
     "wo_bike_threshold": {
       "full_name": "Sesión de bici FTP / umbral",
@@ -2471,7 +2460,6 @@
       ],
       "definition": "Series al 95–105 % de la FTP (zona 4).",
       "why_it_matters": "Este entrenamiento mejora tu potencia umbral funcional y te permite sostener potencias más altas durante el sector de ciclismo de tu carrera.",
-      "execution": "Calienta bien; mantén cada serie constante; recuperación completa entre series.",
       "acronym": "Sesión FTP"
     },
     "wo_swim_endurance": {
@@ -2485,7 +2473,6 @@
       ],
       "definition": "Natación continua o en series largas a un ritmo aeróbico cómodo.",
       "why_it_matters": "Este entrenamiento construye la resistencia específica de natación y te permite practicar una técnica eficiente a lo largo de la distancia.",
-      "execution": "Respiración relajada, brazadas largas, ritmo constante por 100 m.",
       "acronym": "Natación aeróbica"
     },
     "wo_css": {
@@ -2499,7 +2486,6 @@
       ],
       "definition": "Repeticiones de 100–500 m a tu velocidad crítica de natación con descansos cortos.",
       "why_it_matters": "Este entrenamiento sube tu umbral de natación para que tu ritmo de carrera de 1:40 /100 m sea más cómodo.",
-      "execution": "Mantén el ritmo CSS en cada repetición; 10–20 s de descanso. La constancia supera a la velocidad.",
       "acronym": "Series CSS"
     },
     "wo_technique": {
@@ -2514,7 +2500,6 @@
       ],
       "definition": "Una sesión de natación centrada en ejercicios, pull buoy y mecánica de brazada.",
       "why_it_matters": "Este entrenamiento mejora tu eficiencia de brazada: nadar más rápido con el mismo esfuerzo es la velocidad más barata del triatlón.",
-      "execution": "Calidad antes que velocidad: catch-up, fingertip drag, un solo brazo, sculling. Cuenta las brazadas por largo.",
       "acronym": "Técnica"
     },
     "wo_swim_race_pace": {
@@ -2528,7 +2513,6 @@
       ],
       "definition": "Series largas o natación continua al ritmo objetivo de carrera (1:40 /100 m).",
       "why_it_matters": "Este entrenamiento te enseña a mantener el ritmo de carrera durante los 1,9 km completos y construye confianza para la salida.",
-      "execution": "Ritmo regular; practica el avistamiento cada 6–8 brazadas si es posible.",
       "acronym": "Natación a ritmo"
     },
     "wo_swim_recovery": {
@@ -2541,7 +2525,6 @@
       ],
       "definition": "Natación corta y muy suave después de un día duro.",
       "why_it_matters": "Este entrenamiento suelta el cuerpo y acelera la recuperación manteniendo el tacto con el agua.",
-      "execution": "Brazadas suaves y fluidas; combina con espalda."
     },
     "wo_strength": {
       "full_name": "Sesión de fuerza y movilidad",
@@ -2555,7 +2538,6 @@
       ],
       "definition": "Trabajo de gimnasio para caderas, glúteos, piernas, core y movilidad, incluida pliometría.",
       "why_it_matters": "Este entrenamiento hace tu cuerpo más resistente a la carga de entrenamiento y mejora la economía de carrera y la potencia en bici.",
-      "execution": "Técnica controlada; 2–4 series de 6–12 repeticiones; evita piernas pesadas antes de sesiones clave.",
       "acronym": "Fuerza"
     },
     "wo_test": {
@@ -2569,7 +2551,6 @@
       ],
       "definition": "Un esfuerzo estandarizado a tope (p. ej., test CSS de 400 m + 200 m, test FTP de 20 min).",
       "why_it_matters": "Este entrenamiento mide tu forma física actual para que las zonas de entrenamiento y los objetivos de carrera sigan siendo precisos.",
-      "execution": "Hazlo descansado (al final de una semana de recuperación); calienta a fondo; regula el esfuerzo de forma uniforme."
     },
     "wo_race_sim": {
       "full_name": "Sesión a ritmo de carrera",
@@ -2582,7 +2563,6 @@
       ],
       "definition": "Una sesión que ensaya el ritmo de carrera, la estrategia de ritmo y la nutrición.",
       "why_it_matters": "Este entrenamiento construye confianza y te dice exactamente cómo se siente el ritmo de carrera tras horas de esfuerzo.",
-      "execution": "Usa el material y la nutrición de carrera; mantén el ritmo planificado, no más rápido.",
       "acronym": "Sim. carrera"
     }
   },

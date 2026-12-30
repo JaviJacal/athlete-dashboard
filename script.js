@@ -185,6 +185,10 @@
   const pad2 = n => String(n).padStart(2, '0');
 
   const U = {
+    warnOnce(seen, namespace, key, vars) {
+      const message = I18N.t(key, vars);
+      if (!seen.has(message)) { seen.add(message); console.warn(`[${namespace}]`, message); }
+    },
     normKey(s) {
       return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[®™©]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -619,8 +623,7 @@
     },
     warned: new Set(),
     warn(key, vars) {
-      const message = I18N.t(key, vars);
-      if (!this.warned.has(message)) { this.warned.add(message); console.warn('[sport]', message); }
+      U.warnOnce(this.warned, 'sport', key, vars);
     },
     resolve(value, warn = true) {
       if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(this.profiles, value)) return value;
@@ -671,6 +674,8 @@
       plan.targets = filterFields(plan.targets, 'target', 'targets');
       plan.workouts = source.workouts.filter(w => Plan.isRestWorkout(w) || this.activities(sport).includes(w.sport))
         .map(w => filterFields(w, 'workout', 'workouts'));
+      plan.sessionTemplates = (source.sessionTemplates || []).filter(w => !w.sport || this.activities(sport).includes(w.sport))
+        .map(w => filterFields(w, 'workout', 'session_templates'));
       plan.weeks = source.weeks.map(w => {
         const out = filterFields(w, 'week', 'weeks');
         const original = source.workouts.filter(x => x.date >= w.start && x.date < w.end);
@@ -691,8 +696,29 @@
   };
 
   const Plan = {
+    instructionWarnings: new Set(),
+    executionSteps(value) {
+      if (value == null) return [];
+      if (!Array.isArray(value) || value.some(step => typeof step !== 'string' || !step.trim())) {
+        U.warnOnce(this.instructionWarnings, 'plan', 'plan.executionInvalid');
+      }
+      return Array.isArray(value) ? value.filter(step => typeof step === 'string' && step.trim()) : [];
+    },
+    localizeExecution(steps = []) {
+      const overlay = I18N.locale === 'es' && I18N.planOverlay();
+      const translations = overlay && overlay.executionSteps;
+      let fallback = false;
+      const localized = steps.map(step => {
+        if (I18N.locale !== 'es') return step;
+        if (translations && typeof translations[step] === 'string' && translations[step].trim()) return translations[step];
+        fallback = true;
+        return step;
+      });
+      if (fallback) U.warnOnce(this.instructionWarnings, 'plan', 'plan.executionFallback');
+      return { steps: localized, fallback };
+    },
     empty() {
-      return { sport: 'triathlon', declaredSport: 'triathlon', ignoredFields: [], athlete: {}, startDate: null, raceDate: null, event: null, phases: [], weeks: [], workouts: [], targets: { dynamics: {}, vo2max: [], ftp: [], css: [] }, raceTargets: null, recoveryTargets: CONFIG.defaultRecoveryTargets, hasPlan: false };
+      return { sport: 'triathlon', declaredSport: 'triathlon', ignoredFields: [], athlete: {}, startDate: null, raceDate: null, event: null, phases: [], weeks: [], workouts: [], sessionTemplates: [], targets: { dynamics: {}, vo2max: [], ftp: [], css: [] }, raceTargets: null, recoveryTargets: CONFIG.defaultRecoveryTargets, hasPlan: false };
     },
     zoneDist(z) {
       if (!z) return null;
@@ -836,11 +862,15 @@
       const raceWeek = plan.weeks.find(w => w.raceTargets);
       plan.raceTargets = json.race_targets || (raceWeek && raceWeek.raceTargets) || null;
 
-      plan.workouts = (json.planned_workouts || json.workouts || []).map((w, i) => {
+      const normalizeWorkout = (w, i) => {
         const tz = w.time_in_zones;
+        const date = U.parseDate(w.date);
+        if (date && w.how_to_execute == null && !this.isRestWorkout({ type: w.workout_type || w.type, title: w.title })) {
+          U.warnOnce(this.instructionWarnings, 'plan', 'plan.executionMissing');
+        }
         return {
           id: w.id || `pw${i + 1}`,
-          date: U.parseDate(w.date),
+          date,
           sport: Garmin.classifySport(w.sport || w.type || ''),
           type: w.workout_type || w.type || '',
           title: w.title || (w.station ? Sports.stationLabel(w.station) : '') || w.workout_type ||
@@ -859,11 +889,16 @@
           key: !!w.key_session,
           notes: w.notes || '',
           purpose: w.purpose || w.why || null,
+          howToExecute: this.executionSteps(w.how_to_execute),
           contributes: Array.isArray(w.contributes_to) ? w.contributes_to : null,
           station: w.station || null, sets: U.num(w.sets), reps: U.num(w.reps),
           weightKg: U.num(w.weight_kg), distanceM: U.num(w.distance_m)
         };
-      }).filter(w => w.date).sort((a, b) => a.date - b.date);
+      };
+      plan.workouts = (json.planned_workouts || json.workouts || []).map(normalizeWorkout)
+        .filter(w => w.date).sort((a, b) => a.date - b.date);
+      plan.sessionTemplates = (json.session_templates || []).map((w, i) =>
+        Object.assign(normalizeWorkout(w, i), { sport: w.sport ? Garmin.classifySport(w.sport) : null }));
 
       const tm = json.target_metrics || {};
       const rd = tm.running_dynamics || {};
@@ -1869,7 +1904,7 @@
     refreshOpen() {
       if (!this.current) return;
       const c = this.current;
-      if (c.kind === 'metric') this.open(c.id, false);
+      if (c.kind === 'metric') this.open(c.id, false, c.workoutId);
       else if (c.kind === 'chart') this.openChart(c.id, false);
     },
 
@@ -1895,7 +1930,8 @@
         if (t) {
           e.preventDefault();
           this.hideTip(true);
-          if (t.dataset.help) this.open(t.dataset.help); else this.openChart(t.dataset.chartHelp);
+          const session = t.closest('[data-workout-id]');
+          if (t.dataset.help) this.open(t.dataset.help, true, session && session.dataset.workoutId); else this.openChart(t.dataset.chartHelp);
           return;
         }
         if (e.target.closest('[data-close]')) this.close();
@@ -2004,11 +2040,11 @@
     },
 
     /* ---------- modal ---------- */
-    open(id, push = true) {
+    open(id, push = true, workoutId = null) {
       const m = this.byId[id];
       if (!m) return;
       this.beforeShow(push);
-      this.current = { kind: 'metric', id };
+      this.current = { kind: 'metric', id, workoutId };
       $('helpBody').innerHTML = this.metricHtml(m);
       this.show();
     },
@@ -2045,7 +2081,7 @@
     back() {
       const prev = this.stack.pop();
       if (!prev) return;
-      if (prev.kind === 'metric') this.open(prev.id, false); else this.openChart(prev.id, false);
+      if (prev.kind === 'metric') this.open(prev.id, false, prev.workoutId); else this.openChart(prev.id, false);
     },
     relatedHtml(ids) {
       const r = (ids || []).filter(id => this.byId[id]);
@@ -2075,7 +2111,7 @@
           ${sec(I18N.t('help.coachUse'), p(m.coach_use))}
           ${sec(I18N.t('help.example'), p(m.example))}
         </div>
-        ${sec(I18N.t('help.execution'), p(m.execution))}
+        ${m.type === 'workout' ? sec(I18N.t('help.execution'), PlanView.helpExecution(m.id, this.current && this.current.workoutId)) : ''}
         ${sec(I18N.t('help.contributesTo'), contrib ? `<div class="chips">${contrib}</div>` : '')}
         ${sec(I18N.t('help.principles'), list(m.principles))}
         ${sec(I18N.t('help.benefits'), list(m.benefits))}
@@ -2188,6 +2224,30 @@
     workoutEntry(x) {
       const map = this.ref('workout_types'), t = U.normKey(x.type);
       return Help.byId[map[`${x.sport}:${t}`] || map[t] || this.ref('sport_defaults')[x.sport]] || null;
+    },
+    executionHtml(steps) {
+      const localized = Plan.localizeExecution(steps);
+      if (!localized.steps.length) return '';
+      return `<ol class="execution-steps">${localized.steps.map(step => `<li>${Help.linkify(step)}</li>`).join('')}</ol>` +
+        (localized.fallback ? `<p class="muted">${U.esc(I18N.t('plan.executionFallback'))}</p>` : '');
+    },
+    helpExecution(id, workoutId) {
+      if (!this.plan) return '';
+      const matches = this.plan.workouts.concat(this.plan.sessionTemplates).filter(w => {
+        const entry = this.workoutEntry(w);
+        return entry && entry.id === id;
+      });
+      if (workoutId) {
+        const session = matches.find(w => w.id === workoutId);
+        return session ? this.executionHtml(session.howToExecute) : '';
+      }
+      const groups = new Map();
+      matches.filter(w => w.howToExecute.length).forEach(w => {
+        const key = JSON.stringify(w.howToExecute);
+        if (!groups.has(key)) groups.set(key, w);
+      });
+      return [...groups.values()].map(w =>
+        (groups.size > 1 ? `<h5>${U.esc(I18N.planTitle(w.title))}</h5>` : '') + this.executionHtml(w.howToExecute)).join('');
     },
     objectivesOf(x, entry) {
       const objs = this.ref('objectives');
@@ -2673,7 +2733,7 @@
       const dist = x.distanceKm ? (x.sport === 'swim' ? `${I18N.num(Math.round(x.distanceKm * 1000), 0)} ${I18N.t('unit.m')}` : `${U.fmt(x.distanceKm, x.distanceKm < 20 ? 1 : 0)} ${I18N.t('unit.km')}`) : '';
       const why = I18N.planNote(x.purpose) || (e ? e.why_it_matters : I18N.t('planView.partOfWeeklyPlan'));
       return `
-        <article class="wo-card" style="--c:${CONFIG.sportColors[x.sport] || '#94a3b8'}">
+        <article class="wo-card" data-workout-id="${U.esc(x.id || '')}" style="--c:${CONFIG.sportColors[x.sport] || '#94a3b8'}">
           <header>
             <span class="wo-sport">${SPORT_ICONS[x.sport] || '•'} ${U.esc(CONFIG.sportLabels[x.sport] || x.sport)}</span>
             ${x.key ? `<span class="badge warn" title="${U.esc(I18N.t('planView.keyTooltip'))}">${U.esc(I18N.t('planView.keyBadge'))}</span>` : ''}
@@ -2693,7 +2753,7 @@
           <div class="wo-why">
             <b>${U.esc(I18N.t('planView.whyWorkout'))}</b>
             <p>${Help.linkify(why)}</p>
-            ${e && e.execution ? `<details><summary>${U.esc(I18N.t('planView.howExecute'))}</summary><p>${Help.linkify(e.execution)}</p></details>` : ''}
+            ${x.howToExecute && x.howToExecute.length ? `<details><summary>${U.esc(I18N.t('planView.howExecute'))}</summary>${this.executionHtml(x.howToExecute)}</details>` : ''}
           </div>
           ${objs.length ? `<div class="wo-goals"><span>${U.esc(I18N.t('planView.contributesTo'))}</span>${objs.map(o => `<a href="#" class="goal-chip term" data-help="${o.help}" style="--c:${o.color}">${o.icon} ${U.esc(o.label)}</a>`).join('')}</div>` : ''}
           ${e ? `<a href="#" class="learn-more" data-help="${e.id}">${U.esc(I18N.t('planView.learnMoreArrow'))}</a>` : ''}
