@@ -4,7 +4,7 @@ This file is the fast context-transfer note for the next AI session/provider.
 Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md).
 
-## Session context (as of 2026-12-29)
+## Session context (as of 2026-12-30)
 
 - Session 1: created continuity docs (`AGENTS.md`, `docs/*.md`). No application code changed.
 - Session 2 (same date): added zero-dependency headless regression harness
@@ -24,6 +24,20 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   locale number/date formatting; localized all UI/Help/PlanView/dynamic insights/errors/charts;
   updated workflow artifact and docs; regression suite now 24 checks. Headless Chrome
   desktop/mobile EN/ES verification passed with no overflow/console errors.
+- Session 6 (2026-12-30): added a non-sticky Today card below the header, visible across
+  tabs with all local-date sessions, compact localized summaries and native details
+  expansion reusing full workout cards. Explicit rest is distinguished from missing or
+  undated sessions; weekly-only plans never imply a daily prescription. Plans without
+  dated weeks can show Today while hiding the season explorer. Added weekly-list
+  highlighting/`aria-current`, date-change refresh and seven EN/ES keys (1014 total each).
+  See [README §7](../README.md#7-training-plan-view-virtual-coach) for scheduling/rest rules.
+  **26 regressions pass** in three timezones; edited-JS syntax/core/data checks pass.
+  Ad hoc Chromium desktop/mobile EN/ES tests passed for current day, keyboard and
+  emulated touch expansion, all edge states, locale reload persistence, all analysis
+  tabs with synthetic CSV + plan and CSV-only. No captured console/page errors or
+  overflow. Simulated date rollover on focus passed; Spanish mobile screenshot inspected.
+  Static HTTP and file-upload paths verified; no deployment/build changes. Not verified
+  on physical devices, other browser engines or public hosting.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
@@ -53,6 +67,11 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   Knowledge Center and plan text are display-only overlays merged by id/key. Internal
   matching keys (phase/workout types, metric ids, tags) stay English. Only locale choice is
   persisted (`localStorage` `apa.locale`); uploaded files never leave memory.
+- Today uses `Plan.todaySchedule` (DOM-free) rather than the analytics reference date.
+  Native `<details>/<summary>` gives one-action access without scrolling or sticky
+  overlays. Missing days are not inferred rest days; no weekday fallback is invented.
+  The season view still requires dated weeks, but that no longer blocks loading a plan
+  for the independent Today card. Date changes refresh within a minute or on focus/return.
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
 
 ## Assumptions

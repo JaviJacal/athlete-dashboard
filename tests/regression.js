@@ -325,4 +325,48 @@ check('analysis output is localized in Spanish and restored in English', () => {
   }
 });
 
+check('Today uses the local calendar day, includes all sessions and ignores the selected week', () => {
+  const plan = A.Plan.normalize({
+    start_date: '2026-12-28',
+    weeks: [{ week: 1 }],
+    workouts: [
+      { date: '2026-12-29 23:59', title: 'Yesterday', sport: 'run' },
+      { date: '2026-12-30 00:01', title: 'Morning', sport: 'swim', duration_min: 30 },
+      { date: '2026-12-30 23:59', title: 'Evening', sport: 'bike', duration_min: 60 },
+      { date: '2026-12-31', title: 'Tomorrow', sport: 'run' }
+    ]
+  });
+  [new Date(2026, 11, 30, 0, 0), new Date(2026, 11, 30, 23, 59)].forEach(now => {
+    const today = A.Plan.todaySchedule(plan, now);
+    assert.equal(today.state, 'scheduled');
+    assert.equal(A.U.dayKey(today.date), '2026-12-30');
+    assert.deepEqual(today.workouts.map(w => w.title), ['Morning', 'Evening']);
+  });
+  assert.equal(A.Plan.todaySchedule(plan, new Date(2026, 11, 31)).workouts[0].title, 'Tomorrow');
+  const actual = A.Plan.normalize(PLAN_JSON), now = new Date();
+  assert.deepEqual(A.Plan.todaySchedule(actual).workouts,
+    actual.workouts.filter(w => A.U.dayKey(w.date) === A.U.dayKey(now)));
+});
+
+check('Today distinguishes explicit rest, missing sessions and unscheduled weekly targets', () => {
+  const now = new Date(2026, 11, 30);
+  const rest = A.Plan.normalize({ workouts: [{ date: '2026-12-30', workout_type: 'Rest day' }] });
+  assert.equal(A.Plan.todaySchedule(rest, now).state, 'rest');
+  assert.ok(A.Plan.isRestWorkout({ type: 'Día de descanso' }));
+  assert.equal(A.Plan.isRestWorkout({ type: 'Recovery run' }), false);
+  rest.workouts.push(A.Plan.normalize({ workouts: [{ date: '2026-12-30', sport: 'run' }] }).workouts[0]);
+  assert.equal(A.Plan.todaySchedule(rest, now).state, 'scheduled');
+  const weekly = A.Plan.normalize({ start_date: '2026-12-28', weeks: [{ week: 1, run_km: 20 }] });
+  assert.equal(A.Plan.todaySchedule(weekly, now).state, 'undated');
+  const missing = A.Plan.normalize({ workouts: [{ date: '2026-12-29', sport: 'run' }] });
+  assert.equal(A.Plan.todaySchedule(missing, now).state, 'empty');
+  assert.equal(A.Plan.todaySchedule(missing, new Date(2025, 0, 1)).state, 'empty');
+  assert.equal(A.Plan.todaySchedule(missing, new Date(2028, 0, 1)).state, 'empty');
+  assert.equal(A.Plan.todaySchedule(A.Plan.normalize({ weeks: [{ week: 1 }] }), now).state, 'undated');
+  weekly.workouts = missing.workouts;
+  assert.equal(A.Plan.todaySchedule(weekly, now).state, 'empty');
+  weekly.weeks.push({ week: 2, start: new Date(2027, 0, 4), end: new Date(2027, 0, 11) });
+  assert.equal(A.Plan.todaySchedule(weekly, new Date(2027, 0, 5)).state, 'undated');
+});
+
 console.log(`\n${passed} checks passed${process.exitCode ? ' (with failures)' : ''}`);

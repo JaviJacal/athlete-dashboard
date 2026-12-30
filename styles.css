@@ -420,6 +420,15 @@ body.modal-open { overflow: hidden; }
 .pv-day { margin: 1rem 0; }
 .pv-day > h4 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: .95rem; border-bottom: 1px solid var(--border); padding-bottom: .3rem; }
 .pv-day.today > h4 { color: #facc15; }
+.pv-day.today .wo-card { border-color: #facc15; }
+.today-training { margin: 1rem 1.5rem; border: 2px solid var(--accent); overflow-wrap: anywhere; }
+.today-training h2 { color: var(--accent); margin-bottom: .2rem; }
+.today-training time { color: var(--muted); }
+.today-sessions { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .6rem; }
+.today-sessions li { display: flex; flex-wrap: wrap; gap: .2rem 1rem; align-items: baseline; }
+.today-details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: .65rem 0; min-height: 44px; }
+.today-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.today-details .wo-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: .5rem; }
 .wo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .8rem; }
 .wo-card { background: var(--card-2); border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 12px; padding: .8rem .9rem; display: flex; flex-direction: column; gap: .45rem; }
 .wo-card header { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }

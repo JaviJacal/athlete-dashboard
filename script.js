@@ -709,6 +709,22 @@
     weekFor(plan, date) {
       return plan.weeks.find(w => date >= w.start && date < w.end) || null;
     },
+    isRestWorkout(workout) {
+      return [workout.type, workout.title].some(value =>
+        /^(rest|rest day|descanso|dia de descanso)$/.test(U.normKey(value).replace(/[_-]/g, ' ')));
+    },
+    todaySchedule(plan, now = new Date()) {
+      const date = U.startOfDay(now), key = U.dayKey(date);
+      const workouts = plan.workouts.filter(w => U.dayKey(w.date) === key);
+      const week = this.weekFor(plan, date);
+      const hasDailySchedule = week
+        ? plan.workouts.some(w => w.date >= week.start && w.date < week.end)
+        : plan.workouts.length > 0;
+      const state = workouts.length
+        ? (workouts.every(w => this.isRestWorkout(w)) ? 'rest' : 'scheduled')
+        : hasDailySchedule ? 'empty' : 'undated';
+      return { date, workouts, state };
+    },
     resolveProfile(plan, acts) {
       const a = plan.athlete || {};
       const observedMax = Math.max(0, ...acts.map(x => x.maxHr || 0));
@@ -2026,6 +2042,14 @@
       $('pvNext').addEventListener('click', () => this.step(1));
       $('pvToday').addEventListener('click', () => { const c = this.currentWeek(); if (c) this.selectWeek(c.week); });
       $('pvWeekSelect').addEventListener('change', e => this.selectWeek(+e.target.value));
+      const refreshToday = () => {
+        if (!this.plan || this.todayKey === U.dayKey(this.today())) return;
+        this.safe('renderToday');
+        if (this.plan.weeks.length) this.safe('renderWeek');
+      };
+      global.setInterval(refreshToday, 60000);
+      global.addEventListener('focus', refreshToday);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
     },
     selectWeek(n, scroll) {
       const w = this.weekOf(n);
@@ -2045,12 +2069,13 @@
       const has = !!json;
       $('planViewEmpty').hidden = has;
       $('planView').hidden = !has;
+      $('todayTraining').hidden = !has;
       if (!has) return;
       if (json !== this.json) { this.json = json; this.week = null; this.phase = null; }
       this.plan = Plan.normalize(json);
       this.R = R || null;
+      this.safe('renderToday');
       if (!this.plan.weeks.length) {
-        $('planViewEmpty').hidden = false;
         $('planView').hidden = true;
         return;
       }
@@ -2060,6 +2085,31 @@
       if (!this.phase) this.phase = this.weekOf(this.week).phase;
       ['renderHeader', 'renderCoach', 'renderSummary', 'renderTimeline', 'renderPhase', 'renderSeason', 'renderWeek', 'renderPyramid', 'renderJourney']
         .forEach(f => this.safe(f));
+    },
+
+    renderToday() {
+      const schedule = Plan.todaySchedule(this.plan);
+      this.todayKey = U.dayKey(schedule.date);
+      const text = key => U.esc(I18N.t(key));
+      const summaries = schedule.workouts.map(x => {
+        const rest = Plan.isRestWorkout(x);
+        const stats = [
+          x.durationMin != null ? `${I18N.num(x.durationMin, 0)} ${I18N.t('unit.min')}` : '',
+          x.distanceKm != null ? `${I18N.num(x.distanceKm, 1)} ${I18N.t('unit.km')}` : '',
+          x.hrZone || ''
+        ].filter(Boolean).join(' · ');
+        return `<li><b>${rest ? text('today.rest') : U.esc(I18N.planTitle(x.title))}</b>
+          ${!rest && stats ? `<span class="muted">${U.esc(stats)}</span>` : ''}</li>`;
+      }).join('');
+      $('todayTraining').innerHTML = `
+        <h2 id="todayTrainingTitle">${text('today.title')}</h2>
+        <time datetime="${this.todayKey}">${U.esc(schedule.date.toLocaleDateString(I18N.localeTag(), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }))}</time>
+        ${summaries ? `<ul class="today-sessions">${summaries}</ul>` : `<p>${text(schedule.state === 'undated' ? 'today.undated' : 'today.empty')}</p>`}
+        ${schedule.state === 'rest' ? `<p>${text('today.restNote')}</p>` : ''}
+        <p class="muted small">${text('today.localDate')}</p>
+        ${summaries ? `<details class="today-details"><summary>${text('today.expand')}</summary>
+          <div class="wo-grid">${schedule.workouts.map(x => this.workoutCard(x)).join('')}</div>
+        </details>` : ''}`;
     },
 
     /* ---------- header: profile, race, where am I ---------- */
@@ -2394,12 +2444,19 @@
       const dayKeys = Object.keys(byDay).sort();
       const todayKey = U.dayKey(this.today());
       $('pvDays').innerHTML = dayKeys.map(k => `
-        <div class="pv-day ${k === todayKey ? 'today' : ''}">
+        <div class="pv-day ${k === todayKey ? 'today' : ''}" ${k === todayKey ? 'aria-current="date"' : ''}>
           <h4>${k === 'week' ? U.esc(I18N.t('planView.duringWeek')) : this.fmtDay(U.parseDate(k))}${k === todayKey ? ` <span class="badge good">${U.esc(I18N.t('planView.todayBadge'))}</span>` : ''}</h4>
           <div class="wo-grid">${byDay[k].map(x => this.workoutCard(x)).join('')}</div>
         </div>`).join('');
     },
     workoutCard(x) {
+      if (Plan.isRestWorkout(x)) {
+        return `<article class="wo-card">
+          <h4>${U.esc(I18N.t('today.rest'))}</h4>
+          <p>${U.esc(I18N.t('today.restNote'))}</p>
+          ${x.notes ? `<p>${U.esc(I18N.planNote(x.notes))}</p>` : ''}
+        </article>`;
+      }
       const e = this.workoutEntry(x), objs = this.objectivesOf(x, e);
       const st = this.R && x.id ? this.R.workouts.list.find(y => y.id === x.id) : null;
       const stCls = { completed: 'good', partial: 'warn', 'off-target': 'bad', missed: 'bad', upcoming: 'info', today: 'info' };
@@ -2740,9 +2797,6 @@
       });
     },
     setPlan(json, label, auto = false) {
-      if (this.planOnly && !Plan.normalize(json).weeks.length) {
-        throw new Error(I18N.t('error.noDatedWeeks'));
-      }
       this.state.planJson = json;
       this.state.planLabel = auto ? { auto: true } : { auto: false, text: label || '' };
       this.renderPlanStatus();

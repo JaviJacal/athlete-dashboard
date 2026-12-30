@@ -41,7 +41,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `U` | Pure helpers: text normalization, number/date/pace parsing, locale-aware formatting, escape (`esc`), stats. |
 | `CSV` | RFC-4180 CSV parser, auto-detects `,` or `;`, handles quotes/BOM. |
 | `Garmin` | Maps multi-language CSV headers via `FIELD_ALIASES` to normalized activity objects; records unmapped columns. |
-| `Plan` | Normalizes optional plan JSON: athlete profile, phases, weeks, workouts, targets, recovery targets, interpolation, defaults. |
+| `Plan` | Normalizes optional plan JSON: athlete profile, phases, weeks, workouts, targets, recovery targets, interpolation, defaults. `todaySchedule` selects all workouts by local calendar date and distinguishes explicit rest, missing sessions and unscheduled targets. |
 | `Metrics` | Per-activity derived metrics: IF, load, intensity, zone times, EF, performance condition, VO2max, recovery, pace variability. |
 | `LoadModel` | Daily load series, CTL/ATL/TSB, ACWR, monotony, strain, recovery remaining, training status (localized labels). |
 | `Readiness` | Daily readiness sub-scores and overall readiness; series for trends (localized labels/advice). |
@@ -51,7 +51,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `Engine` | Orchestrates parse → normalize → enrich → analyze into one result object `R`. |
 | `Charts` | Chart.js wrapper with registry/destroy, gauges, localized empty states, resize. |
 | `Help` | Athlete Knowledge Center UI: tooltips, modals, smart term links, guide views; merges English `METRICS_REFERENCE` with `METRICS_REFERENCE_ES` when Spanish is active. |
-| `PlanView` | "Training Plan" virtual coach view; data-driven explanations from the merged reference plus `PLAN_I18N_ES` display helpers. |
+| `PlanView` | "Training Plan" virtual coach view plus the independent Today card below the page header (visible across tabs); shares full workout-card rendering and uses the existing reference/plan display overlays. |
 | `UI` | App state, locale init/switch/persistence, static DOM translation, file upload/drop handling, event wiring, tab switching, rendering, plan-only mode, bootstrap. |
 
 ## 3. Boundaries
@@ -69,7 +69,9 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
   exercises the DOM-free core with `tests/fixtures/sample_activities.csv` and the sample
   plan; no browser, DOM or external packages are needed.
 - **Plan optionality:** `Plan.empty()` is always valid; dashboard analytics work without a
-  plan, and the Training Plan view works without Garmin data.
+  plan, and the Training Plan view works without Garmin data. The Today card also works
+  without dated weeks; the season explorer still requires them. Weekly-only/undated
+  sessions are never assigned to today by inference (see [README §7](../README.md#7-training-plan-view-virtual-coach)).
 - **Persistence boundary:** uploaded files live in memory only (`UI.state`) and are never
   written to storage or sent over the network. The only persisted value is the selected UI
   locale in `localStorage` (`apa.locale`).

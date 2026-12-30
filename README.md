@@ -309,6 +309,30 @@ To add a chart guide, add a `charts["<canvas id>"]` entry with `title`, `represe
 
 The **🗓 Training Plan** tab and top-bar button appear as soon as a plan is loaded. Garmin data is optional. Over `http(s)`, a `training_plan.json` next to `index.html` is loaded automatically. Under `file://` the browser blocks that, so the plan is uploaded instead.
 
+**Today's training** appears directly below the page header whenever a plan is loaded,
+including in the analysis interface. This non-sticky card lists every session for today
+with its duration, distance and intensity zone when supplied. **View full session details**
+expands the existing workout cards in place with one click, touch or keyboard action.
+Today's day group also has a badge, highlighted workout borders and `aria-current="date"`
+in the weekly explorer.
+
+Scheduling rules:
+* Today is the browser's **local calendar date**, independent of the selected plan week or
+  Garmin analysis reference date. The date label follows the active English/Spanish locale.
+  Plan dates are parsed using the existing local-date parser; prefer `YYYY-MM-DD`.
+* All dated `planned_workouts` (or `workouts`) matching that date are shown, even if the
+  plan has no dated weeks. Nothing repeats automatically by weekday or list order.
+* Explicit dated rest entries with `workout_type`, `type` or title equal to `Rest`,
+  `Rest day`, `Descanso` or `Día de descanso` show a localized rest state. Matching ignores
+  case/accents and accepts spaces, underscores or hyphens. An omitted day is **not**
+  assumed to be a rest day.
+* A gap in a daily schedule, or a date outside that schedule, shows “No session scheduled.”
+  A week with targets but no daily entries (or a plan without dated workouts) explains
+  that sessions have not been assigned to dates. Representative weekly sessions are
+  never presented as today's prescription.
+* An open page checks for a date change every minute and on window focus/tab return.
+  Uploaded plans remain in memory only; the existing locale persistence is unchanged.
+
 The tab contains:
 * Athlete profile, goal race and a countdown.
 * "Your coach's answers" to seven key questions.

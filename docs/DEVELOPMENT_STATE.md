@@ -3,8 +3,32 @@
 Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [AI_HANDOVER.md](AI_HANDOVER.md) · [README.md](../README.md)
 
-Last updated: 2026-12-29 (Spanish/English i18n + desktop/mobile browser verification). Basis:
+Last updated: 2026-12-30 (Today card + English/Spanish desktop/mobile verification). Basis:
 git history on `main`, current files.
+
+## Latest change: Today's training
+
+- Added a non-sticky, localized Today card immediately below the header in both interfaces.
+  It shows every matching session and expands full workout details in place; today's
+  weekly workout group has highlighted borders and `aria-current="date"`.
+- Local calendar-date matching is independent of the analysis reference date or browsed
+  week. Explicit rest, missing sessions and weekly-only/undated plans have distinct states.
+  Plans without dated weeks now retain the Today entry point without a season explorer.
+  Rules and supported rest labels: [README §7](../README.md#7-training-plan-view-virtual-coach).
+- Seven new `today.*` keys; catalogue parity is now 1014 keys per language.
+- Validation (2026-12-30): edited-JS syntax, core exports/reference-data smoke checks,
+  `git diff --check` and **26 regression checks passed**, also under
+  `America/Los_Angeles`, `Europe/Madrid` and `Pacific/Auckland`.
+- Ad hoc Chromium browser checks passed at desktop 1280×900/844 and mobile 390×844:
+  EN/ES current-date selection, keyboard expansion, emulated touch expansion, rest,
+  missing, weekly-only, undated and multiple-session plans; language switching/reload
+  persistence; all 11 analysis tabs with synthetic CSV + plan and CSV-only analysis.
+  No horizontal overflow or captured console/page errors. Focus refresh after a simulated
+  date rollover passed. Spanish mobile card screenshot visually inspected.
+- Static HTTP auto-load and `?view=plan` / `?view=analysis` verified; `file://` manual
+  plan upload also verified. No build/dependencies/assets/deployment changes required.
+  Public hosting, physical mobile devices and non-Chromium browsers were not re-tested.
+  Browser checks remain ad hoc, not committed automation.
 
 ## Current repository state
 
