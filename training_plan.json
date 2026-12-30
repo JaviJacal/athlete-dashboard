@@ -1,16 +1,28 @@
 {
   "schema_version": "1.0",
+  "sport": "triathlon",
   "athlete": {
     "name": "Demo Athlete",
     "age": 35,
     "gender": "Female",
+    "sport": "triathlon",
     "max_hr": 185,
     "resting_hr": 58,
     "lthr": {
-      "run": 166,
-      "bike": 158,
-      "swim": 154,
       "default": 164
+    },
+    "sport_data": {
+      "running": {
+        "lthr": 166,
+        "threshold_pace": "5:35"
+      },
+      "cycling": {
+        "lthr": 158,
+        "indoor_bike_speed_kmh": 30
+      },
+      "swimming": {
+        "lthr": 154
+      }
     },
     "hr_zones": [
       {
@@ -38,9 +50,7 @@
         "min": 166,
         "max": 185
       }
-    ],
-    "threshold_pace": "5:35",
-    "indoor_bike_speed_kmh": 30
+    ]
   },
   "season_plan": {
     "start_date": "2026-10-12",

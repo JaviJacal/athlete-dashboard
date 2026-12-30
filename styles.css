@@ -30,6 +30,12 @@
 .plan-only .upload-panel { max-width: 640px; }
 .plan-only canvas { max-width: 100%; }
 .top-actions a.btn { text-decoration: none; }
+.sport-context { margin: .6rem 1.5rem; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.sport-context p { margin: .2rem 0; }
+#dashboard[data-no-sport-data="true"] > .tab-panel:not([data-tab="season"]):not([data-tab="guide"]),
+#dashboard[data-no-sport-data="true"] > #kpiGrid { display: none; }
+.grid:has(> [hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.grid:has(> [hidden]) > .span-2 { grid-column: auto; }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }

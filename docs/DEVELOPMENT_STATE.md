@@ -3,10 +3,46 @@
 Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 [AI_HANDOVER.md](AI_HANDOVER.md) · [README.md](../README.md)
 
-Last updated: 2026-12-30 (Today card + English/Spanish desktop/mobile verification). Basis:
+Last updated: 2026-12-30 (sport-aware views + English/Spanish desktop/mobile verification). Basis:
 git history on `main`, current files.
 
-## Latest change: Today's training
+## Latest change: sport-aware views
+
+- Added the exported DOM-free `Sports` configuration for running, cycling, swimming,
+  triathlon, Hyrox, strength, hiking and other. It drives activity/metric/chart/history/
+  guide relevance and plan/athlete field projection. Incompatible activities are removed
+  before analysis, not merely hidden after computing multisport statistics.
+- Added a localized live sport selector and explicit context/ignored-data/empty messages.
+  Preference ids `apa.sport` / `apa.planSport` are persisted alongside `apa.locale`;
+  uploaded files remain memory-only. Declared-plan precedence and legacy triathlon
+  fallback warnings are documented in [README §9](../README.md#9-sport-aware-views).
+- The fictional sample now declares top-level `sport: "triathlon"` and scopes thresholds
+  under `athlete.sport_data`. Existing used thresholds/targets and the existing
+  `athlete.sport` alias are preserved. Legacy flat fields still normalize correctly.
+- Removed the obsolete race-relevance field from both reference datasets, help/workout
+  templates, dependent coach Q&A and obsolete translation labels. Generic training
+  categories/phase advice replace triathlon-only guidance outside that profile.
+- Added localized Hyrox/strength station prescriptions; cycling speed/cadence reference
+  metrics and measured cycling/swimming KPI/history fields. No station performance
+  analytics are invented. Reference totals: **104 entries / 46 metrics / 39 chart guides**.
+- Added **44 EN/ES keys**, removed two obsolete labels: **1056 keys per locale**.
+  **32 regression checks pass**, plus edited-JS syntax, core exports, JSON/reference
+  parsing and `git diff --check`. All 32 also pass under `America/Los_Angeles`,
+  `Europe/Madrid` and `Pacific/Auckland`.
+- Ad hoc Chromium matrices passed for **every supported sport**, EN/ES, desktop
+  1280 px and mobile 390 px: all available analysis tabs with synthetic CSV + demo plan;
+  clean declared synthetic plans/Today; and visible `?view=plan` layouts. No captured
+  console/page errors or horizontal overflow. Running/Hyrox exclusions include
+  cycling/swimming thresholds, weekly summaries, guide categories and chart datasets.
+  Sport/language reload persistence and legacy/unknown/irrelevant-field warnings passed.
+  Today rest/missing states, native keyboard/emulated-touch expansion and selected-week
+  preservation passed; Spanish mobile screenshot inspected. Non-running compliance omits
+  running dynamics, and sport changes dismiss stale tooltips.
+- No dependencies, backend, build step or deployment-file changes. Browser checks are
+  ad hoc, not committed automation; public deployment, physical devices and other browser
+  engines were not verified. See the [handover](AI_HANDOVER.md) for limitations/next steps.
+
+## Previous change: Today's training
 
 - Added a non-sticky, localized Today card immediately below the header in both interfaces.
   It shows every matching session and expands full workout details in place; today's
@@ -162,8 +198,11 @@ git history on `main`, current files.
 - **Estimated metrics:** standard Garmin Activities CSV lacks VO2max, performance condition,
   recovery time, zone times and training load; these are model estimates (documented in
   README §3–4). Commit history notes the estimated VO2max can look high vs plan targets.
-- **FTP in Training Plan view:** always shows plan targets because there is no power data
-  in the current data path/plan (per commit `6c25ae3` notes).
+- **FTP in Training Plan journey:** uses plan targets, not an FTP estimate from average
+  ride power. A supplied athlete FTP is shown separately in the relevant profile.
+- **Sport scope limits:** station fields are prescriptions, not station analytics.
+  Unknown aggregate-only multisport splits are unavailable after narrowing. Authored
+  plan text/event names are preserved rather than rewritten for a selected view.
 - **No browser automation / CI:** headless core regression exists (`tests/regression.js`),
   but UI rendering and interactions are still verified manually. The English/Spanish browser
   checks below were run ad hoc (headless Chrome + CDP), not committed as automation.
@@ -171,14 +210,14 @@ git history on `main`, current files.
   display overlay. New plan strings must be added to `plan_i18n_es.js` (untracked plan
   strings fall back to English). Intentionally untranslated technical terms/brands are
   listed in README §8. `file://` blocks auto-fetch as before, so plan upload remains manual
-  there; only the locale choice is persisted (`localStorage`).
+  there; only locale/sport preference ids are persisted (`localStorage`).
 - `UNKNOWN:` supported browser matrix beyond "a modern browser" (manual checks mentioned
   desktop and ~390 px mobile width).
 - `UNKNOWN:` deployment/hosting target (repo is currently usable as static files).
 
 ## Validation status
 
-Performed in the current session (2026-12-29):
+Historical validation (2026-12-29); current results are recorded in "Latest change" above:
 
 - `node --version` → v22.18.0.
 - `node --check script.js`, `node --check metrics_reference.js`,

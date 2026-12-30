@@ -369,4 +369,127 @@ check('Today distinguishes explicit rest, missing sessions and unscheduled weekl
   assert.equal(A.Plan.todaySchedule(weekly, new Date(2027, 0, 5)).state, 'undated');
 });
 
+check('every sport filters analysis and plan data without changing the uploaded source', () => {
+  const before = JSON.stringify(PLAN_JSON);
+  Object.keys(A.Sports.profiles).forEach(sport => {
+    const result = A.Engine.analyze(CSV_TEXT, PLAN_JSON, { sport, now: NOW });
+    const allowed = A.Sports.activities(sport);
+    assert.ok(result.allActs.every(a => allowed.includes(a.sport)), `${sport}: irrelevant activity`);
+    assert.ok(result.plan.workouts.every(w => A.Plan.isRestWorkout(w) || allowed.includes(w.sport)), `${sport}: irrelevant workout`);
+    assert.equal(result.plan.sport, sport);
+    assert.equal(result.plan.targets.ftp.length > 0, allowed.includes('bike'));
+    assert.equal(result.plan.targets.css.length > 0, allowed.includes('swim'));
+    if (!allowed.includes('run')) assert.deepEqual(result.plan.targets.dynamics, {});
+    assert.equal(result.compliance.components.some(c => c.key === 'dynamics'), allowed.includes('run'));
+    assert.equal(result.compliance.components.some(c => c.key === 'distance'),
+      allowed.some(s => A.Sports.distanceActivities.includes(s)));
+    if (!allowed.includes('bike')) {
+      assert.equal(result.plan.athlete.indoorBikeSpeedKmh, null);
+      assert.ok(!JSON.stringify(result.insights).includes(EN['insight.noPower']));
+    }
+    if (!result.allActs.length) assert.equal(result.lastDay, null);
+  });
+  assert.equal(JSON.stringify(PLAN_JSON), before, 'sport filtering must not rewrite plan JSON');
+});
+
+check('scoped athlete fields and legacy thresholds resolve to the same values', () => {
+  const scoped = A.Plan.normalize(PLAN_JSON);
+  assert.equal(scoped.sport, 'triathlon');
+  const profile = A.Plan.resolveProfile(scoped, []);
+  assert.equal(profile.lthr.run, 166);
+  assert.equal(profile.lthr.bike, 158);
+  assert.equal(profile.lthr.swim, 154);
+  assert.equal(profile.thresholdPace, 335);
+  assert.equal(profile.indoorBikeSpeedKmh, 30);
+  const running = {
+    sport: 'running',
+    athlete: { max_hr: 180, sport_data: { running: { lthr: 165, threshold_pace: '5:00' } } },
+    target_metrics: { running_dynamics: { cadence_target: 175 } }
+  };
+  const cycling = {
+    sport: 'cycling',
+    athlete: { max_hr: 180, sport_data: { cycling: { lthr: 158, ftp: 210, indoor_bike_speed_kmh: 28 } } }
+  };
+  assert.ok(!/ftp|css/.test(JSON.stringify(running)));
+  assert.ok(!/css|swimming/.test(JSON.stringify(cycling)));
+  const r = A.Plan.normalize(running), c = A.Plan.normalize(cycling);
+  assert.equal(r.athlete.lthr.run, 165);
+  assert.equal(c.athlete.ftp, 210);
+  const legacy = A.Plan.normalize({ athlete: { sport: 'running', lthr: { run: 165, bike: 155 }, threshold_pace: '5:00', ftp: 200, css: '2:00' } });
+  assert.equal(legacy.athlete.thresholdPace, r.athlete.thresholdPace);
+  assert.equal(legacy.athlete.ftp, null);
+  assert.equal(legacy.athlete.css, null);
+  assert.equal(legacy.athlete.lthr.bike, undefined);
+  assert.ok(legacy.ignoredFields.includes('athlete.ftp'));
+  const misplaced = A.Plan.normalize({ sport: 'triathlon', athlete: { sport_data: { running: { ftp: 200 }, swimming: { css: '2:00' } } } });
+  assert.equal(misplaced.athlete.ftp, null);
+  assert.equal(misplaced.athlete.css, 120);
+});
+
+check('single-sport projections recompute known totals and never inherit multisport aggregates', () => {
+  const running = A.Plan.normalize(PLAN_JSON, 'running');
+  const week = running.weeks[0];
+  const sessions = running.workouts.filter(w => w.date >= week.start && w.date < week.end);
+  approx(week.targetHours, A.U.sum(sessions.map(w => w.durationMin)) / 60, 1e-9);
+  assert.equal(week.bikeKm, null);
+  assert.equal(week.swimKm, null);
+  assert.equal(week.longRideKm, null);
+  assert.ok(Object.keys(running.raceTargets).every(k => !/^(swim|bike|transition)/.test(k)));
+  const weekly = A.Plan.normalize({ sport: 'triathlon', start_date: '2026-10-12', weeks: [{ week: 1, target_hours: 10, expected_training_load: 500, run_km: 20, bike_km: 80 }] }, 'running');
+  assert.equal(weekly.weeks[0].targetHours, null);
+  assert.equal(weekly.weeks[0].load, null);
+  assert.equal(weekly.weeks[0].runKm, 20);
+});
+
+check('missing and unknown sports warn and fall back without crashing legacy plans', () => {
+  const messages = [], warn = console.warn;
+  A.Sports.warned.clear();
+  console.warn = (...args) => messages.push(args.join(' '));
+  try {
+    assert.equal(A.Plan.normalize({}).sport, 'triathlon');
+    assert.equal(A.Plan.normalize({ sport: 'unrecognised-sport' }).sport, 'triathlon');
+    assert.equal(messages.length, 2);
+    A.Plan.normalize({});
+    assert.equal(messages.length, 2, 'repeat rendering should not flood the console');
+  } finally { console.warn = warn; }
+});
+
+check('Hyrox prescriptions stay in Today and localize station names without cycling or swimming fields', () => {
+  const plan = A.Plan.normalize({
+    sport: 'hyrox',
+    athlete: { sport_data: { running: { lthr: 165 }, cycling: { ftp: 210 }, swimming: { css: '2:00' } } },
+    workouts: [
+      { date: '2026-12-30', sport: 'run', duration_min: 30 },
+      { date: '2026-12-30', sport: 'hyrox', station: 'sled_push', sets: 4, distance_m: 12.5, weight_kg: 50 },
+      { date: '2026-12-30', sport: 'swim', duration_min: 20 }
+    ]
+  });
+  const today = A.Plan.todaySchedule(plan, new Date(2026, 11, 30));
+  assert.equal(today.workouts.length, 2);
+  assert.equal(today.workouts[1].station, 'sled_push');
+  assert.equal(today.workouts[1].sets, 4);
+  assert.equal(plan.athlete.ftp, null);
+  assert.equal(plan.athlete.css, null);
+  const locale = A.I18N.locale;
+  try {
+    A.I18N.setLocale('es', false);
+    assert.equal(A.Sports.stationLabel('sled_push'), 'Empuje de trineo');
+    assert.ok(A.Sports.prescription(today.workouts[1]).includes('4 series'));
+    for (const sport of Object.keys(A.Sports.profiles)) {
+      assert.ok(EN['sportProfile.' + sport] && ES['sportProfile.' + sport]);
+    }
+    A.Sports.stations.forEach(station => assert.ok(EN['station.' + station] && ES['station.' + station]));
+  } finally { A.I18N.setLocale(locale, false); }
+});
+
+check('reference data and information cards no longer contain the removed race-relevance field', () => {
+  const vm = require('vm'), context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'metrics_reference.js'), 'utf8'), context);
+  const field = ['triathlon', 'relevance'].join('_');
+  context.window.METRICS_REFERENCE.metrics.forEach(m => assert.ok(!(field in m)));
+  const es = require(path.join(ROOT, 'metrics_reference_es.js'));
+  Object.values(es.metrics).forEach(m => assert.ok(!(field in m)));
+  assert.ok(!SCRIPT_TEXT.includes(field));
+});
+
 console.log(`\n${passed} checks passed${process.exitCode ? ' (with failures)' : ''}`);

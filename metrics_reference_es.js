@@ -16,11 +16,25 @@
     "Rendimiento",
     "Carga y recuperación",
     "Puntuaciones del panel",
-    "Triatlón y entrenamiento",
+    "Entrenamiento",
     "Entrenamientos",
     "Objetivos de carrera"
   ],
   "metrics": {
+    "cycling_speed": {
+      "full_name": "Velocidad de ciclismo",
+      "category": "Ciclismo",
+      "definition": "La rapidez con la que recorres una distancia en bicicleta, en kilómetros por hora.",
+      "why_it_matters": "Compara rutas y condiciones similares; las pendientes, el viento y las paradas también influyen en la velocidad.",
+      "how_it_is_calculated": "El panel pondera las velocidades de las actividades por su duración. Se priorizan los valores de Garmin; la distancia indoor puede estimarse si falta."
+    },
+    "cycling_cadence": {
+      "full_name": "Cadencia de ciclismo",
+      "category": "Ciclismo",
+      "definition": "El número de revoluciones de los pedales por minuto (rpm).",
+      "why_it_matters": "La cadencia describe el ritmo de pedaleo junto con el esfuerzo y el terreno.",
+      "how_it_is_calculated": "Media de la cadencia de ciclismo del CSV ponderada por duración; no se inventa una cadencia cuando falta."
+    },
     "hr": {
       "full_name": "Frecuencia cardiaca",
       "category": "Frecuencia cardiaca",
@@ -35,7 +49,6 @@
       "advanced": "La FC refleja la demanda de gasto cardiaco; va 30–90 s por detrás del esfuerzo, tiende a subir con el calor, la deshidratación y la fatiga, y baja con la fatiga profunda o la aclimatación a la altitud. Los sensores de muñeca son menos fiables en el agua y en series que las bandas de pecho.",
       "example": "Trote suave: 135 ppm. Esfuerzo de carrera de 5 km: 180 ppm.",
       "why_it_matters": "La frecuencia cardiaca te permite controlar la intensidad sin potenciómetro, sobre todo en carrera y natación.",
-      "triathlon_relevance": "En un 70.3, la mayor parte de la carrera debe hacerse por debajo del umbral de lactato; los topes de FC evitan que te fundas en la bici y revientes en la carrera a pie.",
       "coach_use": "Los entrenadores fijan las zonas de entrenamiento a partir de la FC y la usan para comprobar que las sesiones suaves fueron realmente suaves.",
       "how_it_is_calculated": "Se mide con el sensor óptico de muñeca o una banda de pecho (ECG) y se promedia cada segundo.",
       "recommended_range": "Depende de la zona a la que apunte cada sesión (consulta Zonas de frecuencia cardiaca).",
@@ -66,7 +79,6 @@
       "advanced": "La FC media oculta variabilidad: una sesión de series y un tempo constante pueden compartir la misma media. Combínala con el tiempo en zona y la FC máxima para ver el cuadro completo.",
       "example": "Carrera de 50 minutos a 5:34 /km con una media de 158 ppm.",
       "why_it_matters": "Es la principal entrada que usa este panel para estimar la intensidad (IF) y la carga de entrenamiento cuando no hay datos de potencia.",
-      "triathlon_relevance": "Comparar la FC media al mismo ritmo de carrera entre semanas muestra si el ritmo del 70.3 se vuelve más fácil.",
       "coach_use": "Los entrenadores comparan la FC media con la zona planificada para comprobar la disciplina de ejecución.",
       "how_it_is_calculated": "Suma de todas las muestras de FC ÷ número de muestras (Garmin la exporta como «Avg HR»).",
       "recommended_range": "Sesiones suaves: dentro de la zona 2. Tempo: zona 3. Umbral: zona 4.",
@@ -97,7 +109,6 @@
       "advanced": "Las fórmulas (220 − edad, Tanaka 208 − 0,7·edad) tienen un error de ±10 ppm. El mejor valor es la lectura fiable más alta en un esfuerzo a tope. Este panel usa el valor del plan; si no existe, el mayor entre el máximo registrado y Tanaka.",
       "example": "Una persona de 22 años: estimación de Tanaka 193 ppm; pico registrado 208 ppm.",
       "why_it_matters": "Todas las zonas de FC basadas en porcentajes dependen de ella; una FC máxima incorrecta desplaza todas las zonas.",
-      "triathlon_relevance": "En un 70.3 rara vez te acercarás a tu FC máxima: competir a más del 90 % de la FC máxima en la bici es un error de ritmo.",
       "coach_use": "Se usa para anclar las zonas cuando no hay un test de umbral de lactato.",
       "how_it_is_calculated": "FC más alta registrada (sin artefactos) o una fórmula basada en la edad.",
       "recommended_range": "Individual: no es algo que se entrene para subir o bajar.",
@@ -127,7 +138,6 @@
       "advanced": "Una subida de 5 ppm o más sobre tu base de 7 días suele indicar fatiga, enfermedad, mal sueño o deshidratación. Junto con la HRV es una comprobación diaria de preparación barata.",
       "example": "Base 52 ppm; tras una semana dura marca 59 ppm → tómatelo con calma.",
       "why_it_matters": "Es la base de tu reserva de frecuencia cardiaca, usada para estimar la intensidad (IF) y el VO2max.",
-      "triathlon_relevance": "Una FC en reposo decreciente durante la fase base confirma que el motor aeróbico está mejorando.",
       "coach_use": "Los entrenadores vigilan la tendencia de la FC en reposo matinal para detectar sobrecarga antes de que caiga el rendimiento.",
       "how_it_is_calculated": "FC más baja y estable en reposo (medición diaria de Garmin) o athlete.resting_hr del plan.",
       "recommended_range": "Deportistas de resistencia: 40–60 ppm.",
@@ -157,7 +167,6 @@
       "advanced": "La LTHR se aproxima al segundo umbral ventilatorio. Es específica de cada deporte: la LTHR en bici suele estar 5–10 ppm por debajo de la de carrera; en natación, aún más baja. Este panel usa la LTHR por deporte para calcular el factor de intensidad y el hrTSS.",
       "example": "LTHR carrera 184 ppm, bici 176 ppm, natación 172 ppm.",
       "why_it_matters": "Ancla la intensidad: una sesión de una hora a LTHR equivale a 100 puntos de estrés de entrenamiento.",
-      "triathlon_relevance": "En un 70.3 se pedalea en torno al 80–85 % de la LTHR de bici y se corre en torno al 88–92 % de la LTHR de carrera.",
       "coach_use": "Los entrenadores derivan las zonas de la LTHR en lugar de la FC máxima porque refleja la forma física, no la genética.",
       "how_it_is_calculated": "FC media de los últimos 20 min de una contrarreloj individual de 30 min, o el valor del plan. Por defecto: reposo + 0,85 × (máx − reposo).",
       "recommended_range": "Normalmente 85–92 % de la FC máxima en deportistas entrenados.",
@@ -186,7 +195,6 @@
       "advanced": "Normalmente se mide como RMSSD (ms) durante el sueño. Las tendencias frente a tu propia base de 7 días importan más que las cifras absolutas. El «HRV Status» de Garmin clasifica en Equilibrado / Desequilibrado / Bajo. El CSV de actividades no contiene HRV, así que este panel todavía no puede calcularla.",
       "example": "Base 75 ms; tras una mala noche baja a 52 ms → menor preparación.",
       "why_it_matters": "Detecta el estrés del entrenamiento, los viajes, la enfermedad y la vida antes de que lo sientas.",
-      "triathlon_relevance": "En el afinamiento, una HRV al alza indica que estás asimilando el entrenamiento y llegando fresco al día de carrera.",
       "coach_use": "Muchos entrenadores ajustan la sesión del día (hacer / modificar / descansar) según la tendencia de la HRV.",
       "how_it_is_calculated": "Raíz cuadrada de la media de las diferencias sucesivas entre intervalos R-R durante el sueño (RMSSD).",
       "recommended_range": "Dentro de tu banda base personal.",
@@ -222,7 +230,6 @@
       "advanced": "Z1 recuperación, Z2 resistencia aeróbica, Z3 tempo, Z4 umbral, Z5 VO2max. Este panel usa athlete.hr_zones del plan o, si no existe, los valores por defecto de Garmin (50/60/70/80/90 % de la FC máxima).",
       "example": "Z2 = 125–145 ppm, Z4 = 166–185 ppm.",
       "why_it_matters": "Zonas distintas entrenan sistemas distintos; mezclarlas al azar reduce las ganancias.",
-      "triathlon_relevance": "El 70.3 es sobre todo una carrera de Z2–Z3; la mayor parte del entrenamiento debe ser Z1–Z2 con trabajo específico en Z4.",
       "coach_use": "Las zonas convierten un plan en instrucciones precisas («45 min Z2»).",
       "how_it_is_calculated": "Rangos fijos de ppm a partir de un test (LTHR) o del % de la FC máxima.",
       "recommended_range": "~80 % del tiempo semanal en Z1–Z2, ~20 % en Z3–Z5.",
@@ -252,7 +259,6 @@
       "advanced": "El CSV de Garmin no incluye tiempo por zona, así que el panel lo estima suponiendo que la FC se distribuye normalmente alrededor de la media de la sesión, con una dispersión derivada de (máx − media). Aporta las columnas «Time in Zone 1..5» para obtener valores exactos.",
       "example": "Salida de 60 min: 10 min Z1, 40 min Z2, 10 min Z3.",
       "why_it_matters": "Muestra si entrenaste el sistema energético que pretendías.",
-      "triathlon_relevance": "El gran volumen en Z2 construye la resistencia necesaria para más de 5 horas; el tiempo en Z4 eleva el techo.",
       "coach_use": "Los entrenadores comparan el reparto semanal por zonas con el objetivo de la fase (p. ej., Base 85 % Z1–Z2).",
       "how_it_is_calculated": "Suma de los segundos con FC dentro de cada zona (o la estimación estadística descrita arriba).",
       "recommended_range": "Sigue el objetivo de tu fase (Base 85/10/5, Construcción 75/15/10).",
@@ -284,7 +290,6 @@
       "advanced": "Desacoplamiento % = (EF primera mitad − EF segunda mitad) / EF primera mitad. < 5 % indica una buena resistencia aeróbica a esa intensidad. Requiere datos segundo a segundo; este panel sigue la tendencia relacionada de la FC de carrera a lo largo de las semanas.",
       "example": "Primera hora 140 ppm, segunda hora 150 ppm al mismo ritmo → ~7 % de deriva.",
       "why_it_matters": "Una deriva baja significa que tu sistema aeróbico puede sostener el esfuerzo, clave para pruebas largas.",
-      "triathlon_relevance": "Un 70.3 dura 4,5–6 h. Una deriva baja en salidas largas predice un buen medio maratón tras la bici.",
       "coach_use": "Los entrenadores usan un desacoplamiento < 5 % en sesiones largas como señal para progresar en volumen o intensidad.",
       "how_it_is_calculated": "Compara el cociente ritmo/FC (o potencia/FC) entre la primera y la segunda mitad de una sesión constante.",
       "recommended_range": "< 5 % en sesiones largas de Z2.",
@@ -313,7 +318,6 @@
       "advanced": "EF en carrera = velocidad (m/min) ÷ FC media. EF en ciclismo = potencia normalizada ÷ FC media. Compara solo sesiones similares (terreno, calor, duración).",
       "example": "180 m/min a 150 ppm → EF 1,20. Seis semanas después, 185 m/min a 148 ppm → EF 1,25.",
       "why_it_matters": "Una EF al alza es una de las señales más claras de que el entrenamiento aeróbico funciona.",
-      "triathlon_relevance": "Una EF de carrera más alta significa mantener 5:00 /km tras la bici con menor FC.",
       "coach_use": "La tendencia de la EF separa el entrenamiento productivo de la fatiga acumulada (EF bajando mientras sube la carga).",
       "how_it_is_calculated": "Velocidad en m/min ÷ FC media, para carreras de ≥ 8 min.",
       "recommended_range": "Personal: vigila la tendencia (+1–3 % al mes en fase base).",
@@ -343,7 +347,6 @@
       "advanced": "El ritmo se ve afectado por el terreno, el viento, el calor y la altitud; el ritmo ajustado por pendiente (GAP) normaliza las cuestas. En natación, el ritmo por 100 m es el estándar.",
       "example": "5:00 /km = 12 km/h. 1:40 /100 m = 31:40 para 1900 m.",
       "why_it_matters": "Es la medida de velocidad más intuitiva y la base de los objetivos de carrera.",
-      "triathlon_relevance": "Tu objetivo de carrera del 70.3 (1:45:30) exige una media de 5:00 /km tras la bici.",
       "coach_use": "Los entrenadores prescriben rangos de ritmo y comprueban la consistencia dentro de cada sesión y entre sesiones.",
       "how_it_is_calculated": "Tiempo en movimiento ÷ distancia.",
       "recommended_range": "Según el plan de cada sesión (p. ej., suave 5:40–6:10 /km, ritmo de carrera 4:55–5:05 /km).",
@@ -372,7 +375,6 @@
       "advanced": "En sesiones con calentamiento y series, el ritmo medio subestima la velocidad de las repeticiones; por eso el panel compara los entrenamientos usando rangos de ritmo medio de sesión y anota los objetivos de cada repetición en las notas.",
       "example": "10 km en 55 min → 5:30 /km de media.",
       "why_it_matters": "Sigue la progresión de velocidad global entre sesiones similares.",
-      "triathlon_relevance": "El ritmo medio semanal de carrera solo debería acercarse a 5:00 /km en sesiones específicas de carrera; las carreras suaves siguen siendo más lentas.",
       "coach_use": "La comparación del ritmo medio semanal con el rango planificado muestra si el deportista corre demasiado rápido los días suaves.",
       "how_it_is_calculated": "Tiempo total en movimiento ÷ distancia total (ponderado por distancia entre carreras para valores semanales).",
       "recommended_range": "Dentro del rango de ritmo semanal de carrera del plan.",
@@ -401,7 +403,6 @@
       "advanced": "La diferencia entre ritmo medio y mejor ritmo («variabilidad de ritmo») revela aceleraciones y contenido de series.",
       "example": "Media 5:34 /km, mejor 4:43 /km → 15 % de variabilidad.",
       "why_it_matters": "Muestra si una carrera «constante» contenía realmente aceleraciones.",
-      "triathlon_relevance": "Las aceleraciones el día de carrera desperdician energía; un esfuerzo fluido es más rápido a lo largo de 21,1 km.",
       "coach_use": "Se usa para comprobar que las series alcanzaron la velocidad objetivo.",
       "how_it_is_calculated": "Muestra de ritmo suavizada más rápida de la actividad.",
       "recommended_range": "Carreras constantes: dentro del 15–20 % del ritmo medio.",
@@ -430,7 +431,6 @@
       "advanced": "Una cadencia más alta a la misma velocidad acorta el contacto con el suelo y reduce las fuerzas de frenado y el rebote vertical. Auméntala poco a poco (+3–5 %) para evitar lesiones. Bandas de Garmin: < 153 rojo, 153–163 naranja, 164–173 verde, 174–183 azul, > 183 morado.",
       "example": "170 spm ahora; objetivo 178 spm.",
       "why_it_matters": "La cadencia influye mucho en la economía de carrera y el riesgo de lesión.",
-      "triathlon_relevance": "Con las piernas cansadas tras la bici la cadencia suele acortarse; una cadencia alta entrenada mantiene la técnica en la segunda mitad de la carrera del 70.3.",
       "coach_use": "Los entrenadores usan objetivos de cadencia con carreras a metrónomo y aceleraciones.",
       "how_it_is_calculated": "Pasos contados por el acelerómetro del reloj o del HRM-Pro/Running Dynamics Pod ÷ minutos.",
       "recommended_range": "170–185 spm para la mayoría de corredores entrenados (más alta a ritmos más rápidos).",
@@ -459,7 +459,6 @@
       "advanced": "La longitud de zancada debe crecer por la potencia (extensión de cadera), no por llevar la pierna hacia delante (una zancada excesiva aumenta el frenado). Aumenta de forma natural con la velocidad y depende de la estatura.",
       "example": "1,06 m a 5:30 /km; objetivo 1,25 m a ritmo de carrera.",
       "why_it_matters": "Zancadas más largas y potentes a la misma cadencia significan correr más rápido.",
-      "triathlon_relevance": "La fatiga tras la bici acorta la zancada; el trabajo de fuerza la protege al final de la carrera.",
       "coach_use": "Se interpreta junto con la cadencia: cadencia baja + zancada larga suele indicar zancada excesiva.",
       "how_it_is_calculated": "Velocidad (m/min) ÷ cadencia (pasos/min).",
       "recommended_range": "Personal: aumenta con la velocidad; ~1,0–1,3 m entre ritmo suave y ritmo de carrera para la mayoría de triatletas populares femeninas.",
@@ -489,7 +488,6 @@
       "advanced": "La energía gastada en subir no te impulsa hacia delante. Bandas de Garmin: < 6,4 cm morado, 6,4–8,1 azul, 8,2–9,7 verde, 9,8–11,5 naranja, > 11,5 rojo. Nota: aquí «VO» NO es VO2max.",
       "example": "9,7 cm ahora; objetivo 7,5 cm.",
       "why_it_matters": "Menos rebote suele significar menos energía desperdiciada.",
-      "triathlon_relevance": "A lo largo de 21,1 km, pequeños ahorros por paso suman minutos.",
       "coach_use": "Se combina con el ratio vertical para valorar la eficiencia independientemente de la estatura.",
       "how_it_is_calculated": "Medida por banda de pecho (HRM-Pro) o acelerómetro de running pod.",
       "recommended_range": "6–8 cm.",
@@ -519,7 +517,6 @@
       "advanced": "RV = VO ÷ longitud de zancada × 100. Mejor que la VO sola porque los corredores altos rebotan más de forma natural. Bandas de Garmin: < 6,1 % morado, 6,1–7,4 azul, 7,5–8,6 verde, 8,7–10,1 naranja, > 10,1 rojo.",
       "example": "9,7 cm ÷ 1,04 m = 9,3 %.",
       "why_it_matters": "Es uno de los mejores indicadores individuales de eficiencia de carrera de la dinámica de carrera de Garmin.",
-      "triathlon_relevance": "Un ratio vertical más bajo ayuda a mantener el ritmo de carrera con menos energía tras 90 km de bici.",
       "coach_use": "Se sigue a lo largo de un bloque de entrenamiento para medir las ganancias de economía con ejercicios y fuerza.",
       "how_it_is_calculated": "Oscilación vertical ÷ longitud de zancada × 100.",
       "recommended_range": "6–8 %.",
@@ -549,7 +546,6 @@
       "advanced": "Un contacto más corto = carrera más elástica y reactiva. El GCT baja al aumentar la velocidad. Bandas de Garmin: < 208 ms morado, 208–240 azul, 241–272 verde, 273–305 naranja, > 305 rojo.",
       "example": "248 ms ahora; objetivo 235 ms.",
       "why_it_matters": "Un contacto largo suele indicar frenado y una devolución elástica débil.",
-      "triathlon_relevance": "El GCT sube con la fatiga: mantenerlo bajo al final de la carrera del 70.3 demuestra durabilidad.",
       "coach_use": "Se usa para evaluar programas de pliometría y fuerza.",
       "how_it_is_calculated": "Medido por banda de pecho o acelerómetro del pod en cada paso.",
       "recommended_range": "200–240 ms.",
@@ -579,7 +575,6 @@
       "advanced": "Desequilibrios > 2 % suelen reflejar debilidad, rigidez o una lesión incipiente en un lado. Bandas de Garmin: 49,9–50,1 % morado, ±0,6 azul, ±1,3 verde, ±2,2 naranja, más allá rojo.",
       "example": "52,1 % izquierda / 47,9 % derecha → la pierna izquierda está más tiempo en el suelo.",
       "why_it_matters": "La asimetría puede ser una señal temprana de lesión.",
-      "triathlon_relevance": "La asimetría tiende a crecer con la fatiga; una zancada equilibrada es más económica al final de la carrera.",
       "coach_use": "Un cambio brusco del equilibrio activa la revisión de molestias.",
       "how_it_is_calculated": "Tiempo de contacto izquierdo ÷ (izquierdo + derecho) × 100.",
       "recommended_range": "49–51 % izquierda.",
@@ -609,7 +604,6 @@
       "advanced": "La potencia de carrera de Garmin tiene en cuenta la pendiente y el viento (con HRM-Pro). Responde al instante, a diferencia de la FC. No aparece en esta exportación; añade la columna «Avg Power» para activarla.",
       "example": "Carrera suave 190 W; umbral 240 W.",
       "why_it_matters": "Permite un ritmo preciso en cuestas donde el ritmo engaña.",
-      "triathlon_relevance": "Un ritmo limitado por potencia evita pasarte en las cuestas de un circuito de carrera 70.3 con desniveles.",
       "coach_use": "Se usa como la potencia en ciclismo: zonas a partir de la potencia crítica, series por vatios.",
       "how_it_is_calculated": "Modelo que usa velocidad, pendiente, masa corporal, viento y datos del acelerómetro.",
       "recommended_range": "Personal: fija las zonas con un test de potencia crítica.",
@@ -638,7 +632,6 @@
       "advanced": "La economía real se mide en laboratorio (ml O₂/kg/km). Este panel la aproxima con una puntuación (0–100) que combina cadencia, longitud de zancada, tiempo de contacto con el suelo, oscilación vertical, ratio vertical y equilibrio GCT frente a tus objetivos, ponderada por duración en 28 días.",
       "example": "Puntuación de economía 50 → varias métricas de dinámica están por debajo del objetivo.",
       "why_it_matters": "Dos deportistas con el mismo VO2max pueden competir muy distinto por la economía.",
-      "triathlon_relevance": "La economía determina lo rápido que puedes correr con las piernas cansadas tras la bici.",
       "coach_use": "Los entrenadores combinan la dinámica de carrera con fuerza/pliometría para mejorar la economía a lo largo de la temporada.",
       "how_it_is_calculated": "Media de las puntuaciones por métrica (100 cuando está en objetivo, decreciente con la distancia al objetivo).",
       "recommended_range": "≥ 75.",
@@ -670,7 +663,6 @@
       "advanced": "Los altímetros barométricos derivan con el tiempo atmosférico; la altitud solo por GPS es ruidosa. Subir aumenta la carga de entrenamiento al mismo ritmo.",
       "example": "Salida larga de 82 km con 527 m de desnivel positivo.",
       "why_it_matters": "Las cuestas construyen fuerza y deben tenerse en cuenta al juzgar el ritmo.",
-      "triathlon_relevance": "Ajusta el desnivel del entrenamiento al perfil del circuito de tu carrera.",
       "coach_use": "El desnivel semanal frente al plan asegura una preparación específica para el circuito.",
       "how_it_is_calculated": "Suma de todos los cambios positivos de altitud.",
       "recommended_range": "Según el plan (p. ej., 600–1400 m/semana).",
@@ -698,7 +690,6 @@
       "advanced": "Suele estimarse como el 95 % de un test a tope de 20 min, o mediante tests de rampa. Se expresa en W/kg para comparar. Requiere potenciómetro o rodillo inteligente: no está disponible en esta exportación.",
       "example": "FTP 200 W a 55 kg = 3,6 W/kg.",
       "why_it_matters": "Todas las zonas de ciclismo, el IF y el TSS se basan en la FTP.",
-      "triathlon_relevance": "En un 70.3 se pedalea normalmente al 75–82 % de la FTP para guardar piernas para la carrera.",
       "coach_use": "Se testa cada 6–8 semanas; los objetivos de entrenamiento se actualizan tras cada test.",
       "how_it_is_calculated": "0,95 × mejor potencia media de 20 minutos (o modelo de test de rampa).",
       "recommended_range": "Triatletas populares femeninas en 70.3: ~2,8–4,0 W/kg.",
@@ -727,7 +718,6 @@
       "advanced": "La potencia es objetiva e instantánea: no le afectan la fatiga, el calor o el viento como a la FC y la velocidad.",
       "example": "Salida constante en Z2: 140 W de media.",
       "why_it_matters": "Es el estándar de oro para regular el ritmo y medir la forma en ciclismo.",
-      "triathlon_relevance": "Regular la bici del 70.3 por potencia evita aceleraciones iniciales que arruinan la carrera.",
       "coach_use": "Los objetivos de series y los planes de carrera se escriben en vatios.",
       "how_it_is_calculated": "Par de torsión × cadencia de un potenciómetro de bielas/pedales/buje o rodillo inteligente.",
       "recommended_range": "Según los objetivos de cada sesión (% FTP).",
@@ -754,7 +744,6 @@
       "advanced": "NP = raíz cuarta de la media de (potencia media móvil de 30 s)⁴. Pesa mucho las aceleraciones porque cuestan más fisiológicamente.",
       "example": "Media 160 W pero NP 185 W en una salida con cuestas.",
       "why_it_matters": "Es el coste fisiológico real de una salida.",
-      "triathlon_relevance": "Tu NP en un 70.3 debería estar cerca de la potencia media (pedaleo constante).",
       "coach_use": "Se usa para calcular IF y TSS.",
       "how_it_is_calculated": "(media(rolling30s(potencia)⁴))^¼.",
       "recommended_range": "Carrera 70.3: 75–82 % de la FTP.",
@@ -781,7 +770,6 @@
       "advanced": "IF en ciclismo = NP ÷ FTP. Sin potencia, este panel usa el IF basado en FC = (FC media − reposo) ÷ (LTHR del deporte − reposo). Se usan valores por defecto por deporte cuando falta la FC.",
       "example": "IF 0,65 = salida suave; IF 0,95 = contrarreloj dura de 40 min.",
       "why_it_matters": "El IF clasifica la intensidad del entrenamiento e impulsa los cálculos de carga.",
-      "triathlon_relevance": "Objetivo 70.3: IF bici ≈ 0,75–0,82; IF carrera ≈ 0,85–0,90.",
       "coach_use": "Se usa para comprobar que los días suaves siguen < 0,75 y que las sesiones clave alcanzan su objetivo.",
       "how_it_is_calculated": "NP ÷ FTP, o cociente de reserva de FC frente a la LTHR.",
       "recommended_range": "Suave < 0,75 · Tempo 0,80–0,90 · Umbral 0,90–1,0.",
@@ -809,7 +797,6 @@
       "advanced": "TSS = horas × IF² × 100. Una hora en umbral = 100 TSS. El TSS diario alimenta CTL (forma), ATL (fatiga) y TSB (forma del día).",
       "example": "Salida de 2 horas en Z2 con IF 0,70 → ~98 TSS.",
       "why_it_matters": "Permite sumar entrenamientos muy distintos en una misma escala.",
-      "triathlon_relevance": "Una carrera 70.3 produce ~250–320 TSS; los totales semanales en fase de pico llegan a 800–1200.",
       "coach_use": "Los objetivos semanales de TSS marcan la progresión y las semanas de recuperación.",
       "how_it_is_calculated": "Horas × IF² × 100 (basado en potencia). Este panel usa la carga de entrenamiento de Garmin o el TSS cuando existen; si no, hrTSS.",
       "recommended_range": "Según la carga semanal esperada en el plan.",
@@ -837,7 +824,6 @@
       "advanced": "hrTSS = horas × IF_FC² × 100, con IF_FC de la reserva de frecuencia cardiaca frente a la LTHR. Es menos preciso en series cortas (retraso de la FC) y con calor.",
       "example": "Carrera de 50 min a 158 ppm (LTHR 184, reposo 52) → IF 0,80 → ~54 hrTSS.",
       "why_it_matters": "Es la métrica de carga por defecto en este panel para todos los deportes.",
-      "triathlon_relevance": "Permite combinar la carga de natación, ciclismo y carrera en una sola escala.",
       "coach_use": "Se usa cuando los deportistas no tienen potenciómetro.",
       "how_it_is_calculated": "Duración (h) × IF² × 100.",
       "recommended_range": "Según la carga esperada en el plan.",
@@ -865,7 +851,6 @@
       "advanced": "VI = NP ÷ potencia media. Los triatletas buscan ≤ 1,05 el día de carrera para ahorrar piernas.",
       "example": "NP 185 W ÷ media 170 W = 1,09 (con aceleraciones).",
       "why_it_matters": "Las aceleraciones gastan «fósforos» que necesitas para la carrera.",
-      "triathlon_relevance": "Un VI ≤ 1,05 en la bici del 70.3 es uno de los mejores predictores de una buena carrera a pie.",
       "coach_use": "Se revisa tras las salidas largas para entrenar un ritmo más constante.",
       "how_it_is_calculated": "Potencia normalizada ÷ potencia media.",
       "recommended_range": "≤ 1,05 (llano), ≤ 1,08 (con cuestas).",
@@ -894,7 +879,6 @@
       "advanced": "Coggan: Z1 < 55 %, Z2 56–75 %, Z3 76–90 %, sweet spot 88–94 %, Z4 91–105 %, Z5 106–120 %, Z6+ anaeróbico.",
       "example": "FTP 200 W → Z2 112–150 W, sweet spot 176–188 W.",
       "why_it_matters": "Las zonas de potencia hacen que las sesiones de bici sean precisas y repetibles.",
-      "triathlon_relevance": "La potencia de carrera del 70.3 es Z2 alta–Z3 baja (75–82 % FTP).",
       "coach_use": "Prescripción de series («3 × 15 min sweet spot»).",
       "how_it_is_calculated": "% de FTP.",
       "recommended_range": "Sigue el objetivo de la sesión.",
@@ -923,7 +907,6 @@
       "advanced": "CSS = (tiempo 400 m − tiempo 200 m) ÷ 2 por 100 m. Equivale aproximadamente al ritmo que puedes mantener ~30 min.",
       "example": "400 m en 6:30 y 200 m en 3:05 → CSS 1:42,5 /100 m.",
       "why_it_matters": "Todos los ritmos de entrenamiento de natación se fijan a partir de la CSS.",
-      "triathlon_relevance": "En un 70.3 se nada ~3–6 s/100 m más lento que la CSS; un objetivo de 1:40 /100 m exige una CSS ≈ 1:35.",
       "coach_use": "La CSS fija los ritmos de series (p. ej., 10 × 200 m a CSS) y se retesta cada 6 semanas.",
       "how_it_is_calculated": "(T400 − T200) ÷ 2, en segundos por 100 m.",
       "recommended_range": "Según el plan (1:42 → 1:35 /100 m esta temporada).",
@@ -952,7 +935,6 @@
       "advanced": "El SWOLF depende de la longitud de la piscina y de la estatura; compáralo solo contigo mismo en la misma piscina. Un SWOLF más bajo al mismo ritmo indica mejor eficiencia.",
       "example": "25 m en 20 s con 16 brazadas → SWOLF 36.",
       "why_it_matters": "Combina velocidad y eficiencia de brazada en un solo número.",
-      "triathlon_relevance": "Nadar eficiente ahorra energía para la bici y la carrera.",
       "coach_use": "Se sigue durante los bloques de técnica para confirmar las ganancias.",
       "how_it_is_calculated": "Tiempo del largo (s) + brazadas por largo.",
       "recommended_range": "Piscina de 25 m: 30–40 para triatletas entrenados.",
@@ -981,7 +963,6 @@
       "advanced": "Velocidad = frecuencia de brazada × longitud de brazada. Los triatletas suelen beneficiarse de frecuencias algo más altas (p. ej., 30–40 spm) para aguas abiertas y con neopreno.",
       "example": "29 brazadas/min a 1:40 /100 m.",
       "why_it_matters": "Equilibrada con la longitud de brazada, determina la velocidad de natación.",
-      "triathlon_relevance": "Una mayor frecuencia ayuda en aguas abiertas movidas y al nadar a rebufo.",
       "coach_use": "Series con tempo trainer para subir la frecuencia sin perder longitud.",
       "how_it_is_calculated": "Brazadas contadas por el reloj ÷ minutos.",
       "recommended_range": "28–40 brazadas/min para triatletas populares.",
@@ -1011,7 +992,6 @@
       "advanced": "DPS = longitud de piscina ÷ brazadas por largo (sin contar el impulso en la pared). Mejora con un mejor agarre y posición del cuerpo.",
       "example": "Piscina de 25 m, 16 brazadas → ~1,4 m por brazada (tras 5 m de impulso).",
       "why_it_matters": "Brazadas más largas a la misma frecuencia = nadar más rápido.",
-      "triathlon_relevance": "Un buen DPS reduce el esfuerzo en los 1,9 km de natación del 70.3.",
       "coach_use": "Series por número de brazadas («nada 100 m manteniendo ≤ 16 brazadas por largo»).",
       "how_it_is_calculated": "Distancia ÷ brazadas totales.",
       "recommended_range": "1,1–1,6 m para triatletas populares.",
@@ -1041,7 +1021,6 @@
       "advanced": "Mira el ritmo por 100 m junto con el SWOLF y la FC: más ritmo con igual o menor SWOLF y FC = ganancia de eficiencia.",
       "example": "Ritmo 1:44 → 1:39 /100 m con SWOLF 38 → 36.",
       "why_it_matters": "La natación está limitada por la técnica: las ganancias de eficiencia suelen ser más rápidas que las de forma física.",
-      "triathlon_relevance": "Salir del agua fresco vale minutos en la bici y la carrera.",
       "coach_use": "Se combina con tests de CSS y análisis de vídeo.",
       "how_it_is_calculated": "Métricas de piscina de Garmin por largo/intervalo.",
       "recommended_range": "Tendencia: mejorar el ritmo con SWOLF estable.",
@@ -1073,7 +1052,6 @@
       "advanced": "Se mide en ml/kg/min. Garmin lo estima a partir de ritmo/potencia frente a FC. Este panel lo estima a partir de carreras con la ecuación de carrera ACSM (más subidas) y la relación de Swain %HRR ≈ %VO2R, suavizado con una mediana móvil de 5 carreras. La altitud, el calor y las cuestas bajan la estimación; las carreras llanas y frescas dan los mejores valores.",
       "example": "Estimado 56,9 ml/kg/min frente a objetivo del plan 46,5.",
       "why_it_matters": "Marca tu techo de rendimiento en pruebas de resistencia.",
-      "triathlon_relevance": "El 70.3 se compite al ~70–80 % del VO2max; un techo más alto hace que el ritmo de carrera se sienta más fácil.",
       "coach_use": "Se sigue mensualmente; las mesetas sugieren añadir series de VO2max.",
       "how_it_is_calculated": "VO2 = 3,5 + 0,2·velocidad + 0,9·tasa de subida; VO2max = 3,5 + (VO2 − 3,5) ÷ %HRR.",
       "recommended_range": "Mujeres 20–29 años: > 42 bueno, > 47 excelente.",
@@ -1101,7 +1079,6 @@
       "advanced": "Modelo Firstbeat basado en el EPOC (consumo de oxígeno en exceso tras el ejercicio). 0–0,9 ninguno, 1–1,9 menor, 2–2,9 mantenimiento, 3–3,9 mejora, 4–4,9 mejora alta, 5 sobrecarga. Se divide en TE aeróbico y anaeróbico.",
       "example": "Carrera tempo con TE 3,6 «Mejora».",
       "why_it_matters": "Muestra rápidamente si una sesión cumplió su propósito.",
-      "triathlon_relevance": "Las sesiones largas específicas de 70.3 deberían alcanzar TE aeróbico 3–4; los días suaves, 2–2,5.",
       "coach_use": "Una semana equilibrada mezcla días de TE 2 con 2–3 días de TE 3–4.",
       "how_it_is_calculated": "Modelo EPOC de Firstbeat a partir de FC y HRV durante el ejercicio.",
       "recommended_range": "Suave 2,0–2,9, clave 3,0–4,0.",
@@ -1130,7 +1107,6 @@
       "advanced": "Depende del EPOC acumulado; las sesiones largas o sostenidas puntúan más. Etiquetas: < 2 Recuperación, 2–2,9 Mantenimiento, 3–3,9 Mejora, 4–4,9 Mejora alta, 5 Sobrecarga.",
       "example": "Salida de 82 km: TE aeróbico 3,9.",
       "why_it_matters": "Las pruebas de resistencia son más del 95 % aeróbicas.",
-      "triathlon_relevance": "El desarrollo aeróbico es la base de un 70.3.",
       "coach_use": "Comprueba que las sesiones largas producen un estímulo «Mejora» sin sobrecarga.",
       "how_it_is_calculated": "Modelo basado en EPOC de Firstbeat (exportado por Garmin).",
       "recommended_range": "Mezcla semanal: varias de 2,0–2,9 y dos o tres de 3,0–4,0.",
@@ -1159,7 +1135,6 @@
       "advanced": "Depende de arranques de alta intensidad por encima del umbral. No está en el CSV por defecto: activa la columna «Anaerobic TE». Sin ella, el panel usa el tiempo en Z4–Z5 como aproximación.",
       "example": "Sesión de 6 × 800 m: TE anaeróbico 2,8.",
       "why_it_matters": "La velocidad y la tolerancia al lactato ayudan en subidas, aceleraciones y cambios de ritmo finales.",
-      "triathlon_relevance": "El 70.3 necesita poco trabajo anaeróbico; demasiado resta recuperación aeróbica.",
       "coach_use": "Se mantiene bajo en base y se sube brevemente en construcción.",
       "how_it_is_calculated": "Modelo de Firstbeat de arranques de alta intensidad.",
       "recommended_range": "1–2 sesiones/semana con 2–3 en fase de construcción.",
@@ -1188,7 +1163,6 @@
       "advanced": "Garmin la calcula en los primeros 6–20 min de una carrera o salida. Este panel la estima como (factor de eficiencia de hoy ÷ tu EF mediana − 1) × 100, limitada a ±20. Los valores negativos tras semanas duras sugieren fatiga.",
       "example": "+3 = te sientes fino; −6 = cansado o día de calor.",
       "why_it_matters": "Avisa de fatiga o enfermedad antes de que caigan tus resultados.",
-      "triathlon_relevance": "Una PC positiva mantenida en el afinamiento significa que estás listo para la carrera.",
       "coach_use": "Una PC repetidamente negativa activa un día de recuperación.",
       "how_it_is_calculated": "(EF_hoy ÷ EF_mediana − 1) × 100.",
       "recommended_range": "−2 a +10.",
@@ -1223,7 +1197,6 @@
       "advanced": "Aquí: Desentrenamiento (sin carga o ACWR < 0,8 con CTL bajando), Sobrecarga (ACWR > 1,5), Recuperación (ACWR < 0,8), Productivo (CTL subiendo, EF estable/al alza), Improductivo (CTL subiendo, EF bajando), Pico (TSB > 5 y EF subiendo); si no, Mantenimiento.",
       "example": "«Productivo»: la forma física aumenta con la carga actual.",
       "why_it_matters": "Combina las tendencias de carga y eficiencia en un veredicto fácil de leer.",
-      "triathlon_relevance": "Busca Productivo en base/construcción y Pico en la semana de carrera.",
       "coach_use": "«Improductivo» durante 7 días o más = reducir carga o revisar sueño/alimentación.",
       "how_it_is_calculated": "Reglas sobre el cambio de CTL (7 d), ACWR, TSB y tendencia de EF.",
       "recommended_range": "Productivo / Mantenimiento entrenando; Pico en carrera.",
@@ -1252,7 +1225,6 @@
       "advanced": "Derivada del IF: < 0,65 Recuperación, 0,65–0,80 Resistencia, 0,80–0,90 Tempo, 0,90–1,00 Umbral, ≥ 1,00 VO2max.",
       "example": "Salida de 60 min con IF 0,66 → Resistencia.",
       "why_it_matters": "Ayuda a equilibrar la semana entre suave e intenso.",
-      "triathlon_relevance": "La mayor parte del entrenamiento para 70.3 es Resistencia con Tempo/Umbral específicos.",
       "coach_use": "Comprobación semanal de la mezcla de intensidades.",
       "how_it_is_calculated": "Clasificación del factor de intensidad.",
       "recommended_range": "~70–80 % de las horas en Recuperación/Resistencia.",
@@ -1280,7 +1252,6 @@
       "advanced": "La carga de Garmin se basa en el EPOC. Este panel usa la carga de Garmin si se exporta; si no, TSS; si no, hrTSS (horas × IF² × 100). Alimenta la carga aguda/crónica y la preparación.",
       "example": "Semana 1: 474 de carga frente a 650 planificados.",
       "why_it_matters": "Poca carga = sin progreso; demasiada y demasiado rápido = lesión/enfermedad.",
-      "triathlon_relevance": "Las semanas de pico del 70.3 alcanzan ~1000–1250 de carga en este plan.",
       "coach_use": "Los objetivos de carga semanal definen la progresión y las semanas de recuperación.",
       "how_it_is_calculated": "Suma de la carga de cada actividad.",
       "recommended_range": "Dentro de ±15 % del plan.",
@@ -1310,7 +1281,6 @@
       "advanced": "ATL = media móvil ponderada exponencialmente de la carga diaria con una constante de tiempo de 7 días. La «Acute Load» de Garmin es una suma ponderada similar de 7 días.",
       "example": "ATL 42 frente a CTL 35 → acumulas más fatiga de lo habitual.",
       "why_it_matters": "Un ATL alto en relación con el CTL significa que estás cansado.",
-      "triathlon_relevance": "El ATL debe bajar en el afinamiento para competir fresco.",
       "coach_use": "Un ATL más de un 30 % por encima del CTL durante periodos largos indica sobrecarga.",
       "how_it_is_calculated": "ATL_hoy = ATL_ayer + (carga − ATL_ayer) ÷ 7.",
       "recommended_range": "Normalmente 0,8–1,3 × CTL.",
@@ -1339,7 +1309,6 @@
       "advanced": "CTL = EWMA de la carga diaria con una constante de tiempo de 42 días, inicializada con la carga media diaria de los primeros 14 días de datos.",
       "example": "CTL 35 ahora; este plan apunta a ~150+ en el pico.",
       "why_it_matters": "Un CTL más alto = más entrenamiento al que tu cuerpo se ha adaptado.",
-      "triathlon_relevance": "Las triatletas populares femeninas suelen competir un 70.3 con CTL 60–90 (basado en TSS).",
       "coach_use": "Una rampa de CTL de 3–7 puntos/semana es sostenible.",
       "how_it_is_calculated": "CTL_hoy = CTL_ayer + (carga − CTL_ayer) ÷ 42.",
       "recommended_range": "Rampa +3–7 por semana.",
@@ -1367,7 +1336,6 @@
       "advanced": "TSB = CTL − ATL. El entrenamiento productivo suele situarse entre −10 y −30; el día de carrera, entre +5 y +20.",
       "example": "TSB −6,5 → ligeramente fatigado, entrenamiento normal.",
       "why_it_matters": "Te dice cuándo apretar y cuándo descansar.",
-      "triathlon_relevance": "El afinamiento busca subir el TSB a +10–20 el día del 70.3 manteniendo el CTL alto.",
       "coach_use": "Programa las sesiones clave cuando el TSB esté entre −10 y +5.",
       "how_it_is_calculated": "CTL − ATL.",
       "recommended_range": "Entrenando −25 a +5; carrera +5 a +20.",
@@ -1395,7 +1363,6 @@
       "advanced": "ACWR = carga de 7 días ÷ (carga de 28 días ÷ 4). Zona óptima 0,8–1,3; > 1,5 se asocia con mayor riesgo de lesión en estudios de deportes de equipo.",
       "example": "ACWR 0,73 → esta semana más ligera de lo habitual (sesiones perdidas).",
       "why_it_matters": "Los picos repentinos de carga causan la mayoría de las lesiones por sobreuso.",
-      "triathlon_relevance": "Mantiene la construcción de 19 semanas progresiva en lugar de con picos.",
       "coach_use": "Limita los aumentos semanales; avisa de semanas perdidas (< 0,8).",
       "how_it_is_calculated": "Suma de los últimos 7 días ÷ (suma de los últimos 28 días ÷ 4).",
       "recommended_range": "0,8–1,3.",
@@ -1422,7 +1389,6 @@
       "advanced": "Foster: monotonía = carga diaria media ÷ desviación estándar (7 días). Valores > 2 combinados con carga alta se relacionan con enfermedad y sobreentrenamiento.",
       "example": "Monotonía 2,3 → ningún día suave esta semana.",
       "why_it_matters": "La alternancia duro/suave permite que el cuerpo se adapte.",
-      "triathlon_relevance": "Los triatletas suelen entrenar dos veces al día: los días de descanso protegen de la monotonía.",
       "coach_use": "Introduce días de recuperación cuando la monotonía > 2.",
       "how_it_is_calculated": "Media ÷ DE de las cargas diarias de los últimos 7 días.",
       "recommended_range": "< 1,5.",
@@ -1451,7 +1417,6 @@
       "advanced": "Tensión de Foster = carga semanal × monotonía. Los picos predicen enfermedad mejor que la carga por sí sola.",
       "example": "Carga 700 × monotonía 2,0 = tensión 1400.",
       "why_it_matters": "Una carga alta sin variación es especialmente arriesgada.",
-      "triathlon_relevance": "Vigila la tensión en las semanas de pico (16–18 h).",
       "coach_use": "Se compara entre semanas para evitar saltos bruscos.",
       "how_it_is_calculated": "Carga de 7 días × monotonía.",
       "recommended_range": "Personal; evita saltos > 30 % de una semana a otra.",
@@ -1481,7 +1446,6 @@
       "advanced": "El valor de Garmin usa EPOC y HRV. Sin él, el panel estima max(6 × TE aeróbico^1,5, 0,4 × carga) horas (2–96 h). «Restante» = la mayor recuperación pendiente de las sesiones recientes.",
       "example": "Carrera tempo con TE 3,8 → ~44 h de recuperación.",
       "why_it_matters": "Empezar sesiones duras sin recuperar baja la calidad y aumenta el riesgo de lesión.",
-      "triathlon_relevance": "Las sesiones clave del 70.3 (salida larga, tirada larga) necesitan 36–48 h antes de la siguiente sesión clave.",
       "coach_use": "Programa días suaves o natación mientras el tiempo de recuperación es alto.",
       "how_it_is_calculated": "Exportación de Garmin o la estimación anterior.",
       "recommended_range": "< 24 h antes de una sesión clave.",
@@ -1511,7 +1475,6 @@
       "advanced": "Volumen e intensidad juntos forman la carga. En deportes de resistencia, el volumen aeróbico es el principal motor de mejora a largo plazo.",
       "example": "Semana 1: 11,4 h entrenadas frente a 12 h planificadas.",
       "why_it_matters": "La resistencia necesita tiempo sobre las piernas, sobre la bici y en el agua.",
-      "triathlon_relevance": "La preparación para un 70.3 suele alcanzar un pico de 14–18 h/semana en triatletas populares.",
       "coach_use": "Las horas semanales frente al plan son la primera comprobación de cumplimiento.",
       "how_it_is_calculated": "Suma de duraciones/distancias de las actividades.",
       "recommended_range": "Dentro de ±10 % del plan.",
@@ -1540,7 +1503,6 @@
       "advanced": "La forma física mejora durante la recuperación, no durante el entrenamiento (supercompensación).",
       "example": "Lunes de descanso en este plan.",
       "why_it_matters": "Evita la monotonía y la fatiga acumulada.",
-      "triathlon_relevance": "Con 12 o más sesiones por semana, un día de descanso mantiene alta la calidad.",
       "coach_use": "Al menos 1 por semana; 2 en semanas de recuperación.",
       "how_it_is_calculated": "Días sin ninguna actividad.",
       "recommended_range": "≥ 1 por semana.",
@@ -1569,7 +1531,6 @@
       "advanced": "Preparación = 0,35 × Recuperación + 0,25 × Forma + 0,20 × (100 − Fatiga) + 0,20 × (100 − Riesgo de sobreentrenamiento). Forma = 100 − 2,5 × |TSB − 10|.",
       "example": "73 → Moderada: entrenamiento normal, intensidad controlada.",
       "why_it_matters": "Convierte muchos números en una decisión diaria.",
-      "triathlon_relevance": "Las sesiones clave del 70.3 deberían caer en días ≥ 65.",
       "coach_use": "Apoyo a la decisión de hacer / modificar / descansar.",
       "how_it_is_calculated": "Combinación ponderada anterior, calculada para cada día.",
       "recommended_range": "≥ 55 para entrenamiento normal, ≥ 75 para sesiones clave.",
@@ -1598,7 +1559,6 @@
       "advanced": "Forma física = CTL ÷ (carga semanal planificada ÷ 7) × 100, usando la semana del plan actual (o la más cercana). Sin plan usa tu CTL máximo.",
       "example": "33 → el CTL es un tercio de lo que asume el plan de esta semana.",
       "why_it_matters": "Muestra si estás construyendo forma física lo bastante rápido para el día de carrera.",
-      "triathlon_relevance": "Debería acercarse a 80–100 en la fase de pico.",
       "coach_use": "Valora si el plan es realista o necesita ajustes.",
       "how_it_is_calculated": "Como arriba, limitada a 0–100.",
       "recommended_range": "Subiendo en cada bloque.",
@@ -1625,7 +1585,6 @@
       "advanced": "Fatiga = ATL ÷ CTL × 50 (ATL = CTL → 50; ATL = 2 × CTL → 100).",
       "example": "59 → algo más de carga reciente de lo habitual.",
       "why_it_matters": "La fatiga alta baja la calidad de las sesiones y aumenta el riesgo de lesión.",
-      "triathlon_relevance": "Debería bajar de ~40 en los últimos días de afinamiento.",
       "coach_use": "Equilibra bloques duros con recuperación.",
       "how_it_is_calculated": "Como arriba, limitada a 0–100.",
       "recommended_range": "40–65 entrenando.",
@@ -1653,7 +1612,6 @@
       "advanced": "Recuperación = 0,7 × (100 − horas de recuperación restantes ÷ 72 × 100) + 0,3 × eficiencia (50 + 2,5 × condición de rendimiento reciente).",
       "example": "92 → recuperado.",
       "why_it_matters": "Las sesiones duras solo son efectivas cuando estás recuperado.",
-      "triathlon_relevance": "Programa la salida larga y la tirada larga en días de recuperación alta.",
       "coach_use": "Desplaza sesiones dentro de la semana.",
       "how_it_is_calculated": "Como arriba.",
       "recommended_range": "≥ 70 antes de sesiones clave.",
@@ -1683,7 +1641,6 @@
       "advanced": "Riesgo = 0,40 × riesgo ACWR + 0,20 × riesgo monotonía + 0,25 × riesgo TSB + 0,15 × riesgo condición de rendimiento.",
       "example": "8 → riesgo bajo.",
       "why_it_matters": "Aviso temprano antes de lesión, enfermedad o burnout.",
-      "triathlon_relevance": "Perder semanas por lesión cuesta más que cualquier ganancia de un solo entrenamiento.",
       "coach_use": "> 60 = reducir volumen un 30–40 % durante varios días.",
       "how_it_is_calculated": "Combinación ponderada anterior.",
       "recommended_range": "< 35.",
@@ -1712,7 +1669,6 @@
       "advanced": "No hay un único número: combina la puntuación de forma física (CTL frente al plan), la forma (TSB +5 a +20), la preparación, el cumplimiento de sesiones clave y la ejecución a ritmo de carrera. El gráfico radar las muestra juntas.",
       "example": "Buena preparación: forma física 85, TSB +12, todas las sesiones largas completadas.",
       "why_it_matters": "Rendimiento en carrera = forma física − fatiga + ejecución.",
-      "triathlon_relevance": "El afinamiento del 70.3 (semanas 17–19) está diseñado para maximizar la preparación para la carrera.",
       "coach_use": "Comprobación final antes de la semana de carrera.",
       "how_it_is_calculated": "Interpretación de forma física, TSB, preparación y cumplimiento.",
       "recommended_range": "Forma física > 80, TSB +5–20, preparación > 75 el día de carrera.",
@@ -1741,7 +1697,6 @@
       "advanced": "Ponderado: volumen 20 %, distancia 15 %, carga 20 %, distribución de intensidad 15 %, ejecución de entrenamientos 15 %, objetivos de recuperación 10 %, dinámica de carrera 5 %. Cada métrica puntúa 100 dentro de ±10 % del plan.",
       "example": "61 % → varias sesiones clave perdidas y carreras demasiado intensas.",
       "why_it_matters": "Un plan solo funciona si se ejecuta.",
-      "triathlon_relevance": "Las sesiones clave del 70.3 (salida larga, tirada larga, bricks) importan más.",
       "coach_use": "Se revisa semanalmente para adaptar el plan a la vida real.",
       "how_it_is_calculated": "Media ponderada de las puntuaciones de los componentes.",
       "recommended_range": "≥ 80 %.",
@@ -1771,7 +1726,6 @@
       "advanced": "Consistencia = días activos en 28 ÷ 24 × 100 (6 días/semana = 100).",
       "example": "20 días activos → 83.",
       "why_it_matters": "La constancia es el mayor predictor de mejora en resistencia.",
-      "triathlon_relevance": "Tres deportes exigen práctica frecuente para mantener las habilidades afiladas.",
       "coach_use": "Prefiere muchas sesiones moderadas a unas pocas grandes.",
       "how_it_is_calculated": "Como arriba.",
       "recommended_range": "≥ 80.",
@@ -1789,7 +1743,7 @@
     },
     "brick": {
       "full_name": "Sesión brick",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "brick",
         "sesión brick",
@@ -1802,7 +1756,6 @@
       "advanced": "Entrena la transición neuromuscular (las piernas «de gelatina»), la nutrición y el ritmo bajo fatiga. Los bricks cortos (15–30 min) tras salidas largas valen más que los largos.",
       "example": "Salida de 100 km + 6 km a ritmo de carrera 5:00 /km.",
       "why_it_matters": "Los primeros kilómetros tras la bici se sienten muy distintos a una carrera fresca.",
-      "triathlon_relevance": "Simula directamente la transición bici-carrera del 70.3 (T2).",
       "coach_use": "Semanal en fase de construcción; comprueba la disciplina de ritmo y la cadencia tras la bici.",
       "how_it_is_calculated": "Se planifica como una carrera independiente el mismo día de la salida larga.",
       "recommended_range": "1 por semana en construcción/pico; 15–40 min.",
@@ -1820,7 +1773,7 @@
     },
     "race_pace": {
       "full_name": "Ritmo de carrera",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "ritmo de carrera",
         "ritmo objetivo",
@@ -1831,7 +1784,6 @@
       "advanced": "Ritmos objetivo del 70.3: natación 1:40 /100 m (31:40), bici 30,9 km/h (2:55), carrera 5:00 /km (1:45:30). El trabajo a ritmo de carrera enseña ritmo y nutrición a ese esfuerzo.",
       "example": "3 × 2 km a 4:55–5:05 /km.",
       "why_it_matters": "El ritmo de carrera practicado se siente sostenible y familiar el día de carrera.",
-      "triathlon_relevance": "Define todo el plan de carrera del 70.3.",
       "coach_use": "Se introduce en construcción y se ensaya en pico.",
       "how_it_is_calculated": "Tiempo objetivo ÷ distancia.",
       "recommended_range": "Sesiones a ritmo de carrera 1–2 veces/semana en construcción/pico.",
@@ -1849,7 +1801,7 @@
     },
     "zone2": {
       "full_name": "Entrenamiento en zona 2",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "entrenamiento en zona 2",
         "zona 2",
@@ -1862,7 +1814,6 @@
       "advanced": "Por debajo del primer umbral ventilatorio; maximiza las adaptaciones mitocondriales y capilares y la oxidación de grasas con bajo coste de recuperación.",
       "example": "Carrera de 60 min a 125–145 ppm, capaz de hablar con frases completas.",
       "why_it_matters": "Es donde se construye la mayor parte de la forma física de resistencia.",
-      "triathlon_relevance": "Un 70.3 es mayoritariamente aeróbico; un gran volumen de Z2 es la base.",
       "coach_use": "~75–85 % del tiempo semanal en Z1–Z2.",
       "how_it_is_calculated": "FC dentro de los límites de la zona 2.",
       "recommended_range": "La mayoría de las sesiones de la semana.",
@@ -1879,7 +1830,7 @@
     },
     "threshold_training": {
       "full_name": "Entrenamiento de umbral",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "entrenamiento de umbral",
         "umbral",
@@ -1890,7 +1841,6 @@
       "advanced": "Sube el umbral de lactato para que el ritmo de carrera represente un % menor del máximo. Típico: 3–4 × 8–15 min a LTHR / FTP / CSS con descansos cortos.",
       "example": "4 × 1,5 km a 4:45–4:55 /km.",
       "why_it_matters": "Aumenta la velocidad que puedes sostener.",
-      "triathlon_relevance": "Un umbral más alto hace que el ritmo de carrera del 70.3 se sienta más cómodo.",
       "coach_use": "1–2 sesiones/semana en fase de construcción.",
       "how_it_is_calculated": "Series en Z4 / ~95–105 % FTP / CSS.",
       "recommended_range": "1–2 por semana.",
@@ -1908,7 +1858,7 @@
     },
     "intensity_distribution": {
       "full_name": "Distribución de intensidad",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "distribución de intensidad",
         "zona gris",
@@ -1920,7 +1870,6 @@
       "advanced": "Los deportistas de élite entrenan ~80 % suave / 20 % duro. Demasiado trabajo moderado («zona gris», Z3) causa fatiga sin las mejores adaptaciones.",
       "example": "Plan 85/10/5 (Z1–2/Z3/Z4–5); real 71/22/7.",
       "why_it_matters": "La distribución correcta = más adaptación con menos fatiga.",
-      "triathlon_relevance": "Fase base 85/10/5 → pico 70/20/10 en este plan.",
       "coach_use": "Comprobación semanal de zonas de FC frente a los objetivos de la fase.",
       "how_it_is_calculated": "Tiempo en zonas agrupado como Z1–Z2 / Z3 / Z4–Z5.",
       "recommended_range": "Según la fase.",
@@ -1937,7 +1886,7 @@
     },
     "base_phase": {
       "full_name": "Fase base",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "fase base",
         "base",
@@ -1949,7 +1898,6 @@
       "advanced": "Gran volumen en Z1–Z2 (~85 %), entrenamiento de fuerza, técnica de natación y algo de trabajo de umbral.",
       "example": "Semanas 1–6 de este plan.",
       "why_it_matters": "Una gran base aeróbica te permite asimilar entrenamientos más duros después.",
-      "triathlon_relevance": "Construye la durabilidad para las más de 5 horas de un 70.3.",
       "coach_use": "Prioriza la constancia sobre la intensidad.",
       "how_it_is_calculated": "Definida en season_plan.phases.",
       "recommended_range": "6–12 semanas.",
@@ -1966,7 +1914,7 @@
     },
     "build_phase": {
       "full_name": "Fase de construcción",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "fase de construcción",
         "construcción",
@@ -1978,7 +1926,6 @@
       "advanced": "El volumen sigue subiendo; aumentan el umbral, el sweet spot, los bricks y el trabajo a ritmo de carrera. Semana de recuperación cada 3–4 semanas.",
       "example": "Semanas 7–12.",
       "why_it_matters": "Convierte la forma aeróbica en velocidad de carrera.",
-      "triathlon_relevance": "Es donde se aprende el ritmo de carrera del 70.3.",
       "coach_use": "Vigila de cerca la fatiga (ACWR, TSB).",
       "how_it_is_calculated": "Definida en season_plan.phases.",
       "recommended_range": "6–8 semanas.",
@@ -1996,7 +1943,7 @@
     },
     "peak_phase": {
       "full_name": "Fase de pico",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "fase de pico",
         "pico",
@@ -2006,7 +1953,6 @@
       "advanced": "Volumen más alto y simulaciones de carrera (bricks largos, series a ritmo de carrera); distribución 70/20/10.",
       "example": "Semanas 13–16 con 17–18 h.",
       "why_it_matters": "Aporta la máxima forma física específica de carrera.",
-      "triathlon_relevance": "Ensayos de carrera para ritmo, nutrición y material.",
       "coach_use": "Vigila atentamente el riesgo de sobreentrenamiento.",
       "how_it_is_calculated": "Definida en season_plan.phases.",
       "recommended_range": "3–4 semanas.",
@@ -2024,7 +1970,7 @@
     },
     "taper_phase": {
       "full_name": "Fase de afinamiento",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "fase de afinamiento",
         "afinamiento",
@@ -2036,7 +1982,6 @@
       "advanced": "Reduce el volumen un 40–60 % manteniendo algo de intensidad; el TSB sube a +5–20 y el CTL baja solo ligeramente.",
       "example": "Semanas 17–19: 14 → 10 → 6 h.",
       "why_it_matters": "La forma física solo se muestra cuando se elimina la fatiga.",
-      "triathlon_relevance": "Un buen afinamiento puede mejorar el tiempo del 70.3 un 2–3 %.",
       "coach_use": "Mantiene esfuerzos cortos a ritmo de carrera para seguir afilado.",
       "how_it_is_calculated": "Definida en season_plan.phases.",
       "recommended_range": "1–3 semanas.",
@@ -2054,7 +1999,7 @@
     },
     "recovery_week": {
       "full_name": "Semana de recuperación",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "semana de recuperación",
         "semanas de recuperación",
@@ -2065,7 +2010,6 @@
       "advanced": "Mantiene algo de intensidad; a menudo se usa para tests (CSS, FTP).",
       "example": "Semanas 4, 8 y 12 de este plan.",
       "why_it_matters": "Evita la fatiga acumulada y permite que suba la forma física.",
-      "triathlon_relevance": "Mantiene sostenible la construcción de 19 semanas.",
       "coach_use": "Programa los tests al final de las semanas de recuperación.",
       "how_it_is_calculated": "recovery_week: true en weekly_progression.",
       "recommended_range": "Cada 3–4 semanas.",
@@ -2082,7 +2026,7 @@
     },
     "long_session": {
       "full_name": "Salida larga / tirada larga",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "salida larga",
         "tirada larga",
@@ -2095,7 +2039,6 @@
       "advanced": "Se alargan progresivamente (salida larga 60 → 130 km, tirada larga 10 → 21 km en este plan); mayoritariamente Z2 con bloques a ritmo de carrera en construcción.",
       "example": "Salida larga de 100 km + 6 km de brick.",
       "why_it_matters": "Construye resistencia, habilidades de nutrición y fortaleza mental.",
-      "triathlon_relevance": "Prepara directamente los 90 km de bici y los 21,1 km de carrera.",
       "coach_use": "Las sesiones largas perdidas son lo primero que hay que reprogramar.",
       "how_it_is_calculated": "Mayor distancia de salida/carrera de la semana frente al plan.",
       "recommended_range": "≥ 90 % de la distancia planificada.",
@@ -2113,7 +2056,7 @@
     },
     "key_session": {
       "full_name": "Sesión clave",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "sesión clave",
         "sesiones clave",
@@ -2125,7 +2068,6 @@
       "advanced": "Normalmente la salida larga, la tirada larga, una sesión de umbral/series y una natación de CSS.",
       "example": "Sáb salida larga, dom tirada larga, mar series de carrera.",
       "why_it_matters": "Impulsan la mayor parte de la adaptación.",
-      "triathlon_relevance": "Perder sesiones clave perjudica mucho más la preparación del 70.3 que perder las suaves.",
       "coach_use": "Si falta tiempo, conserva las sesiones clave y elimina volumen suave.",
       "how_it_is_calculated": "key_session: true en planned_workouts.",
       "recommended_range": "100 % de cumplimiento.",
@@ -2143,7 +2085,7 @@
     },
     "transitions": {
       "full_name": "Transiciones",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "transiciones",
         "transición",
@@ -2155,7 +2097,6 @@
       "advanced": "Tiempo gratis: las transiciones practicadas ahorran 1–3 minutos en un 70.3.",
       "example": "Objetivo: 6 min de transiciones en total.",
       "why_it_matters": "Segundos ahorrados sin necesidad de forma física.",
-      "triathlon_relevance": "Forma parte del objetivo de 05:18:10.",
       "coach_use": "Se ensaya en bricks y simulaciones de carrera.",
       "how_it_is_calculated": "Cronometraje de los segmentos de carrera.",
       "recommended_range": "T1 2–4 min, T2 1–2 min.",
@@ -2173,7 +2114,7 @@
     },
     "half_ironman": {
       "full_name": "Medio Ironman (IRONMAN 70.3)",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "IRONMAN 70.3",
         "medio ironman",
@@ -2184,7 +2125,6 @@
       "advanced": "Ritmo: natación controlada, bici ~75–82 % FTP / Z2–Z3, carrera ~88–92 % LTHR. Nutrición: 60–90 g de hidratos/h en la bici.",
       "example": "Objetivo: 31:40 + 2:55:00 + 1:45:30 + 6 min de transiciones ≈ 5:18:10.",
       "why_it_matters": "La prueba objetivo para la que prepara cada métrica de este panel.",
-      "triathlon_relevance": "—",
       "coach_use": "Plan construido hacia atrás desde la fecha de carrera (2027-02-28).",
       "how_it_is_calculated": "Suma de los tiempos parciales.",
       "recommended_range": "—",
@@ -2202,7 +2142,7 @@
     },
     "pyramidal_training": {
       "full_name": "Entrenamiento piramidal",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "entrenamiento piramidal",
         "piramidal",
@@ -2213,7 +2153,6 @@
       "advanced": "Reparto típico: ~70–80 % Z1–Z2, ~15–20 % Z3, ~5–10 % Z4–Z5. Estudios de deportistas de élite de resistencia (Seiler, Stöggl y Sperlich) muestran que la mayoría entrena de forma piramidal a lo largo de la temporada, desplazándose hacia patrones más polarizados cerca de la competición.",
       "example": "Una semana de 14 horas: ~11 h suaves, ~2 h tempo/sweet spot, ~1 h de series.",
       "why_it_matters": "Permite entrenar mucho sin quemarte: el volumen suave construye el motor, el trabajo moderado hace eficiente el ritmo de carrera y pequeñas dosis de trabajo duro elevan el techo.",
-      "triathlon_relevance": "Un 70.3 se compite mayoritariamente en Z2 alta / Z3. El entrenamiento piramidal entrena exactamente esa intensidad más que un modelo polarizado estricto, manteniendo la fatiga lo bastante baja para entrenar tres deportes.",
       "coach_use": "Los entrenadores fijan una distribución de zonas por fase (p. ej., Base 85/10/5 → Pico 70/20/10) y comprueban el tiempo en zona semanal frente a ella.",
       "how_it_is_calculated": "Tiempo en zonas de FC (o potencia/ritmo) agrupado como Z1–Z2 / Z3 / Z4–Z5 como porcentaje del tiempo total de entrenamiento.",
       "recommended_range": "Z1–Z2 70–80 %, Z3 15–20 %, Z4–Z5 5–10 %.",
@@ -2243,7 +2182,7 @@
     },
     "polarized_training": {
       "full_name": "Entrenamiento polarizado",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "entrenamiento polarizado",
         "polarizado",
@@ -2253,13 +2192,12 @@
       "definition": "Entrenamiento dividido en sesiones mayoritariamente suaves y algunas muy intensas, casi nada en el medio (zona 3).",
       "advanced": "~80 % Z1–Z2, ~0–10 % Z3, ~15–20 % Z4–Z5. Eficaz para pruebas de corta a media distancia y para subir el VO2max; menos específico de carrera para triatlón de larga distancia.",
       "why_it_matters": "Muy eficaz para subir el VO2max, pero entrena poco la intensidad moderada que se usa en carreras largas.",
-      "triathlon_relevance": "Útil en bloques cortos (p. ej., para impulsar el VO2max), pero los triatletas de 70.3 suelen necesitar más trabajo de Z3 a ritmo de carrera del que ofrece el entrenamiento polarizado.",
       "recommended_range": "Z1–Z2 ~80 %, Z3 < 10 %, Z4–Z5 15–20 %.",
       "acronym": "Polarizado"
     },
     "threshold_heavy_training": {
       "full_name": "Entrenamiento centrado en el umbral",
-      "category": "Triatlón y entrenamiento",
+      "category": "Entrenamiento",
       "aliases": [
         "entrenamiento centrado en umbral",
         "entrenamiento de umbral intensivo",
@@ -2269,7 +2207,6 @@
       "definition": "Entrenamiento en el que una gran parte de las sesiones son «cómodamente duras» (zona 3–4).",
       "advanced": "~50 % Z1–Z2, 30–40 % Z3, 10–20 % Z4–Z5. Da ganancias rápidas al principio, pero acumula fatiga y a menudo se estanca a las 6–8 semanas.",
       "why_it_matters": "Parece productivo, pero suele llevar a mesetas, fatiga crónica y lesión: la clásica trampa de la «zona gris».",
-      "triathlon_relevance": "No es sostenible junto al volumen que exige un 70.3; los días suaves dejan de ser suaves y las sesiones clave pierden calidad.",
       "recommended_range": "Evítalo como patrón por defecto.",
       "acronym": "Umbral alto"
     },
@@ -2284,7 +2221,6 @@
       ],
       "definition": "Tu capacidad de correr 21,1 km al ritmo objetivo tras nadar y pedalear.",
       "why_it_matters": "La carrera es donde se ganan o se pierden la mayoría de los 70.3: apagarte en la segunda mitad puede costar 10–20 minutos.",
-      "triathlon_relevance": "Objetivo: 1:45:30 = 5:00 /km tras la bici.",
       "tips_to_improve": [
         "Tirada larga semanal.",
         "Carreras tempo a ritmo de carrera.",
@@ -2303,7 +2239,6 @@
       ],
       "definition": "Tu capacidad de pedalear 90 km a un esfuerzo de carrera constante y correr bien después.",
       "why_it_matters": "La bici es la parte más larga de la carrera (~55 % del tiempo total).",
-      "triathlon_relevance": "Objetivo: 2:55:00 = 30,9 km/h, pedaleando al ~75–82 % de la FTP.",
       "tips_to_improve": [
         "Salidas largas progresivas.",
         "Bloques a esfuerzo de carrera.",
@@ -2320,7 +2255,6 @@
       ],
       "definition": "El tamaño y la eficiencia de tu motor aeróbico: cuánta energía puedes producir con oxígeno.",
       "why_it_matters": "Un 70.3 es más del 95 % aeróbico. Un motor más grande hace que cualquier ritmo de carrera se sienta más fácil.",
-      "triathlon_relevance": "Se construye principalmente con volumen en zona 2 y se pule con series de VO2max.",
       "tips_to_improve": [
         "Volumen constante en zona 2.",
         "Series de VO2max ocasionales."
@@ -2336,7 +2270,6 @@
       ],
       "definition": "La capacidad de tus músculos de seguir produciendo fuerza durante horas sin romperse.",
       "why_it_matters": "Las piernas, no los pulmones, suelen ser el limitante al final de un 70.3.",
-      "triathlon_relevance": "Te permite mantener la potencia de carrera en la bici y la longitud de zancada en la última hora.",
       "tips_to_improve": [
         "Series en sweet spot y umbral.",
         "Trabajo en cuestas.",
@@ -2354,7 +2287,6 @@
       ],
       "definition": "Cómo de bien mantienes el ritmo, la potencia y la técnica cuando ya estás cansado.",
       "why_it_matters": "Los deportistas mejor preparados no son los más rápidos en fresco, sino los que menos se ralentizan.",
-      "triathlon_relevance": "Decide cómo se siente tu carrera tras 90 km de bici.",
       "tips_to_improve": [
         "Sesiones largas.",
         "Bricks.",
@@ -2375,7 +2307,6 @@
       ],
       "definition": "Una carrera relajada y conversacional en zona 2, a veces terminada con aceleraciones cortas.",
       "why_it_matters": "Este entrenamiento desarrolla la resistencia aeróbica y aumenta tu capacidad de sostener esfuerzos largos con fatiga mínima.",
-      "triathlon_relevance": "Construye la base aeróbica que te permite mantener 5:00 /km durante 21,1 km tras la bici.",
       "tips_to_improve": [
         "Usa un tope de FC.",
         "Corre sobre superficies blandas cuando sea posible."
@@ -2394,7 +2325,6 @@
       ],
       "definition": "La carrera más larga de la semana, mayoritariamente en zona 2, a veces con un final a ritmo de carrera.",
       "why_it_matters": "Este entrenamiento construye la durabilidad para correr el medio maratón completo: tendones y músculos más fuertes, mejor oxidación de grasas y la confianza mental de pasar tiempo sobre las piernas.",
-      "triathlon_relevance": "Te prepara para los últimos 21,1 km, el sector donde se deciden la mayoría de los 70.3.",
       "tips_to_improve": [
         "Aumenta ≤ 1–2 km por semana.",
         "Practica los geles y bebidas de carrera."
@@ -2413,7 +2343,6 @@
       ],
       "definition": "Esfuerzos sostenidos a ritmo de medio maratón o cerca de él, con carrera suave antes y después.",
       "why_it_matters": "Este entrenamiento enseña a tu cuerpo y a tu mente el ritmo de carrera para que 5:00 /km se sienta controlado y familiar el día de la prueba.",
-      "triathlon_relevance": "Entrena directamente el ritmo necesario para tu medio maratón de 1:45:30.",
       "tips_to_improve": [
         "Parciales regulares.",
         "Hombros relajados y cadencia rápida."
@@ -2430,7 +2359,6 @@
       ],
       "definition": "Una carrera continua en zona 2 alta / zona 3 baja.",
       "why_it_matters": "Este entrenamiento eleva el ritmo que puedes sostener aeróbicamente y sirve de puente entre la carrera suave y el ritmo de carrera.",
-      "triathlon_relevance": "La zona 2 alta se parece a cómo debería sentirse la primera mitad de tu carrera del 70.3.",
       "execution": "Cómoda pero concentrada; la FC debe mantenerse por debajo del límite superior de la zona 3.",
       "acronym": "Constante"
     },
@@ -2445,7 +2373,6 @@
       ],
       "definition": "Esfuerzos repetidos de 1,5–3 km alrededor de tu ritmo de umbral de lactato con recuperaciones cortas.",
       "why_it_matters": "Este entrenamiento sube tu umbral de lactato, de modo que el ritmo de carrera supone un porcentaje menor de tu máximo y se siente más fácil.",
-      "triathlon_relevance": "Un umbral más alto es el principal motor de una carrera del 70.3 más rápida.",
       "execution": "Duro pero controlado: podrías mantenerlo ~1 hora. Mantén repeticiones regulares; para si la técnica se rompe."
     },
     "wo_intervals": {
@@ -2460,7 +2387,6 @@
       ],
       "definition": "Repeticiones cortas y rápidas (800 m–1,2 km) a ritmo de 5K–10K con recuperaciones al trote.",
       "why_it_matters": "Este entrenamiento eleva tu VO2max, el techo de tu motor aeróbico, y mejora la economía de carrera a velocidad.",
-      "triathlon_relevance": "Un techo más alto hace que el ritmo de carrera del 70.3 se sienta más fácil; se usa con moderación en un plan piramidal.",
       "execution": "Calentamiento completo. Repeticiones rápidas pero fluidas; recuperación completa al trote. Calidad antes que cantidad.",
       "acronym": "Intervalos"
     },
@@ -2475,7 +2401,6 @@
       ],
       "definition": "Una carrera que empieza inmediatamente después de una salida en bici.",
       "why_it_matters": "Este entrenamiento enseña a tu cuerpo a pasar del ciclismo a la carrera de forma eficiente, una habilidad clave en triatlón.",
-      "triathlon_relevance": "Simula la T2 y los primeros kilómetros de la carrera del 70.3 con las piernas pesadas.",
       "execution": "Cambia rápido. Empieza con una cadencia rápida y ligera; encuentra el ritmo objetivo tras 1–2 km. No salgas más rápido que el ritmo objetivo."
     },
     "wo_long_ride": {
@@ -2489,7 +2414,6 @@
       ],
       "definition": "La salida más larga de la semana, mayoritariamente en zona 2, a veces con bloques a esfuerzo de carrera.",
       "why_it_matters": "Este entrenamiento construye la resistencia para pedalear 90 km a esfuerzo de carrera y conservar piernas para correr, y es tu principal ensayo de nutrición de carrera.",
-      "triathlon_relevance": "Prepara directamente el sector de bici de 2:55:00 (30,9 km/h).",
       "tips_to_improve": [
         "Monta tu bici de carrera en posición de carrera.",
         "Practica beber en posición aerodinámica."
@@ -2508,7 +2432,6 @@
       ],
       "definition": "Una salida constante en zona 2, a menudo en rodillo.",
       "why_it_matters": "Este entrenamiento añade volumen aeróbico de ciclismo con poca fatiga, reforzando tu resistencia específica en bici.",
-      "triathlon_relevance": "El volumen en bici es la base de un buen sector de 90 km.",
       "execution": "Pedaleo fluido a 85–95 rpm; FC en zona 2. Aceleraciones de cadencia si se indican."
     },
     "wo_bike_recovery": {
@@ -2522,7 +2445,6 @@
       ],
       "definition": "Una salida muy suave en zona 1.",
       "why_it_matters": "Este entrenamiento aumenta el flujo sanguíneo a los músculos cansados y acelera la recuperación sin añadir fatiga.",
-      "triathlon_relevance": "Te ayuda a asimilar las sesiones clave que de verdad te hacen más rápido.",
       "execution": "Realmente suave: si dudas, ve aún más suave. Desarrollo ligero, cadencia alta."
     },
     "wo_sweet_spot": {
@@ -2536,7 +2458,6 @@
       ],
       "definition": "Series largas al 88–94 % de la FTP (zona 3 alta).",
       "why_it_matters": "Este entrenamiento sube tu FTP y tu resistencia muscular de forma eficiente, para que la potencia de carrera se sienta más fácil.",
-      "triathlon_relevance": "La potencia de carrera del 70.3 está justo por debajo del sweet spot: estas series la hacen sostenible.",
       "execution": "Mantén un esfuerzo constante en cada bloque; recupera 3–5 min suave entre bloques."
     },
     "wo_bike_threshold": {
@@ -2550,7 +2471,6 @@
       ],
       "definition": "Series al 95–105 % de la FTP (zona 4).",
       "why_it_matters": "Este entrenamiento mejora tu potencia umbral funcional y te permite sostener potencias más altas durante el sector de ciclismo de tu carrera.",
-      "triathlon_relevance": "Más FTP = sector de bici más rápido al mismo esfuerzo relativo, con más margen para la carrera.",
       "execution": "Calienta bien; mantén cada serie constante; recuperación completa entre series.",
       "acronym": "Sesión FTP"
     },
@@ -2565,7 +2485,6 @@
       ],
       "definition": "Natación continua o en series largas a un ritmo aeróbico cómodo.",
       "why_it_matters": "Este entrenamiento construye la resistencia específica de natación y te permite practicar una técnica eficiente a lo largo de la distancia.",
-      "triathlon_relevance": "Hace que los 1,9 km de natación se sientan controlados para que salgas del agua fresco.",
       "execution": "Respiración relajada, brazadas largas, ritmo constante por 100 m.",
       "acronym": "Natación aeróbica"
     },
@@ -2580,7 +2499,6 @@
       ],
       "definition": "Repeticiones de 100–500 m a tu velocidad crítica de natación con descansos cortos.",
       "why_it_matters": "Este entrenamiento sube tu umbral de natación para que tu ritmo de carrera de 1:40 /100 m sea más cómodo.",
-      "triathlon_relevance": "La sesión más eficaz para un sector de natación del 70.3 más rápido (objetivo 31:40).",
       "execution": "Mantén el ritmo CSS en cada repetición; 10–20 s de descanso. La constancia supera a la velocidad.",
       "acronym": "Series CSS"
     },
@@ -2596,7 +2514,6 @@
       ],
       "definition": "Una sesión de natación centrada en ejercicios, pull buoy y mecánica de brazada.",
       "why_it_matters": "Este entrenamiento mejora tu eficiencia de brazada: nadar más rápido con el mismo esfuerzo es la velocidad más barata del triatlón.",
-      "triathlon_relevance": "Mejor técnica ahorra energía para la bici y la carrera.",
       "execution": "Calidad antes que velocidad: catch-up, fingertip drag, un solo brazo, sculling. Cuenta las brazadas por largo.",
       "acronym": "Técnica"
     },
@@ -2611,7 +2528,6 @@
       ],
       "definition": "Series largas o natación continua al ritmo objetivo de carrera (1:40 /100 m).",
       "why_it_matters": "Este entrenamiento te enseña a mantener el ritmo de carrera durante los 1,9 km completos y construye confianza para la salida.",
-      "triathlon_relevance": "Ensaya el esfuerzo exacto de la natación del 70.3.",
       "execution": "Ritmo regular; practica el avistamiento cada 6–8 brazadas si es posible.",
       "acronym": "Natación a ritmo"
     },
@@ -2625,7 +2541,6 @@
       ],
       "definition": "Natación corta y muy suave después de un día duro.",
       "why_it_matters": "Este entrenamiento suelta el cuerpo y acelera la recuperación manteniendo el tacto con el agua.",
-      "triathlon_relevance": "Mantiene alta la frecuencia de natación sin añadir fatiga.",
       "execution": "Brazadas suaves y fluidas; combina con espalda."
     },
     "wo_strength": {
@@ -2640,7 +2555,6 @@
       ],
       "definition": "Trabajo de gimnasio para caderas, glúteos, piernas, core y movilidad, incluida pliometría.",
       "why_it_matters": "Este entrenamiento hace tu cuerpo más resistente a la carga de entrenamiento y mejora la economía de carrera y la potencia en bici.",
-      "triathlon_relevance": "Unas caderas y un core fuertes mantienen la técnica al final de la carrera.",
       "execution": "Técnica controlada; 2–4 series de 6–12 repeticiones; evita piernas pesadas antes de sesiones clave.",
       "acronym": "Fuerza"
     },
@@ -2655,7 +2569,6 @@
       ],
       "definition": "Un esfuerzo estandarizado a tope (p. ej., test CSS de 400 m + 200 m, test FTP de 20 min).",
       "why_it_matters": "Este entrenamiento mide tu forma física actual para que las zonas de entrenamiento y los objetivos de carrera sigan siendo precisos.",
-      "triathlon_relevance": "Zonas correctas = ritmo correcto el día de carrera.",
       "execution": "Hazlo descansado (al final de una semana de recuperación); calienta a fondo; regula el esfuerzo de forma uniforme."
     },
     "wo_race_sim": {
@@ -2669,7 +2582,6 @@
       ],
       "definition": "Una sesión que ensaya el ritmo de carrera, la estrategia de ritmo y la nutrición.",
       "why_it_matters": "Este entrenamiento construye confianza y te dice exactamente cómo se siente el ritmo de carrera tras horas de esfuerzo.",
-      "triathlon_relevance": "Lo más parecido al día de carrera antes del día de carrera.",
       "execution": "Usa el material y la nutrición de carrera; mantén el ritmo planificado, no más rápido.",
       "acronym": "Sim. carrera"
     }
@@ -3393,11 +3305,11 @@
   "training_models": {
     "pyramidal": {
       "label": "Piramidal",
-      "summary": "Mayoritariamente suave, algo moderado, poco intenso. El mejor ajuste para triatlón de larga distancia."
+      "summary": "Mayoritariamente suave, algo moderado, poco intenso. Desarrolla resistencia limitando la fatiga de alta intensidad."
     },
     "polarized": {
       "label": "Polarizado",
-      "summary": "Suave o muy intenso, casi nada intermedio. Estupendo para el VO2max, menos específico de carrera para un Half Ironman 70.3."
+      "summary": "Suave o muy intenso, casi nada intermedio. Prioriza el volumen aeróbico y el trabajo intenso específico."
     },
     "threshold": {
       "label": "Centrado en umbral",

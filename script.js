@@ -392,7 +392,7 @@
     ['swim', /natacion|swim|piscina|aguas abiertas|open water/],
     ['bike', /ciclis|cycl|bike|biking|bici|ride|spinning|mtb|gravel/],
     ['run', /carrera|run|trail|cinta|treadmill|correr/],
-    ['strength', /fuerza|strength|gym|hiit|cardio|yoga|pilates/],
+    ['strength', /fuerza|strength|gym|hiit|cardio|yoga|pilates|hyrox|sled|burpee|rowing|remo|ski.?erg|carry|wall ball|lunge/],
     ['hike', /sender|hik|camin|walk/]
   ];
   const INDOOR_RE = /sala|indoor|cinta|treadmill|virtual|rodillo|trainer/;
@@ -538,9 +538,161 @@
    * ===================================================================== */
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 
+  const Sports = {
+    active: 'triathlon',
+    profiles: {
+      running: { activities: ['run'], disciplines: ['running'] },
+      cycling: { activities: ['bike'], disciplines: ['cycling'] },
+      swimming: { activities: ['swim'], disciplines: ['swimming'] },
+      triathlon: { activities: ['run', 'bike', 'swim', 'strength'], disciplines: ['running', 'cycling', 'swimming', 'strength'] },
+      hyrox: { activities: ['run', 'strength'], disciplines: ['running', 'strength'] },
+      strength: { activities: ['strength'], disciplines: ['strength'] },
+      hiking: { activities: ['hike'], disciplines: ['hiking'] },
+      other: { activities: ['other'], disciplines: [] }
+    },
+    activityIds: { running: 'run', cycling: 'bike', swimming: 'swim', strength: 'strength', hiking: 'hike' },
+    distanceActivities: ['run', 'bike', 'swim', 'hike'],
+    commonMetrics: ['intensity_factor', 'tss', 'hrtss'],
+    athleteFields: {
+      running: { lthr: ['lthr', U.num], threshold_pace: ['thresholdPace', U.duration] },
+      cycling: { lthr: ['lthr', U.num], ftp: ['ftp', U.num], indoor_bike_speed_kmh: ['indoorBikeSpeedKmh', U.num] },
+      swimming: { lthr: ['lthr', U.num], css: ['css', U.duration] },
+      strength: {}, hiking: {}
+    },
+    stations: ['ski_erg', 'sled_push', 'sled_pull', 'burpee_broad_jump', 'rowing', 'farmers_carry', 'sandbag_lunges', 'wall_balls'],
+    metricCards: [
+      { activity: 'bike', key: 'avgPower', metric: 'power', label: 'sport.power', unit: 'unit.watts' },
+      { activity: 'bike', key: 'speedKmh', metric: 'cycling_speed', label: 'sport.speed', unit: 'unit.kmh' },
+      { activity: 'bike', key: 'avgCadence', metric: 'cycling_cadence', label: 'sport.cyclingCadence', unit: 'sport.rpm' },
+      { activity: 'swim', key: 'paceSec', metric: 'swim_efficiency', label: 'trend.swimPace', pace: true, unit: 'unit.per100m' },
+      { activity: 'swim', key: 'avgSwolf', metric: 'swolf', label: 'sport.swolf' },
+      { activity: 'swim', key: 'avgStrokeRate', metric: 'stroke_rate', label: 'sport.strokeRate', unit: 'unit.strokesPerMin' }
+    ],
+    stationLabel(value) { return this.stations.includes(value) ? I18N.t('station.' + value) : I18N.planWorkoutType(value); },
+    prescription(workout) {
+      return ['sets', 'reps', 'weightKg', 'distanceM'].filter(key => workout[key] != null)
+        .map(key => I18N.t('sport.' + key, { value: I18N.num(workout[key], Number.isInteger(workout[key]) ? 0 : 1) }));
+    },
+    rules: {
+      metric: {
+        run: ['pace', 'avg_pace', 'best_pace', 'cadence', 'stride_length', 'vertical_oscillation', 'vertical_ratio', 'gct', 'gct_balance', 'running_power', 'running_economy', 'efficiency_factor', 'hr_drift', 'performance_condition', 'obj_half_marathon', 'wo_easy', 'wo_long_run', 'wo_tempo', 'wo_steady', 'wo_threshold', 'wo_intervals'],
+        bike: ['ftp', 'power', 'normalized_power', 'variability_index', 'power_zones', 'cycling_speed', 'cycling_cadence', 'obj_bike_endurance', 'wo_long_ride', 'wo_bike_endurance', 'wo_sweet_spot', 'wo_bike_threshold'],
+        swim: ['css', 'swolf', 'stroke_rate', 'stroke_length', 'swim_efficiency', 'wo_swim_endurance', 'wo_css', 'wo_technique', 'wo_swim_race_pace', 'wo_swim_recovery'],
+        strength: ['wo_strength'],
+        '@triathlon': ['brick', 'transitions', 'half_ironman', 'wo_brick', 'wo_race_sim'],
+        'run,bike,hike': ['elevation_gain'],
+        'run,bike,swim': ['lthr'],
+        'run,bike': ['vo2max'],
+        'run,bike,swim,hike': ['race_pace', 'zone2', 'threshold_training', 'pyramidal_training', 'polarized_training', 'threshold_heavy_training']
+      },
+      week: {
+        swim: ['swimKm'], bike: ['bikeKm', 'longRideKm'],
+        run: ['runKm', 'longRunKm', 'runPaceRange', 'cadenceRange'],
+        'run,bike,hike': ['elevation']
+      },
+      athlete: {
+        run: ['thresholdPace'], bike: ['indoorBikeSpeedKmh', 'ftp'], swim: ['css'],
+        'run,bike,swim': ['lthr']
+      },
+      target: { run: ['dynamics'], bike: ['ftp'], swim: ['css'], 'run,bike': ['vo2max'] },
+      compliance: { run: ['dynamics'], 'run,bike,swim,hike': ['distance'] },
+      workout: {
+        'run,swim,hike': ['paceRange'], bike: ['speedRange'],
+        'run,bike': ['cadenceRange'], 'run,bike,hike': ['elevation'],
+        strength: ['station', 'sets', 'reps', 'weightKg', 'distanceM']
+      },
+      history: {
+        run: ['strideLength', 'gct', 'verticalOscillation', 'verticalRatio', 'gctBalance', 'pc', 'vo2'],
+        'run,bike': ['avgCadence'], 'run,bike,hike': ['ascent'],
+        bike: ['avgPower', 'normPower'], swim: ['avgSwolf', 'avgStrokeRate'],
+        'run,bike,swim,hike': ['paceSec', 'distanceKm']
+      },
+      chart: {
+        run: ['ch-paceCmp', 'ch-cadenceCmp', 'ch-ef', 'ch-hrPace', 'ch-pace', 'ch-pc', 'ch-vo2', 'ch-dyn-avgCadence', 'ch-dyn-strideLength', 'ch-dyn-gct', 'ch-dyn-verticalOscillation', 'ch-dyn-verticalRatio', 'ch-dyn-gctBalance'],
+        'run,bike,hike': ['ch-elevCmp'],
+        'run,bike,swim': ['ch-distance'],
+        'run,bike,swim,hike': ['ch-pyramid', 'ch-models']
+      },
+      content: { '@triathlon': ['triathlonDetail'], 'run,bike,swim,hike': ['enduranceModel'] },
+      tag: { '@triathlon': ['triathlon'] },
+      workoutMetric: { bike: ['speed'], 'run,swim,hike': ['pace'], 'run,bike': ['cadence'], 'run,bike,hike': ['elevation'], 'run,bike,swim,hike': ['distance', 'paceSpeed'] }
+    },
+    warned: new Set(),
+    warn(key, vars) {
+      const message = I18N.t(key, vars);
+      if (!this.warned.has(message)) { this.warned.add(message); console.warn('[sport]', message); }
+    },
+    resolve(value, warn = true) {
+      if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(this.profiles, value)) return value;
+      if (warn) this.warn(value ? 'sport.unknown' : 'sport.missing');
+      return 'triathlon';
+    },
+    allows(kind, key, sport = this.active) {
+      sport = this.resolve(sport, false);
+      const profile = this.profiles[sport];
+      const groups = Object.entries(this.rules[kind] || {}).filter(([, keys]) => keys.includes(key));
+      return !groups.length || groups.some(([group]) => group[0] === '@'
+        ? group.slice(1) === sport : group.split(',').some(s => profile.activities.includes(s)));
+    },
+    activities(sport = this.active) { return this.profiles[this.resolve(sport, false)].activities; },
+    distanceSports(sport = this.active) { return ['swim', 'bike', 'run'].filter(s => this.activities(sport).includes(s)); },
+    datasets(list) { return list.filter(d => !d.activity || this.activities().includes(d.activity)); },
+    lthrText(profile, sport = this.active) {
+      return this.activities(sport).filter(s => ['run', 'bike', 'swim'].includes(s))
+        .map(s => `${CONFIG.sportLabels[s]}: ${I18N.num(profile.lthr[s], 0)}`).join(' · ');
+    },
+    raceField(key, sport) {
+      const rules = { swim: 'swim', css: 'swim', bike: 'bike', cycling: 'bike', ftp: 'bike', run: 'run', transition: '@triathlon' };
+      const group = Object.keys(rules).find(prefix => key.startsWith(prefix));
+      return !group || (rules[group][0] === '@' ? sport === rules[group].slice(1) : this.activities(sport).includes(rules[group]));
+    },
+    projectPlan(source, sport) {
+      const plan = Object.assign({}, source, { sport, athlete: Object.assign({}, source.athlete), targets: Object.assign({}, source.targets) });
+      const ignored = new Set(source.ignoredFields || []);
+      const hasData = value => value != null && (typeof value !== 'object' || Object.values(value).some(hasData));
+      const filterFields = (obj, kind, path) => {
+        const out = Object.assign({}, obj);
+        Object.keys(out).forEach(key => {
+          if (!this.allows(kind, key, sport)) {
+            if (hasData(out[key])) ignored.add(`${path}.${key}`);
+            out[key] = kind === 'target' ? (key === 'dynamics' ? {} : []) : null;
+          }
+        });
+        return out;
+      };
+      plan.athlete = filterFields(plan.athlete, 'athlete', 'athlete');
+      if (plan.athlete.lthr && typeof plan.athlete.lthr === 'object') {
+        plan.athlete.lthr = Object.fromEntries(Object.entries(plan.athlete.lthr).filter(([key]) => {
+          const keep = key === 'default' || this.activities(sport).includes(key);
+          if (!keep) ignored.add(`athlete.lthr.${key}`);
+          return keep;
+        }));
+      }
+      plan.targets = filterFields(plan.targets, 'target', 'targets');
+      plan.workouts = source.workouts.filter(w => Plan.isRestWorkout(w) || this.activities(sport).includes(w.sport))
+        .map(w => filterFields(w, 'workout', 'workouts'));
+      plan.weeks = source.weeks.map(w => {
+        const out = filterFields(w, 'week', 'weeks');
+        const original = source.workouts.filter(x => x.date >= w.start && x.date < w.end);
+        const selected = plan.workouts.filter(x => x.date >= w.start && x.date < w.end);
+        if (original.length !== selected.length || sport !== source.declaredSport) {
+          out.targetHours = original.length && selected.every(x => x.durationMin != null || Plan.isRestWorkout(x))
+            ? U.sum(selected.map(x => x.durationMin)) / 60 : null;
+          out.load = original.length && selected.every(x => x.load != null || Plan.isRestWorkout(x)) ? U.sum(selected.map(x => x.load)) : null;
+          out.sessions = original.length ? selected.filter(x => !Plan.isRestWorkout(x)).length : null;
+        }
+        return out;
+      });
+      const goals = source.raceTargets && Object.entries(source.raceTargets).filter(([key]) => this.raceField(key, sport));
+      plan.raceTargets = goals && goals.length ? Object.fromEntries(goals) : null;
+      plan.ignoredFields = [...ignored];
+      return plan;
+    }
+  };
+
   const Plan = {
     empty() {
-      return { athlete: {}, startDate: null, raceDate: null, event: null, phases: [], weeks: [], workouts: [], targets: { dynamics: {}, vo2max: [], ftp: [], css: [] }, raceTargets: null, recoveryTargets: CONFIG.defaultRecoveryTargets, hasPlan: false };
+      return { sport: 'triathlon', declaredSport: 'triathlon', ignoredFields: [], athlete: {}, startDate: null, raceDate: null, event: null, phases: [], weeks: [], workouts: [], targets: { dynamics: {}, vo2max: [], ftp: [], css: [] }, raceTargets: null, recoveryTargets: CONFIG.defaultRecoveryTargets, hasPlan: false };
     },
     zoneDist(z) {
       if (!z) return null;
@@ -596,10 +748,12 @@
       }
       return series[series.length - 1].value;
     },
-    normalize(json) {
+    normalize(json, sport) {
       if (!json || typeof json !== 'object') throw new Error(I18N.t('error.planNotObject'));
       const plan = this.empty();
       plan.hasPlan = true;
+      plan.declaredSport = Sports.resolve(json.sport || (json.athlete && json.athlete.sport));
+      plan.sport = plan.declaredSport;
       const sp = json.season_plan || {};
       const ath = json.athlete || {};
       plan.startDate = U.parseDate(sp.start_date || json.start_date);
@@ -614,8 +768,27 @@
         lthr: ath.lthr || null,
         hrZones: this.hrZones(ath.hr_zones),
         thresholdPace: U.duration(ath.threshold_pace),
-        indoorBikeSpeedKmh: U.num(ath.indoor_bike_speed_kmh)
+        indoorBikeSpeedKmh: U.num(ath.indoor_bike_speed_kmh),
+        ftp: U.num(ath.ftp), css: U.duration(ath.css)
       };
+      const scoped = ath.sport_data || {};
+      plan.ignoredFields = [];
+      Object.entries(scoped).forEach(([discipline, fields]) => {
+        const activity = Sports.activityIds[discipline];
+        if (!Sports.profiles[plan.sport].disciplines.includes(discipline)) {
+          plan.ignoredFields.push(`athlete.sport_data.${discipline}`);
+          return;
+        }
+        Object.entries(fields).forEach(([key, value]) => {
+          const definition = (Sports.athleteFields[discipline] || {})[key];
+          if (!definition) { plan.ignoredFields.push(`athlete.sport_data.${discipline}.${key}`); return; }
+          const [name, parse] = definition;
+          if (name === 'lthr' && activity) {
+            const legacy = plan.athlete.lthr;
+            plan.athlete.lthr = Object.assign({}, typeof legacy === 'object' ? legacy : { default: legacy }, { [activity]: parse(value) });
+          } else plan.athlete[name] = parse(value);
+        });
+      });
       plan.recoveryTargets = this.recoveryTargets(json.recovery_targets, CONFIG.defaultRecoveryTargets);
 
       plan.phases = (sp.phases || json.phases || []).map(p => ({
@@ -670,7 +843,8 @@
           date: U.parseDate(w.date),
           sport: Garmin.classifySport(w.sport || w.type || ''),
           type: w.workout_type || w.type || '',
-          title: w.title || w.workout_type || w.sport || I18N.t('plan.workoutFallback'),
+          title: w.title || (w.station ? Sports.stationLabel(w.station) : '') || w.workout_type ||
+            (w.sport ? CONFIG.sportLabels[Garmin.classifySport(w.sport)] : I18N.t('plan.workoutFallback')),
           durationMin: U.num(w.duration_min),
           distanceKm: U.num(w.distance_km),
           paceRange: U.range(w.pace_range),
@@ -685,7 +859,9 @@
           key: !!w.key_session,
           notes: w.notes || '',
           purpose: w.purpose || w.why || null,
-          contributes: Array.isArray(w.contributes_to) ? w.contributes_to : null
+          contributes: Array.isArray(w.contributes_to) ? w.contributes_to : null,
+          station: w.station || null, sets: U.num(w.sets), reps: U.num(w.reps),
+          weightKg: U.num(w.weight_kg), distanceM: U.num(w.distance_m)
         };
       }).filter(w => w.date).sort((a, b) => a.date - b.date);
 
@@ -698,13 +874,15 @@
           vo: U.num(rd.vertical_oscillation_target_cm),
           vr: U.num(rd.vertical_ratio_target_percent),
           stride: U.num(rd.stride_length_target_m),
-          gctBalance: rd.gct_balance_target_percent != null ? U.num(rd.gct_balance_target_percent) : 50
+          gctBalance: rd.gct_balance_target_percent != null ? U.num(rd.gct_balance_target_percent) : (Object.keys(rd).length ? 50 : null)
         },
         vo2max: this.monthSeries(tm.vo2max, '', plan.startDate, plan.raceDate),
         ftp: this.monthSeries(tm.cycling, 'ftp', plan.startDate, plan.raceDate),
         css: this.monthSeries(tm.swimming, 'css', plan.startDate, plan.raceDate, U.duration)
       };
-      return plan;
+      const scopedPlan = Sports.projectPlan(plan, plan.declaredSport);
+      if (scopedPlan.ignoredFields.length) Sports.warn('sport.ignoredWarning', { fields: scopedPlan.ignoredFields.join(', ') });
+      return sport && sport !== plan.declaredSport ? Sports.projectPlan(scopedPlan, Sports.resolve(sport)) : scopedPlan;
     },
     weekFor(plan, date) {
       return plan.weeks.find(w => date >= w.start && date < w.end) || null;
@@ -1174,19 +1352,19 @@
       return { metrics, score: U.mean(metrics.map(m => m.score)) };
     },
 
-    overall(weeks, workouts, dyn) {
+    overall(weeks, workouts, dyn, sport = 'triathlon') {
       const wavg = key => U.wmean(weeks.map(w => w.scores[key]), weeks.map(w => w.frac));
       const wavgMany = keys => U.wmean(weeks.map(w => U.mean(keys.map(k => w.scores[k]))), weeks.map(w => w.frac));
       const judged = workouts.list.filter(w => !['upcoming', 'today'].includes(w.status));
       const comps = [
         { name: I18N.t('compliance.volumeHours'), score: wavg('hours'), weight: 0.20 },
-        { name: I18N.t('compliance.distanceBySport'), score: wavgMany(['swim', 'bike', 'run', 'longRide', 'longRun']), weight: 0.15 },
+        { key: 'distance', name: I18N.t('compliance.distanceBySport'), score: wavgMany(['swim', 'bike', 'run', 'longRide', 'longRun']), weight: 0.15 },
         { name: I18N.t('compliance.trainingLoad'), score: wavg('load'), weight: 0.20 },
         { name: I18N.t('compliance.intensityDistribution'), score: wavg('zones'), weight: 0.15 },
         { name: I18N.t('compliance.workoutExecution'), score: judged.length ? U.mean(judged.map(w => (w.actual ? w.score : 0))) : null, weight: 0.15 },
         { name: I18N.t('compliance.recoveryTargets'), score: wavg('recovery'), weight: 0.10 },
-        { name: I18N.t('compliance.runningDynamics'), score: dyn.score, weight: 0.05 }
-      ];
+        { key: 'dynamics', name: I18N.t('compliance.runningDynamics'), score: dyn.score, weight: 0.05 }
+      ].filter(c => Sports.allows('compliance', c.key, sport));
       const valid = comps.filter(c => c.score != null);
       const score = valid.length ? U.wmean(valid.map(c => c.score), valid.map(c => c.weight)) : null;
       return { score, components: comps };
@@ -1413,13 +1591,13 @@
       // --- Strength consistency
       const str = recent.filter(a => a.sport === 'strength').length;
       if (str >= 6) add('strengths', 'strength', t('insight.strengthGood', { count: I18N.num(str, 0) }));
-      else if (str < 3) add('recommendations', 'strength', t('insight.strengthRec'));
+      else if (str < 3 && Sports.allows('metric', 'wo_strength', plan.sport)) add('recommendations', 'strength', t('insight.strengthRec'));
 
       // --- Data quality
       const noHr = recent.filter(a => !a.avgHr && ['swim', 'run', 'bike'].includes(a.sport));
       if (noHr.length) add('recommendations', 'data', I18N.plural(noHr.length, 'insight.noHr'));
       if (acts.some(a => a.distanceEstimated)) add('recommendations', 'data', t('insight.indoorNoDist'));
-      if (!acts.some(a => a.avgPower)) add('recommendations', 'data', t('insight.noPower'));
+      if (Sports.allows('metric', 'power', plan.sport) && !acts.some(a => a.avgPower)) add('recommendations', 'data', t('insight.noPower'));
 
       return out;
     },
@@ -1454,7 +1632,7 @@
             acts.some(a => a.anaerobicTE != null)
               ? t('section.anaerobicMean', { value: U.fmt(U.mean(recent.map(a => a.anaerobicTE)), 1) })
               : t('section.anaerobicInferred', { value: zd ? `${I18N.num(zd.z45, 0)} ${t('unit.percent')}` : '—' }),
-            vo2T ? t('section.vo2Trend', { value: U.signed(vo2T.perWeek, 2) }) : t('section.vo2Insufficient')
+            ...(Sports.allows('metric', 'vo2max', R.plan.sport) ? [vo2T ? t('section.vo2Trend', { value: U.signed(vo2T.perWeek, 2) }) : t('section.vo2Insufficient')] : [])
           ]
         },
         {
@@ -1493,9 +1671,9 @@
     },
     analyze(csvText, planJson, opts = {}) {
       const parsed = Garmin.parse(csvText);
-      const acts = parsed.activities;
-      if (!acts.length) throw new Error(I18N.t('error.noActivities'));
-      const plan = planJson ? Plan.normalize(planJson) : Plan.empty();
+      if (!parsed.activities.length) throw new Error(I18N.t('error.noActivities'));
+      const plan = planJson ? Plan.normalize(planJson, opts.sport) : Sports.projectPlan(Plan.empty(), Sports.resolve(opts.sport || 'triathlon'));
+      const acts = parsed.activities.filter(a => Sports.activities(plan.sport).includes(a.sport));
       const profile = Plan.resolveProfile(plan, acts);
       const enrichInfo = Metrics.enrich(acts, profile);
       const ref = opts.refDate || this.referenceDate(acts, opts.now);
@@ -1518,7 +1696,7 @@
       const weeks = plan.hasPlan ? Compare.weeks(plan, pastActs, load, ref, profile) : [];
       const workouts = plan.hasPlan ? Compare.workouts(plan, pastActs, ref, profile) : { list: [], unplanned: [], byAct: {} };
       const dyn = Compare.dynamics(plan, pastActs, ref);
-      const compliance = plan.hasPlan ? Compare.overall(weeks, workouts, dyn) : { score: null, components: [] };
+      const compliance = plan.hasPlan ? Compare.overall(weeks, workouts, dyn, plan.sport) : { score: null, components: [] };
       const trends = Insights.trends(pastActs, ref, 42);
       const efTrend = trends.find(t => t.key === 'ef');
       const status = lastDay ? LoadModel.status(load, lastDay.index, efTrend ? efTrend.perWeek : null) : null;
@@ -1533,7 +1711,7 @@
         vo2Current, vo2Target: Plan.targetAt(plan.targets.vo2max, ref), consistency
       };
       R.insights = Insights.generate(R);
-      R.sections = Insights.sections(R);
+      R.sections = Insights.sections(R).filter((_, i) => Sports.allows('metric', ['efficiency_factor', 'training_effect', 'pace', 'running_economy'][i], plan.sport));
       return R;
     }
   };
@@ -1564,6 +1742,10 @@
     make(id, config) {
       const el = document.getElementById(id);
       if (!el) return null;
+      if (!Sports.allows('chart', id)) {
+        if (this.registry[id]) { this.registry[id].destroy(); delete this.registry[id]; }
+        return null;
+      }
       const box = el.parentElement;
       box.classList.remove('is-empty');
       if (this.registry[id]) this.registry[id].destroy();
@@ -1574,6 +1756,7 @@
       const el = document.getElementById(id);
       if (!el) return;
       if (this.registry[id]) { this.registry[id].destroy(); delete this.registry[id]; }
+      if (!Sports.allows('chart', id)) return;
       el.parentElement.classList.add('is-empty');
       el.parentElement.dataset.empty = msg;
     },
@@ -1655,6 +1838,12 @@
     },
     loadRef() {
       this.ref = this.localizedRef();
+      this.ref = Object.assign({}, this.ref, {
+        metrics: this.ref.metrics.filter(m => Sports.allows('metric', m.id)).map(m =>
+          Sports.commonMetrics.includes(m.id) ? Object.assign({}, m, { category: I18N.t('sport.generalMetrics') }) : m),
+        charts: Object.fromEntries(Object.entries(this.ref.charts).filter(([id]) => Sports.allows('chart', id)))
+      });
+      this.ref.categories = [...new Set(this.ref.metrics.map(m => m.category))];
       this.byId = {};
       this.aliasIndex = {};
       this.re = null;
@@ -1876,14 +2065,13 @@
       const contrib = (m.contributes_to || []).filter(k => objs[k]).map(k => `<a href="#" class="goal-chip term" data-help="${objs[k].help}" style="--c:${objs[k].color}">${objs[k].icon} ${U.esc(objs[k].label)}</a>`).join('');
       return `
         <header class="help-head">
-          <div class="help-tags"><span class="badge info">${U.esc(m.category)}</span>${(m.tags || []).map(t => `<span class="badge">${U.esc(I18N.t('refTag.' + t))}</span>`).join('')}</div>
+          <div class="help-tags"><span class="badge info">${U.esc(m.category)}</span>${(m.tags || []).filter(t => Sports.allows('tag', t)).map(t => `<span class="badge">${U.esc(I18N.t('refTag.' + t))}</span>`).join('')}</div>
           <h2 id="helpTitle">${U.esc(m.full_name)}${m.acronym && m.acronym !== m.full_name ? ` <small>${U.esc(m.acronym)}</small>` : ''}</h2>
         </header>
         ${v ? `<div class="your-value lvl-${level || 'none'}"><span>${U.esc(I18N.t('help.yourCurrentValue'))}</span><b>${U.esc(v.display)}</b>${level ? `<em>${U.esc(I18N.levelText(level))}</em>` : ''}</div>` : ''}
         ${sec(I18N.t('help.inSimpleTerms'), p(m.definition), 'lead')}
         <div class="help-grid">
           ${sec(I18N.t(m.type === 'workout' ? 'help.whyWorkout' : 'help.whyMatters'), p(m.why_it_matters), m.type === 'workout' ? 'lead' : '')}
-          ${sec(I18N.t('help.triathlonRelevance'), p(m.triathlon_relevance))}
           ${sec(I18N.t('help.coachUse'), p(m.coach_use))}
           ${sec(I18N.t('help.example'), p(m.example))}
         </div>
@@ -1941,7 +2129,7 @@
         triathlon: m => (m.tags || []).includes('triathlon')
       };
       const match = m => !nq || U.normKey([m.full_name, m.acronym, ...(m.aliases || []), m.definition, m.category].join(' ')).includes(nq);
-      const items = this.ref.metrics.filter(m => views[view](m) && (cat === 'all' || m.category === cat) && match(m))
+      const items = this.ref.metrics.filter(m => (views[view] || views.all)(m) && (cat === 'all' || m.category === cat) && match(m))
         .sort((a, b) => (view === 'acronyms' ? a.acronym.localeCompare(b.acronym) : a.full_name.localeCompare(b.full_name)));
       if (!items.length) out.innerHTML = `<p class="muted">${U.esc(I18N.t('guide.noEntries'))}</p>`;
       else if (view === 'acronyms') {
@@ -1973,7 +2161,11 @@
   const PlanView = {
     plan: null, R: null, json: null, week: null, phase: null, profile: null,
 
-    ref(key) { return Help.ref[key] || {}; },
+    ref(key) {
+      const value = Help.ref[key] || {};
+      return value.help && !Sports.allows('metric', value.help)
+        ? Object.assign({}, value, { help: 'race_readiness' }) : value;
+    },
     today() { return U.startOfDay(new Date()); },
     fmtDay(d) { return d.toLocaleDateString(I18N.localeTag(), { weekday: 'short', day: '2-digit', month: 'short' }); },
     family(name) {
@@ -1981,7 +2173,15 @@
       for (const [fam, words] of Object.entries(this.ref('phase_keywords'))) if (words.some(w => k.includes(w))) return fam;
       return 'other';
     },
-    phaseInfo(name) { const p = this.ref('phases'); return p[this.family(name)] || p.other || {}; },
+    phaseInfo(name) {
+      const p = this.ref('phases'), info = p[this.family(name)] || p.other || {};
+      if (Sports.allows('content', 'triathlonDetail')) return info;
+      return Object.assign({}, info, {
+        purpose: I18N.t('sport.phasePurpose', { sport: I18N.t('sportProfile.' + Sports.active) }),
+        athlete_points: [], adaptations: [], focus: [], workouts: '', kpis: [],
+        race_connection: '', fatigue: I18N.t('sport.phaseFatigue')
+      });
+    },
     weekOf(n) { return this.plan.weeks.find(w => w.week === n); },
     workoutsOf(w) { return this.plan.workouts.filter(x => x.date >= w.start && x.date < w.end); },
     currentWeek() { const t = this.today(); return this.plan.weeks.find(w => t >= w.start && t < w.end) || null; },
@@ -1992,7 +2192,7 @@
     objectivesOf(x, entry) {
       const objs = this.ref('objectives');
       const keys = x.contributes && x.contributes.length ? x.contributes : (entry && entry.contributes_to) || [];
-      return keys.filter(k => objs[k]).map(k => Object.assign({ key: k }, objs[k]));
+      return keys.filter(k => objs[k] && Sports.allows('metric', objs[k].help)).map(k => Object.assign({ key: k }, objs[k]));
     },
     /** Planned hours per sport — from scheduled workouts, else estimated from planned km. */
     weekVolume(w, wos) {
@@ -2072,11 +2272,12 @@
       $('todayTraining').hidden = !has;
       if (!has) return;
       if (json !== this.json) { this.json = json; this.week = null; this.phase = null; }
-      this.plan = Plan.normalize(json);
+      this.plan = Plan.normalize(json, Sports.active);
       this.R = R || null;
       this.safe('renderToday');
       if (!this.plan.weeks.length) {
         $('planView').hidden = true;
+        UI.applySportView();
         return;
       }
       this.profile = Plan.resolveProfile(this.plan, R ? R.acts : []);
@@ -2085,6 +2286,7 @@
       if (!this.phase) this.phase = this.weekOf(this.week).phase;
       ['renderHeader', 'renderCoach', 'renderSummary', 'renderTimeline', 'renderPhase', 'renderSeason', 'renderWeek', 'renderPyramid', 'renderJourney']
         .forEach(f => this.safe(f));
+      UI.applySportView();
     },
 
     renderToday() {
@@ -2096,7 +2298,8 @@
         const stats = [
           x.durationMin != null ? `${I18N.num(x.durationMin, 0)} ${I18N.t('unit.min')}` : '',
           x.distanceKm != null ? `${I18N.num(x.distanceKm, 1)} ${I18N.t('unit.km')}` : '',
-          x.hrZone || ''
+          x.hrZone || '',
+          ...Sports.prescription(x)
         ].filter(Boolean).join(' · ');
         return `<li><b>${rest ? text('today.rest') : U.esc(I18N.planTitle(x.title))}</b>
           ${!rest && stats ? `<span class="muted">${U.esc(stats)}</span>` : ''}</li>`;
@@ -2122,7 +2325,7 @@
         : t < P.weeks[0].start ? I18N.t('planView.startsIn', { days: Math.ceil((P.weeks[0].start - t) / DAY_MS) })
         : I18N.t('planView.planCompleted');
       const info = cur ? this.phaseInfo(cur.phase) : null;
-      const lthr = pf.lthr ? I18N.t('planView.lthrValue', { run: pf.lthr.run, bike: pf.lthr.bike, swim: pf.lthr.swim }) : '—';
+      const lthr = pf.lthr ? Sports.lthrText(pf) : '';
       const zones = pf.zones.map((z, i) => `<span class="zone-chip z${i + 1}">Z${i + 1} ${z[0]}–${z[1]}</span>`).join('');
       const rt = P.raceTargets || {};
       const goalRows = Object.entries(rt).map(([k, v]) => {
@@ -2139,8 +2342,10 @@
             <li><span>${U.esc(I18N.t('planView.ageGender'))}</span><b>${U.esc([a.age, I18N.planGender(a.gender)].filter(Boolean).join(' · ') || '—')}</b></li>
             <li><span>${U.esc(I18N.t('planView.maxHr'))} ${Help.icon('max_hr')}</span><b>${pf.maxHr} ${U.esc(I18N.t('unit.bpm'))}</b></li>
             <li><span>${U.esc(I18N.t('planView.restingHr'))} ${Help.icon('resting_hr')}</span><b>${pf.restHr} ${U.esc(I18N.t('unit.bpm'))}</b></li>
-            <li><span>${U.esc(I18N.t('planView.lthr'))} ${Help.icon('lthr')}</span><b>${U.esc(lthr)}</b></li>
+            ${lthr ? `<li><span>${U.esc(I18N.t('planView.lthr'))} ${Help.icon('lthr')}</span><b>${U.esc(lthr)}</b></li>` : ''}
             ${a.thresholdPace ? `<li><span>${U.esc(I18N.t('planView.thresholdPace'))} ${Help.icon('threshold_training')}</span><b>${U.fmtPace(a.thresholdPace)} ${U.esc(I18N.t('unit.perKm'))}</b></li>` : ''}
+            ${a.ftp != null ? `<li><span>${U.esc(I18N.t('sport.ftp'))} ${Help.icon('ftp')}</span><b>${U.fmt(a.ftp, 0)} ${U.esc(I18N.t('unit.watts'))}</b></li>` : ''}
+            ${a.css != null ? `<li><span>${U.esc(I18N.t('sport.css'))} ${Help.icon('css')}</span><b>${U.fmtPace(a.css)} ${U.esc(I18N.t('unit.per100m'))}</b></li>` : ''}
           </ul>
           <div class="zone-row">${zones} ${Help.icon('hr_zones')}</div>
         </div>
@@ -2202,10 +2407,9 @@
         [I18N.t('planView.qPhaseMatter'), `${info.purpose || ''} ${info.race_connection || ''}`.trim(), info.help],
         [I18N.t('planView.qWeekImportant'), why.slice(0, 2).join(' '), w.recoveryWeek ? 'recovery_week' : null],
         [I18N.t('planView.qAdaptations'), (info.adaptations || []).slice(0, 3).join(' '), null],
-        [I18N.t('planView.qNextWorkout'), answerNext, ne && ne.id],
-        [I18N.t('planView.qRaceDay'), ne && ne.triathlon_relevance ? ne.triathlon_relevance : info.race_connection || '', null]
+        [I18N.t('planView.qNextWorkout'), answerNext, ne && ne.id]
       ];
-      $('pvCoach').innerHTML = qa.map(([q, a, h]) => `<div class="qa"><dt>${U.esc(q)}</dt><dd>${Help.linkify(a)} ${h ? Help.icon(h) : ''}</dd></div>`).join('');
+      $('pvCoach').innerHTML = qa.filter(([, a]) => a).map(([q, a, h]) => `<div class="qa"><dt>${U.esc(q)}</dt><dd>${Help.linkify(a)} ${h ? Help.icon(h) : ''}</dd></div>`).join('');
     },
 
     /* ---------- summary cards ---------- */
@@ -2229,7 +2433,7 @@
         [I18N.t('planView.taperPeriod'), taper.length ? `${wk(taper[0].week)}–${wk(taper[taper.length - 1].week)}` : '—', taper.length ? `${U.fmtDate(taper[0].start)} → ${P.raceDate ? U.fmtDate(P.raceDate) : U.fmtDate(taper[taper.length - 1].end)}` : I18N.t('planView.notDefined'), 'taper_phase'],
         [I18N.t('planView.totalPlannedLoad'), U.fmt(sum('load'), 0), I18N.t('planView.weeksAvgWeek', { weeks: I18N.num(W.length, 0), avg: U.fmt(sum('load') / W.length, 0) }), 'training_load']
       ];
-      $('pvSummary').innerHTML = cards.map(([l, v, s, h]) => `
+      $('pvSummary').innerHTML = cards.filter(([, , , h]) => Sports.allows('metric', h)).map(([l, v, s, h]) => `
         <div class="kpi"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div><div class="kpi-sub">${U.esc(s)}</div></div>`).join('');
     },
 
@@ -2299,16 +2503,16 @@
         ${ph.objective ? `<p class="phase-obj">🎯 ${L(I18N.planObjective(ph.objective))}</p>` : ''}
         <div class="phase-grid">
           <section><h4>${U.esc(I18N.t('planView.purpose'))}</h4><p>${L(info.purpose || '')}</p></section>
-          <section><h4>${U.esc(I18N.t('planView.inThisPhase'))}</h4>${list(info.athlete_points)}</section>
-          <section><h4>${U.esc(I18N.t('planView.expectedAdaptations'))}</h4>${list(info.adaptations)}</section>
-          <section><h4>${U.esc(I18N.t('planView.trainingFocus'))}</h4>${list(info.focus)}</section>
-          <section><h4>${U.esc(I18N.t('planView.typicalWorkouts'))}</h4><p>${L(info.workouts || '—')}</p></section>
+          ${info.athlete_points && info.athlete_points.length ? `<section><h4>${U.esc(I18N.t('planView.inThisPhase'))}</h4>${list(info.athlete_points)}</section>` : ''}
+          ${info.adaptations && info.adaptations.length ? `<section><h4>${U.esc(I18N.t('planView.expectedAdaptations'))}</h4>${list(info.adaptations)}</section>` : ''}
+          ${info.focus && info.focus.length ? `<section><h4>${U.esc(I18N.t('planView.trainingFocus'))}</h4>${list(info.focus)}</section>` : ''}
+          ${info.workouts ? `<section><h4>${U.esc(I18N.t('planView.typicalWorkouts'))}</h4><p>${L(info.workouts)}</p></section>` : ''}
           <section><h4>${U.esc(I18N.t('planView.expectedFatigue'))}</h4><div class="fatigue-dots">${dots}</div><p>${U.esc(info.fatigue || '—')}</p></section>
-          <section><h4>${U.esc(I18N.t('planView.kpis'))}</h4>${list(info.kpis)}</section>
+          ${info.kpis && info.kpis.length ? `<section><h4>${U.esc(I18N.t('planView.kpis'))}</h4>${list(info.kpis)}</section>` : ''}
           <section><h4>${U.esc(I18N.t('planView.plannedIntensity'))} ${Help.icon('pyramidal_training')}</h4>${z ? `
             <div class="zbar"><span style="flex:${z.z12};background:${CONFIG.zoneColors[1]}">Z1–Z2 ${I18N.num(z.z12, 0)} %</span><span style="flex:${z.z3};background:${CONFIG.zoneColors[2]}">Z3 ${I18N.num(z.z3, 0)} %</span><span style="flex:${z.z45};background:${CONFIG.zoneColors[4]}">${I18N.num(z.z45, 0)} %</span></div>` : `<p class="muted">${U.esc(I18N.t('planView.notDefinedFull'))}</p>`}</section>
         </div>
-        <p class="phase-race">🏁 <b>${U.esc(I18N.t('planView.howHelpsRace'))}</b> ${L(info.race_connection || '')}</p>`;
+        ${info.race_connection ? `<p class="phase-race">🏁 <b>${U.esc(I18N.t('planView.howHelpsRace'))}</b> ${L(info.race_connection)}</p>` : ''}`;
     },
 
     /* ---------- season chart ---------- */
@@ -2387,7 +2591,7 @@
         return Math.abs(ch) < 1 ? `<span class="trend flat">● ${I18N.num(0, 0)} %</span>` : `<span class="trend ${ch > 0 ? 'up' : 'down'}">${ch > 0 ? '▲' : '▼'} ${I18N.num(Math.abs(ch), 0)} %</span>`;
       };
       const rows = [['planView.rowHours', 'targetHours', 'unit.h', 'training_volume'], ['planView.rowLoad', 'load', '', 'training_load'], ['planView.rowSwim', 'swimKm', 'unit.km', 'swim_efficiency'], ['planView.rowBike', 'bikeKm', 'unit.km', 'obj_bike_endurance'], ['planView.rowRun', 'runKm', 'unit.km', 'obj_half_marathon'], ['planView.rowLongRide', 'longRideKm', 'unit.km', 'long_session'], ['planView.rowLongRun', 'longRunKm', 'unit.km', 'long_session'], ['planView.rowElevation', 'elevation', 'unit.m', 'elevation_gain']]
-        .filter(r => w[r[1]] != null)
+        .filter(r => Sports.allows('week', r[1]) && w[r[1]] != null)
         .map(([l, k, u, h]) => `<tr><td>${U.esc(I18N.t(l))} ${Help.icon(h)}</td><td><b>${U.fmt(w[k], k === 'swimKm' ? 1 : 0)}</b>${u ? ' ' + U.esc(I18N.t(u)) : ''}</td><td>${prev ? U.fmt(prev[k], k === 'swimKm' ? 1 : 0) : '—'}</td><td>${prev ? delta(w[k], prev[k]) : '—'}</td></tr>`).join('');
       const keyList = shown.filter(x => x.key);
       const keyCount = wos.filter(x => x.key).length;
@@ -2405,7 +2609,7 @@
           <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.plannedHoursLabel'))} ${Help.icon('training_volume')}</div><div class="kpi-value">${U.fmt(w.targetHours, 0)} ${U.esc(I18N.t('unit.h'))}</div><div class="kpi-sub">${prev ? `${delta(w.targetHours, prev.targetHours)} <span class="muted">${U.esc(I18N.t('planView.vsPrev'))}</span>` : ''}</div></div>
           <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.plannedLoadLabel'))} ${Help.icon('training_load')}</div><div class="kpi-value">${U.fmt(w.load, 0)}</div><div class="kpi-sub">${prev ? `${delta(w.load, prev.load)} <span class="muted">${U.esc(I18N.t('planView.vsPrev'))}</span>` : ''}</div></div>
           <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.sessions'))}</div><div class="kpi-value">${wos.length ? I18N.num(wos.length, 0) : '—'}</div><div class="kpi-sub">${wos.length ? `${U.esc(I18N.plural(keyCount, 'planView.keySessionCount'))} ${Help.icon('key_session')}` : U.esc(I18N.t('planView.notScheduledYet'))}</div></div>
-          <div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.gym'))} ${Help.icon('wo_strength')}</div><div class="kpi-value">${gymCount ? I18N.num(gymCount, 0) : '—'}</div><div class="kpi-sub">${U.esc(I18N.t('planView.strengthSessions'))}</div></div>
+          ${Sports.allows('metric', 'wo_strength') ? `<div class="kpi"><div class="kpi-label">${U.esc(I18N.t('planView.gym'))} ${Help.icon('wo_strength')}</div><div class="kpi-value">${gymCount ? I18N.num(gymCount, 0) : '—'}</div><div class="kpi-sub">${U.esc(I18N.t('planView.strengthSessions'))}</div></div>` : ''}
         </div>
         <div class="grid grid-2">
           <div class="why-week"><h4>${U.esc(I18N.t('planView.whyWeekImportantTitle'))}</h4><ul>${this.whyWeek(w, prev, wos).map(x => `<li>${Help.linkify(x)}</li>`).join('')}</ul></div>
@@ -2482,12 +2686,13 @@
             ${zone ? `<span title="${U.esc(I18N.t('planView.intensityZone'))}">🎯 ${zone}</span>` : ''}
             ${pace ? `<span title="${U.esc(I18N.t('planView.targetPace'))}">⚡ ${pace}</span>` : ''}
             ${x.load ? `<span title="${U.esc(I18N.t('planView.plannedLoadTooltip'))}">📊 ${I18N.num(x.load, 0)} ${Help.icon('training_load')}</span>` : ''}
+              ${Sports.prescription(x).map(value => `<span>${U.esc(value)}</span>`).join('')}
           </div>
+            ${x.station ? `<p>${U.esc(I18N.t('sport.station'))}: ${U.esc(Sports.stationLabel(x.station))}</p>` : ''}
           <p class="wo-obj"><b>${U.esc(I18N.t('planView.objectiveLabel'))}</b> ${e ? `${U.esc(e.full_name)} ${Help.icon(e.id)}` : U.esc(I18N.planWorkoutType(x.type || '—'))}${x.notes ? ` — ${Help.linkify(I18N.planNote(x.notes))}` : ''}</p>
           <div class="wo-why">
             <b>${U.esc(I18N.t('planView.whyWorkout'))}</b>
             <p>${Help.linkify(why)}</p>
-            ${e && e.triathlon_relevance ? `<p class="muted"><b>${U.esc(I18N.t('planView.onRaceDay'))}</b> ${Help.linkify(e.triathlon_relevance)}</p>` : ''}
             ${e && e.execution ? `<details><summary>${U.esc(I18N.t('planView.howExecute'))}</summary><p>${Help.linkify(e.execution)}</p></details>` : ''}
           </div>
           ${objs.length ? `<div class="wo-goals"><span>${U.esc(I18N.t('planView.contributesTo'))}</span>${objs.map(o => `<a href="#" class="goal-chip term" data-help="${o.help}" style="--c:${o.color}">${o.icon} ${U.esc(o.label)}</a>`).join('')}</div>` : ''}
@@ -2559,14 +2764,14 @@
       const f0 = v => I18N.num(v, 0), f1 = v => I18N.num(v, 1);
       const plannedWeek = { week: I18N.num(cur.week, 0) };
       const items = [
-        { label: 'VO2max', help: 'vo2max', cur: R && R.vo2Current != null ? R.vo2Current : Plan.targetAt(T.vo2max, t), exp: Plan.targetAt(T.vo2max, race), fmt: f1, unit: I18N.t('unit.mlKgMin'), src: R && R.vo2Current != null ? I18N.t('planView.jrVo2EstimatedSrc') : I18N.t('planView.jrPlanTodaySrc') },
+        { label: 'VO2max', help: 'vo2max', cur: R && R.vo2Current != null ? R.vo2Current : Plan.targetAt(T.vo2max, t), exp: Plan.targetAt(T.vo2max, race), fmt: f1, unit: I18N.t('unit.mlKgMin'), src: R && R.vo2Current != null ? I18N.t('ui.fromRuns') : I18N.t('planView.jrPlanTodaySrc') },
         { label: 'FTP', help: 'ftp', cur: Plan.targetAt(T.ftp, t), exp: Plan.targetAt(T.ftp, race), fmt: f0, unit: I18N.t('unit.watts'), src: I18N.t('planView.jrFtpNoPowerSrc') },
         { label: I18N.t('planView.jrRunningEndurance'), help: 'obj_half_marathon', cur: R ? U.sum(recent.filter(a => a.sport === 'run').map(a => a.distanceKm)) / 4 : cur.runKm, exp: maxOf('runKm'), fmt: f0, unit: I18N.t('unit.kmPerWeek'), src: R ? I18N.t('planView.jrRunEnduranceSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
         { label: I18N.t('planView.jrSwimEfficiency'), help: 'swim_efficiency', cur: swimNow != null ? swimNow : Plan.targetAt(T.css, t), exp: swimNow != null && raceSwim != null ? raceSwim : Plan.targetAt(T.css, race), lower: true, fmt: U.fmtPace, unit: I18N.t('unit.per100m'), src: swimNow != null ? I18N.t('planView.jrSwimActualSrc') : I18N.t('planView.jrSwimTargetSrc') },
         { label: I18N.t('planView.jrLongRide'), help: 'long_session', cur: (R && actualMax('bike')) || cur.longRideKm, exp: maxOf('longRideKm'), fmt: f0, unit: I18N.t('unit.km'), src: R && actualMax('bike') ? I18N.t('planView.jrLongRideSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
         { label: I18N.t('planView.jrLongRun'), help: 'long_session', cur: (R && actualMax('run')) || cur.longRunKm, exp: maxOf('longRunKm'), fmt: f1, unit: I18N.t('unit.km'), src: R && actualMax('run') ? I18N.t('planView.jrLongRunSrc') : I18N.t('planView.jrPlannedWeekSrc', plannedWeek) },
         { label: I18N.t('planView.jrRaceReadiness'), help: 'race_readiness', cur: proj && proj.now != null && proj.race ? Math.min(100, proj.now / proj.race * 100) : null, exp: 100, fmt: f0, unit: I18N.t('unit.percent'), src: I18N.t('planView.jrRaceReadinessSrc') }
-      ].filter(i => i.cur != null && i.exp != null && isFinite(i.cur) && isFinite(i.exp) && i.exp > 0);
+      ].filter(i => Sports.allows('metric', i.help) && i.cur != null && i.exp != null && isFinite(i.cur) && isFinite(i.exp) && i.exp > 0);
       $('pvJourney').innerHTML = items.map(i => {
         const pct = U.clamp((i.lower ? i.exp / i.cur : i.cur / i.exp) * 100, 0, 100);
         return `<div class="jr-row">
@@ -2589,16 +2794,16 @@
         type: 'line',
         data: {
           labels: W.map(w => I18N.t('chart.weekShort', { week: w.week })),
-          datasets: [
+          datasets: Sports.datasets([
             { type: 'bar', label: currentWeekLabel, data: W.map((_, i) => (i === ci ? kmMax * 1.05 : null)), backgroundColor: 'rgba(250,204,21,0.12)', yAxisID: 'y', barPercentage: 1, categoryPercentage: 1 },
-            { label: I18N.t('planView.chartPlannedLongRide'), data: W.map(w => w.longRideKm), borderColor: CONFIG.sportColors.bike, pointRadius: 2, yAxisID: 'y' },
-            { label: I18N.t('planView.chartPlannedLongRun'), data: W.map(w => w.longRunKm), borderColor: CONFIG.sportColors.run, pointRadius: 2, yAxisID: 'y' },
+            { activity: 'bike', label: I18N.t('planView.chartPlannedLongRide'), data: W.map(w => w.longRideKm), borderColor: CONFIG.sportColors.bike, pointRadius: 2, yAxisID: 'y' },
+            { activity: 'run', label: I18N.t('planView.chartPlannedLongRun'), data: W.map(w => w.longRunKm), borderColor: CONFIG.sportColors.run, pointRadius: 2, yAxisID: 'y' },
             ...(R ? [
-              { label: I18N.t('planView.chartActualLongRide'), data: W.map(w => weekMax(w, 'bike')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.bike, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' },
-              { label: I18N.t('planView.chartActualLongRun'), data: W.map(w => weekMax(w, 'run')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.run, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' }
+              { activity: 'bike', label: I18N.t('planView.chartActualLongRide'), data: W.map(w => weekMax(w, 'bike')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.bike, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' },
+              { activity: 'run', label: I18N.t('planView.chartActualLongRun'), data: W.map(w => weekMax(w, 'run')), borderColor: 'transparent', backgroundColor: CONFIG.sportColors.run, pointRadius: 6, pointStyle: 'rectRot', showLine: false, yAxisID: 'y' }
             ] : []),
             ...(proj ? [{ label: I18N.t('planView.chartProjectedCtl'), data: proj.weekly.map(v => (v == null ? null : +v.toFixed(1))), borderColor: '#22c55e', borderDash: [6, 4], pointRadius: 0, yAxisID: 'y2', spanGaps: true }] : [])
-          ]
+          ])
         },
         options: {
           interaction: { mode: 'index', intersect: false },
@@ -2621,6 +2826,11 @@
       // for the full Garmin analysis interface, or ?view=plan for plan-only locally.
       this.planOnly = view === 'plan' || (view == null && http);
       I18N.init();
+      this.sportChoice = {};
+      try {
+        this.sportChoice = { sport: global.localStorage.getItem('apa.sport'), planSport: global.localStorage.getItem('apa.planSport') };
+      } catch (e) { console.warn('[sport:storage]', e); }
+      Sports.active = Sports.resolve(this.sportChoice.sport || 'triathlon');
       this.applyStaticI18n();
       Help.init();
       if (typeof global.Chart === 'undefined') this.error(I18N.t('error.chartjs'));
@@ -2632,6 +2842,7 @@
       $('btnPrint').addEventListener('click', () => global.print());
       $('windowSelect').addEventListener('change', e => { this.state.windowDays = +e.target.value; this.render(); });
       $('langSelect').addEventListener('change', e => this.setLocale(e.target.value));
+      $('sportSelect').addEventListener('change', e => this.setSport(e.target.value));
       document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => this.showTab(b.dataset.tab)));
       $('histSport').addEventListener('change', () => this.renderHistory());
       $('histSearch').addEventListener('input', () => this.renderHistory());
@@ -2662,6 +2873,7 @@
         this.state.tab = 'season';
       }
       this.refreshChrome();
+      this.applySportView();
       // Over http(s) the plan next to index.html is loaded automatically; file:// blocks fetch, so upload is used instead.
       if (http) {
         fetch('training_plan.json').then(r => (r.ok ? r.json() : null))
@@ -2683,6 +2895,64 @@
       document.querySelectorAll('[data-i18n-aria-label]').forEach(el => el.setAttribute('aria-label', I18N.t(el.dataset.i18nAriaLabel)));
       document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', I18N.t(el.dataset.i18nTitle)));
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.setAttribute('placeholder', I18N.t(el.dataset.i18nPlaceholder)));
+      $('sportSelect').innerHTML = Object.keys(Sports.profiles).map(s =>
+        `<option value="${s}" ${s === Sports.active ? 'selected' : ''}>${U.esc(I18N.t('sportProfile.' + s))}</option>`).join('');
+    },
+    applySportView() {
+      $('sportSelect').value = Sports.active;
+      document.querySelectorAll('[data-sport-metric]').forEach(el => { el.hidden = !Sports.allows('metric', el.dataset.sportMetric); });
+      document.querySelectorAll('[data-sport-week]').forEach(el => { el.hidden = !Sports.allows('week', el.dataset.sportWeek); });
+      document.querySelectorAll('[data-sport-workout-metric]').forEach(el => { el.hidden = !Sports.allows('workoutMetric', el.dataset.sportWorkoutMetric); });
+      document.querySelectorAll('[data-sport-content]').forEach(el => { el.hidden = !Sports.allows('content', el.dataset.sportContent); });
+      document.querySelectorAll('canvas').forEach(el => {
+        const card = el.closest('.card');
+        if (card && Object.values(Sports.rules.chart).some(ids => ids.includes(el.id))) card.hidden = !Sports.allows('chart', el.id);
+      });
+      document.querySelectorAll('#workoutMetric option').forEach(el => { el.hidden = el.disabled = !Sports.allows('workoutMetric', el.value); });
+      if ($('workoutMetric').selectedOptions[0].disabled) $('workoutMetric').value = 'duration';
+      document.querySelectorAll('#histSport option').forEach(el => { el.hidden = el.disabled = el.value !== 'all' && !Sports.activities().includes(el.value); });
+      if ($('histSport').selectedOptions[0].disabled) $('histSport').value = 'all';
+      const current = document.querySelector(`.tab[data-tab="${this.state.tab}"]`);
+      if (current && current.hidden) this.showTab('overview');
+      const plan = PlanView.plan;
+      const lines = [I18N.t('sport.context', { sport: I18N.t('sportProfile.' + Sports.active) })];
+      if (!Sports.profiles[Sports.active].disciplines.length) lines.push(I18N.t('sport.noMetrics'));
+      if (plan && plan.declaredSport !== Sports.active) lines.push(I18N.t('sport.filteredPlan', { sport: I18N.t('sportProfile.' + plan.declaredSport) }));
+      if (plan && plan.ignoredFields.length) lines.push(I18N.t('sport.ignored'));
+      $('sportContext').innerHTML = lines.map(text => `<p>${U.esc(text)}</p>`).join('');
+    },
+    setSport(value) {
+      Sports.active = Sports.resolve(value);
+      const declared = this.state.planJson && Sports.resolve(this.state.planJson.sport || (this.state.planJson.athlete && this.state.planJson.athlete.sport));
+      this.sportChoice = { sport: Sports.active, planSport: declared || '' };
+      try {
+        global.localStorage.setItem('apa.sport', Sports.active);
+        global.localStorage.setItem('apa.planSport', declared || '');
+      } catch (e) { console.warn('[sport:storage]', e); }
+      const scrollY = global.scrollY || 0;
+      if (!Sports.allows('metric', 'half_ironman') && Help.guide.view === 'triathlon') Help.guide.view = 'all';
+      this.refreshContext();
+      requestAnimationFrame(() => { global.scrollTo(0, scrollY); Charts.resizeAll(); });
+    },
+    refreshContext() {
+      Help.loadRef();
+      Help.hideTip(true);
+      if (Help.guide.cat !== 'all' && !Help.ref.categories.includes(Help.guide.cat)) Help.guide.cat = 'all';
+      this.applySportView();
+      if (this.state.result && this.state.csvText) {
+        try { this.state.result = Engine.analyze(this.state.csvText, this.state.planJson, { sport: Sports.active }); }
+        catch (e) { console.error('[context]', e); this.error(e.message); return; }
+      }
+      if (this.state.result) { this.render(); this.showTab(this.state.tab); }
+      else if (this.state.planJson) PlanView.render(this.state.planJson, null);
+      Help.renderGuide();
+      Help.decorate();
+      this.applySportView();
+      if (Help.current) {
+        const c = Help.current;
+        if ((c.kind === 'metric' && !Help.byId[c.id]) || (c.kind === 'chart' && !Help.ref.charts[c.id])) Help.close();
+        else Help.refreshOpen();
+      }
     },
     planLabelText() {
       const l = this.state.planLabel;
@@ -2730,23 +3000,7 @@
       I18N.setLocale(locale, true);
       this.applyStaticI18n();
       this.refreshChrome();
-      Help.loadRef();
-      Help.decorate();
-      if (Help.current) Help.refreshOpen();
-      if (this.state.result && this.state.csvText) {
-        try { this.state.result = Engine.analyze(this.state.csvText, this.state.planJson); }
-        catch (e) { console.error('[locale]', e); }
-      }
-      if (this.state.result) {
-        this.render();
-        this.showTab(this.state.tab);
-        Help.decorate();
-        if (this.planOnly) Help.decorate($('planView'));
-      } else if (this.state.planJson) {
-        try { PlanView.render(this.state.planJson, this.state.result); } catch (e) { console.error('[plan]', e); }
-        Help.decorate();
-        if (this.planOnly) Help.decorate($('planView'));
-      }
+      this.refreshContext();
       requestAnimationFrame(() => { global.scrollTo(0, scrollY); Charts.resizeAll(); });
     },
     openPlanView() {
@@ -2797,13 +3051,15 @@
       });
     },
     setPlan(json, label, auto = false) {
+      const declared = Sports.resolve(json.sport || (json.athlete && json.athlete.sport));
+      Sports.active = auto && this.sportChoice.planSport === declared ? Sports.resolve(this.sportChoice.sport) : declared;
       this.state.planJson = json;
       this.state.planLabel = auto ? { auto: true } : { auto: false, text: label || '' };
       this.renderPlanStatus();
       $('btnPlan').hidden = false;
       this.error('');
       this.updateAnalyzeBtn();
-      try { PlanView.render(json, this.state.result); } catch (e) { console.error('[plan]', e); }
+      this.refreshContext();
       if (this.planOnly) {
         this.refreshChrome();
         $('tabs').hidden = false;
@@ -2822,7 +3078,7 @@
     },
     analyze() {
       try {
-        this.state.result = Engine.analyze(this.state.csvText, this.state.planJson);
+        this.state.result = Engine.analyze(this.state.csvText, this.state.planJson, { sport: Sports.active });
       } catch (e) {
         console.error(e);
         this.error(e.message);
@@ -2887,6 +3143,15 @@
       $('refDate').textContent = R.plan.raceDate
         ? I18N.t('ui.analysisDateRace', { date: U.fmtDateLong(R.ref), days: I18N.num(Math.max(0, Math.ceil((R.plan.raceDate - R.ref) / DAY_MS)), 0) })
         : I18N.t('ui.analysisDate', { date: U.fmtDateLong(R.ref) });
+      $('dashboard').dataset.noSportData = String(!R.acts.length);
+      $('sportEmpty').hidden = !!R.acts.length;
+      if (!R.acts.length) {
+        Help.setValues({});
+        PlanView.render(this.state.planJson, R);
+        Help.renderGuide();
+        this.applySportView();
+        return;
+      }
       this.safe(() => Help.setValues(this.helpValues(R)), 'helpValues');
       const steps = [
         ['kpis', () => this.renderKpis(R)],
@@ -2903,6 +3168,7 @@
         ['guide', () => Help.renderGuide()]
       ];
       steps.forEach(([n, fn]) => this.safe(fn, n));
+      this.applySportView();
     },
 
     /** Athlete's own values per reference id, shown in tooltips, modals and the guide. */
@@ -2914,6 +3180,8 @@
       const recent = R.acts.filter(a => a.date > U.addDays(R.ref, -28));
       const runs = recent.filter(a => a.sport === 'run');
       const swims = recent.filter(a => a.sport === 'swim');
+      const bikes = recent.filter(a => a.sport === 'bike');
+      const cyclingAverage = key => U.wmean(bikes.map(a => a[key]), bikes.map(a => a.duration));
       const dyn = k => { const m = R.dyn.metrics.find(x => x.key === k); return m ? f(m.value, m.decimals, ` ${m.unit}`) : null; };
       const last = key => [...R.acts].reverse().find(a => a[key] != null);
       const zd = Compare.zoneDistFromTimes(Compare.sumZones(recent));
@@ -2927,7 +3195,7 @@
         vo2max: f(R.vo2Current, 1, ` ${I18N.t('unit.mlKgMin')}`),
         resting_hr: f(R.profile.restHr, 0, ` ${I18N.t('unit.bpm')}`),
         max_hr: f(R.profile.maxHr, 0, ` ${I18N.t('unit.bpm')}`),
-        lthr: txt(I18N.t('helpValues.lthr', { run: R.profile.lthr.run, bike: R.profile.lthr.bike, swim: R.profile.lthr.swim })),
+        lthr: Sports.lthrText(R.profile) ? txt(Sports.lthrText(R.profile)) : null,
         hr_zones: txt(R.profile.zones.map((z, i) => `Z${i + 1} ${z[0]}–${z[1]}`).join(' · ')),
         avg_hr: avgHr != null && isFinite(avgHr) ? { value: avgHr, display: I18N.t('helpValues.avgHrRuns', { value: I18N.num(avgHr, 0), unit: I18N.t('unit.bpm') }) } : null,
         avg_pace: runPace ? txt(I18N.t('helpValues.avgPaceRuns', { pace: U.fmtPace(runPace) })) : null,
@@ -2953,12 +3221,16 @@
         training_status: R.status ? txt(R.status.label) : null,
         swolf: avg28(U.mean(swims.map(a => a.avgSwolf)), 0),
         stroke_rate: f(U.mean(swims.map(a => a.avgStrokeRate)), 0, ` ${I18N.t('unit.strokesPerMin')}`),
+        power: f(cyclingAverage('avgPower'), 0, ` ${I18N.t('unit.watts')}`),
+        normalized_power: f(cyclingAverage('normPower'), 0, ` ${I18N.t('unit.watts')}`),
+        cycling_speed: f(cyclingAverage('speedKmh'), 1, ` ${I18N.t('unit.kmh')}`),
+        cycling_cadence: f(cyclingAverage('avgCadence'), 0, ` ${I18N.t('sport.rpm')}`),
         swim_efficiency: swimPace ? txt(I18N.t('helpValues.swimAvg', { pace: U.fmtPace(swimPace) })) : null,
         css: cssT ? txt(swimPace ? I18N.t('helpValues.cssWithAvg', { target: U.fmtPace(cssT), pace: U.fmtPace(swimPace) }) : I18N.t('helpValues.cssCurrent', { pace: U.fmtPace(cssT) })) : null,
         time_in_zone: zoneTxt, intensity_distribution: zoneTxt,
         training_volume: txt(I18N.t('helpValues.volume28', { hours: U.fmtHours(U.sum(recent.map(a => a.duration))) }))
       };
-      Object.keys(vals).forEach(k => { if (!vals[k]) delete vals[k]; });
+      Object.keys(vals).forEach(k => { if (!vals[k] || !Sports.allows('metric', k)) delete vals[k]; });
       return vals;
     },
 
@@ -2974,19 +3246,26 @@
       const te = A => U.mean(A.map(a => a.aerobicTE));
       const cards = [
         { label: I18N.t('ui.kpiTrainingTime'), help: 'training_volume', value: U.fmtHours(sumDur(W)), sub: I18N.plural(W.length, 'ui.sessionCount', { count: I18N.num(W.length, 0) }), trend: this.trendArrow(sumDur(W), sumDur(P)) },
-        { label: I18N.t('ui.kpiRunDistance'), help: 'training_volume', value: `${U.fmt(km(W, 'run'), 1)} ${I18N.t('unit.km')}`, sub: I18N.t('ui.kpiRunDistanceSub', { swim: U.fmt(km(W, 'swim'), 1), bike: U.fmt(km(W, 'bike'), 0) }), trend: this.trendArrow(km(W, 'run'), km(P, 'run')) },
+        ...Sports.activities().filter(s => Sports.distanceActivities.includes(s)).map(s => ({ label: I18N.t('sport.distance', { sport: CONFIG.sportLabels[s] }), help: 'training_volume', value: `${U.fmt(km(W, s), 1)} ${I18N.t('unit.km')}`, sub: '', trend: this.trendArrow(km(W, s), km(P, s)) })),
         { label: I18N.t('ui.kpiAcuteLoad'), help: 'acute_load', value: U.fmt(d.acute7, 0), sub: I18N.t('ui.kpiAcwr', { value: U.fmt(d.acwr, 2) }), cls: d.acwr > 1.5 ? 'bad' : d.acwr > 1.3 || d.acwr < 0.8 ? 'warn' : 'good' },
         { label: I18N.t('ui.kpiFitness'), help: 'chronic_load', value: U.fmt(d.ctl, 1), sub: I18N.t('ui.kpiFitnessSub', { fatigue: U.fmt(d.atl, 1), form: U.signed(d.tsb, 1) }) },
         { label: I18N.t('overview.planCompliance'), help: 'compliance_score', value: R.compliance.score != null ? I18N.t('overview.complianceWeight', { value: I18N.num(Math.round(R.compliance.score), 0) }) : '—', sub: R.plan.hasPlan ? I18N.t('ui.weightedScore') : I18N.t('ui.noPlanLoaded'), color: R.compliance.score != null ? this.scoreColor(R.compliance.score) : null },
         { label: I18N.t('readiness.title'), help: 'readiness_score', value: rn ? I18N.num(Math.round(rn.readiness), 0) : '—', sub: rn ? Readiness.label(rn.readiness).label : '', color: rn ? this.scoreColor(rn.readiness) : null },
-        { label: I18N.t('ui.kpiVo2'), help: 'vo2max', value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? I18N.t('ui.kpiTarget', { value: U.fmt(R.vo2Target, 1) }) : I18N.t('ui.fromRuns') },
+        { label: I18N.t('ui.kpiVo2'), help: 'vo2max', available: R.vo2Current != null || R.vo2Target != null, value: U.fmt(R.vo2Current, 1), sub: R.vo2Target ? I18N.t('ui.kpiTarget', { value: U.fmt(R.vo2Target, 1) }) : I18N.t('ui.fromRuns') },
         { label: I18N.t('ui.kpiAvgRunPace'), help: 'avg_pace', value: `${U.fmtPace(runPace(W))} ${I18N.t('unit.perKm')}`, sub: I18N.t('ui.kpiAvgRunPaceSub', { hr: U.fmt(U.mean(W.filter(a => a.sport === 'run').map(a => a.avgHr)), 0) }), trend: this.trendArrow(runPace(W), runPace(P), 'lower') },
         { label: I18N.t('ui.kpiPerfCond'), help: 'performance_condition', value: lastPc ? U.signed(lastPc.pc, 0) : '—', sub: lastPc ? I18N.t('ui.lastRun', { date: U.fmtDate(lastPc.date) }) : I18N.t('ui.noRuns') },
         { label: I18N.t('ui.kpiRecoveryLeft'), help: 'recovery_time', value: `${U.fmt(d.recoveryRemaining, 0)} ${I18N.t('unit.h')}`, sub: d.recoveryRemaining > 24 ? I18N.t('ui.stillRecovering') : I18N.t('ui.recovered'), cls: d.recoveryRemaining > 36 ? 'bad' : d.recoveryRemaining > 12 ? 'warn' : 'good' },
         { label: I18N.t('ui.kpiTrainingStatus'), help: 'training_status', value: R.status ? R.status.label : '—', sub: R.status ? R.status.text : '', cls: R.status ? R.status.cls : '', small: true },
-        { label: I18N.t('ui.kpiAvgAerobicTe'), help: 'aerobic_te', value: U.fmt(te(W), 1), sub: I18N.teLabel(Metrics.teLabel(te(W))), trend: this.trendArrow(te(W), te(P), 'neutral') }
+        { label: I18N.t('ui.kpiAvgAerobicTe'), help: 'aerobic_te', value: U.fmt(te(W), 1), sub: I18N.teLabel(Metrics.teLabel(te(W))), trend: this.trendArrow(te(W), te(P), 'neutral') },
+        ...Sports.metricCards.filter(def => Sports.activities().includes(def.activity)).map(def => {
+          const activities = W.filter(a => a.sport === def.activity && a[def.key] != null);
+          const value = U.wmean(activities.map(a => a[def.key]), activities.map(a => a.duration));
+          return { label: I18N.t(def.label), help: def.metric, available: value != null,
+            sub: def.key === 'speedKmh' && activities.some(a => a.distanceEstimated) ? I18N.t('misc.estimatedShort') : '',
+            value: `${def.pace ? U.fmtPace(value) : U.fmt(value, 1)}${def.unit ? ' ' + I18N.t(def.unit) : ''}` };
+        })
       ];
-      $('kpiGrid').innerHTML = cards.map(c => `
+      $('kpiGrid').innerHTML = cards.filter(c => c.available !== false && Sports.allows('metric', c.help)).map(c => `
         <div class="kpi ${c.cls ? 'kpi-' + c.cls : ''}">
           <div class="kpi-label">${U.esc(c.label)} ${Help.icon(c.help)}</div>
           <div class="kpi-value ${c.small ? 'small' : ''}" ${c.color ? `style="color:${c.color}"` : ''}>${U.esc(c.value)}</div>
@@ -3158,9 +3437,9 @@
           <td>${U.fmtDate(w.start)}</td>
           <td>${this.badge(I18N.weekStatus(w.status), stCls)}</td>
           <td>${pa(w.actual.hours, w.planned.hours)}</td>
-          <td>${pa(w.actual.swimKm, w.planned.swimKm)}</td>
-          <td>${pa(w.actual.bikeKm, w.planned.bikeKm, 0)}</td>
-          <td>${pa(w.actual.runKm, w.planned.runKm)}</td>
+          <td data-sport-week="swimKm">${pa(w.actual.swimKm, w.planned.swimKm)}</td>
+          <td data-sport-week="bikeKm">${pa(w.actual.bikeKm, w.planned.bikeKm, 0)}</td>
+          <td data-sport-week="runKm">${pa(w.actual.runKm, w.planned.runKm)}</td>
           <td>${pa(w.actual.load, w.planned.load, 0)}</td>
           <td>${pa(w.actual.zoneDist && w.actual.zoneDist.z12, w.planned.zoneDist && w.planned.zoneDist.z12, 0)}</td>
           <td><b style="color:${this.scoreColor(w.score || 0)}">${U.fmt(w.score, 0)}</b></td>
@@ -3169,7 +3448,7 @@
 
       this.weeklyHoursChart('ch-hours', R);
 
-      const sp = ['swim', 'bike', 'run'];
+      const sp = Sports.distanceSports();
       Charts.make('ch-distance', {
         type: 'bar',
         data: {
@@ -3329,10 +3608,11 @@
         distance: { unit: I18N.t('unit.km'), p: w => w.distanceKm, a: w => w.actual && w.actual.distanceKm },
         load: { unit: I18N.t('unit.load'), p: w => w.load, a: w => w.actual && w.actual.load },
         hr: { unit: I18N.t('unit.bpm'), p: w => w.hrBounds, a: w => w.actual && w.actual.avgHr, range: true },
-        pace: { unit: `${I18N.t('unit.minPerKm')} · ${I18N.t('unit.per100m')}`, p: w => w.paceRange, a: w => w.actual && w.sport !== 'bike' ? w.actual.paceSec : null, range: true, pace: true },
+        pace: { unit: Sports.activities().filter(s => ['run', 'swim', 'hike'].includes(s)).map(s => I18N.t(s === 'swim' ? 'unit.per100m' : 'unit.minPerKm')).filter((v, i, a) => a.indexOf(v) === i).join(' · '), p: w => w.paceRange, a: w => w.actual && w.sport !== 'bike' ? w.actual.paceSec : null, range: true, pace: true },
         cadence: { unit: I18N.t('unit.spm'), p: w => w.cadenceRange, a: w => w.actual && w.actual.cadence, range: true },
         elevation: { unit: I18N.t('unit.m'), p: w => w.elevation, a: w => w.actual && w.actual.ascent },
-        recovery: { unit: I18N.t('unit.h'), p: w => w.recoveryHours, a: w => w.actual && w.actual.recoveryH }
+        recovery: { unit: I18N.t('unit.h'), p: w => w.recoveryHours, a: w => w.actual && w.actual.recoveryH },
+        speed: { unit: I18N.t('unit.kmh'), p: w => w.speedRange, a: w => w.actual && w.actual.speedKmh, range: true }
       };
       const d = defs[metric];
       const list = L.filter(w => d.p(w) != null || d.a(w) != null);
@@ -3384,8 +3664,8 @@
           <td>${U.esc(I18N.planTitle(w.title))}<br><small class="muted">${U.esc(a ? a.title : I18N.planNote(w.notes))}</small></td>
           <td>${this.badge(I18N.workoutStatus(w.status), st[w.status] || 'info')}</td>
           <td>${U.fmt(a && a.duration / 60, 0)}<small> / ${U.fmt(w.durationMin, 0)}</small></td>
-          <td>${U.fmt(a && a.distanceKm, 1)}<small> / ${U.fmt(w.distanceKm, 1)}</small></td>
-          <td>${paceA}<small> / ${paceP}</small></td>
+          <td data-sport-workout-metric="distance">${U.fmt(a && a.distanceKm, 1)}<small> / ${U.fmt(w.distanceKm, 1)}</small></td>
+          <td data-sport-workout-metric="paceSpeed">${paceA}<small> / ${paceP}</small></td>
           <td>${U.fmt(a && a.avgHr, 0)}<small> / ${w.hrBounds ? `${num(w.hrBounds[0])}–${num(w.hrBounds[1])}` : '—'}</small></td>
           <td>${U.fmt(a && a.load, 0)}<small> / ${U.fmt(w.load, 0)}</small></td>
           <td><b style="color:${w.score != null ? this.scoreColor(w.score) : 'inherit'}">${U.fmt(w.score, 0)}</b></td>
@@ -3519,7 +3799,7 @@
       $('hrSummary').innerHTML = `
         <li><span>${U.esc(I18N.t('heart.maxHrSource'))} ${Help.icon('max_hr')} (${U.esc(I18N.maxHrSourceText(R.profile.maxHrSource))})</span><b>${I18N.num(R.profile.maxHr, 0)} ${U.esc(I18N.t('unit.bpm'))}</b></li>
         <li><span>${U.esc(I18N.t('heart.restingHr'))} ${Help.icon('resting_hr')}</span><b>${I18N.num(R.profile.restHr, 0)} ${U.esc(I18N.t('unit.bpm'))}</b></li>
-        <li><span>${U.esc(I18N.t('heart.lthr'))} ${Help.icon('lthr')}</span><b>${I18N.num(R.profile.lthr.run, 0)} / ${I18N.num(R.profile.lthr.bike, 0)} / ${I18N.num(R.profile.lthr.swim, 0)}</b></li>
+        ${Sports.lthrText(R.profile) ? `<li><span>${U.esc(I18N.t('planView.lthr'))} ${Help.icon('lthr')}</span><b>${U.esc(Sports.lthrText(R.profile))}</b></li>` : ''}
         <li><span>${U.esc(I18N.t('heart.timeZones'))} ${Help.icon('time_in_zone')}</span><b>${zd ? `${I18N.num(zd.z12, 0)} / ${I18N.num(zd.z3, 0)} / ${I18N.num(zd.z45, 0)} ${U.esc(I18N.t('unit.percent'))}` : '—'}</b></li>
         <li><span>${U.esc(I18N.t('heart.sessionsWithHr'))} ${Help.icon('hr')}</span><b>${I18N.num(W.filter(a => a.avgHr).length, 0)} / ${I18N.num(W.length, 0)}</b></li>`;
     },
@@ -3647,7 +3927,7 @@
         [I18N.t('recovery.runHrTrend'), hrT ? `${U.signed(hrT.perWeek, 1)} ${I18N.t('unit.bpm')}${I18N.t('unit.perWeek')}` : '—', 'info', 'hr_drift'],
         [I18N.t('recovery.hardSessions'), I18N.num(R.acts.filter(a => a.aerobicTE >= 4 && a.date > U.addDays(R.ref, -7)).length, 0), 'info', 'training_effect']
       ];
-      $('recoveryCards').innerHTML = items.map(([l, v, c, h]) => `<div class="kpi kpi-${c}"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div></div>`).join('');
+      $('recoveryCards').innerHTML = items.filter(([, , , h]) => Sports.allows('metric', h)).map(([l, v, c, h]) => `<div class="kpi kpi-${c}"><div class="kpi-label">${U.esc(l)} ${Help.icon(h)}</div><div class="kpi-value">${U.esc(v)}</div></div>`).join('');
     },
 
     /* ---------- Insights ---------- */
@@ -3672,7 +3952,7 @@
         }))}</li>
         ${info.unmapped.length ? `<li>${U.esc(I18N.t('insights.dataUnmapped', { columns: info.unmapped.join(', ') }))}</li>` : ''}
         <li>${U.esc(I18N.t('insights.dataLoadSource', { sources, zoneSource }))}</li>
-        ${R.enrichInfo.indoorSpeed ? `<li>${U.esc(I18N.t('insights.dataIndoorSpeed', { speed: U.fmt(R.enrichInfo.indoorSpeed, 1) }))}</li>` : ''}`;
+        ${Sports.allows('athlete', 'indoorBikeSpeedKmh') && R.enrichInfo.indoorSpeed ? `<li>${U.esc(I18N.t('insights.dataIndoorSpeed', { speed: U.fmt(R.enrichInfo.indoorSpeed, 1) }))}</li>` : ''}`;
     },
 
     /* ---------- History ---------- */
@@ -3689,6 +3969,10 @@
       { key: 'load', labelKey: 'history.colLoad', help: 'training_load', get: a => a.load, fmt: a => U.fmt(a.load, 0) },
       { key: 'intensity', labelKey: 'history.colIntensity', help: 'workout_intensity', get: a => a.IF, fmt: a => `${U.esc(I18N.intensityLabel(a.intensity))} <small class="muted">${U.fmt(a.IF, 2)}</small>` },
       { key: 'avgCadence', labelKey: 'history.colCad', help: 'cadence', get: a => a.avgCadence, fmt: a => U.fmt(a.avgCadence, 0) },
+      { key: 'avgPower', labelKey: 'sport.power', help: 'power', get: a => a.avgPower, fmt: a => U.fmt(a.avgPower, 0) },
+      { key: 'normPower', labelKey: 'sport.normalizedPower', help: 'normalized_power', get: a => a.normPower, fmt: a => U.fmt(a.normPower, 0) },
+      { key: 'avgSwolf', labelKey: 'sport.swolf', help: 'swolf', get: a => a.avgSwolf, fmt: a => U.fmt(a.avgSwolf, 0) },
+      { key: 'avgStrokeRate', labelKey: 'sport.strokeRate', help: 'stroke_rate', get: a => a.avgStrokeRate, fmt: a => U.fmt(a.avgStrokeRate, 0) },
       { key: 'strideLength', labelKey: 'history.colStride', help: 'stride_length', get: a => a.strideLength, fmt: a => U.fmt(a.strideLength, 2) },
       { key: 'gct', labelKey: 'history.colGct', help: 'gct', get: a => a.gct, fmt: a => U.fmt(a.gct, 0) },
       { key: 'verticalOscillation', labelKey: 'history.colVo', help: 'vertical_oscillation', get: a => a.verticalOscillation, fmt: a => U.fmt(a.verticalOscillation, 1) },
@@ -3704,7 +3988,8 @@
       if (!R) return;
       const sport = $('histSport').value, q = U.normKey($('histSearch').value);
       const { key, dir } = this.state.sort;
-      const col = this.historyCols.find(c => c.key === key);
+      const cols = this.historyCols.filter(c => Sports.allows('history', c.key));
+      const col = this.historyCols.find(c => c.key === key) || this.historyCols[0];
       const rows = this.windowActs()
         .filter(a => (sport === 'all' || a.sport === sport) && (!q || U.normKey(`${a.title} ${a.typeRaw}`).includes(q)))
         .sort((a, b) => {
@@ -3713,15 +3998,15 @@
           if (y == null) return -1;
           return (x > y ? 1 : x < y ? -1 : 0) * dir;
         });
-      $('histHead').innerHTML = `<tr>${this.historyCols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(I18N.t(c.labelKey))}${c.help ? Help.icon(c.help) : ''}</th>`).join('')}</tr>`;
+      $('histHead').innerHTML = `<tr>${cols.map(c => `<th data-key="${c.key}" class="${c.key === key ? (dir > 0 ? 'asc' : 'desc') : ''}">${U.esc(I18N.t(c.labelKey))}${c.help ? Help.icon(c.help) : ''}</th>`).join('')}</tr>`;
       $('histHead').querySelectorAll('th').forEach(th => th.addEventListener('click', e => {
         if (e.target.closest('.info-icon')) return;
         const k = th.dataset.key;
         this.state.sort = { key: k, dir: this.state.sort.key === k ? -this.state.sort.dir : -1 };
         this.renderHistory();
       }));
-      $('histBody').innerHTML = rows.map(a => `<tr>${this.historyCols.map(c => `<td>${c.fmt(a)}</td>`).join('')}</tr>`).join('') ||
-        `<tr><td colspan="${this.historyCols.length}" class="muted">${U.esc(I18N.t('history.noActivities'))}</td></tr>`;
+      $('histBody').innerHTML = rows.map(a => `<tr>${cols.map(c => `<td>${c.fmt(a)}</td>`).join('')}</tr>`).join('') ||
+        `<tr><td colspan="${cols.length}" class="muted">${U.esc(I18N.t('history.noActivities'))}</td></tr>`;
       $('histCount').textContent = I18N.plural(rows.length, 'history.activityCount', { count: I18N.num(rows.length, 0) });
     }
   };
@@ -3729,7 +4014,7 @@
   /* =====================================================================
    * Exports / bootstrap
    * ===================================================================== */
-  const API = { CONFIG, U, CSV, Garmin, Plan, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, I18N, Help, PlanView };
+  const API = { CONFIG, U, CSV, Garmin, Plan, Sports, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, I18N, Help, PlanView };
   global.AthleteAnalyzer = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof document !== 'undefined') {

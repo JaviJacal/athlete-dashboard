@@ -38,6 +38,21 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   overflow. Simulated date rollover on focus passed; Spanish mobile screenshot inspected.
   Static HTTP and file-upload paths verified; no deployment/build changes. Not verified
   on physical devices, other browser engines or public hosting.
+- Session 7 (2026-12-30): added sport-aware filtering through exported `Sports`
+  configuration, live/persisted sport selection, scoped athlete thresholds and top-level
+  plan `sport`. Eight profiles cover running/cycling/swimming/triathlon/Hyrox/strength/
+  hiking/other. Legacy plans warn and fall back to triathlon; irrelevant supplied fields
+  are ignored and noted. Removed the obsolete race-relevance property from all reference
+  data/templates/labels. Added station prescriptions and cycling/swimming measured KPI/
+  history exposure. **32 regressions pass**; reference totals 104 entries/46 metrics;
+  **1056 EN/ES keys** (44 added, two obsolete labels removed). Sport matrices passed in
+  Chromium at 1280/390 px in EN/ES for analysis tabs, declared plans/Today and visible
+  plan-only layouts; no captured console/page errors or overflow. Same-plan sport/locale
+  reload persistence, selected-week preservation and fallback/ignored-data warnings
+  verified. Today rest/missing states and native keyboard/emulated-touch expansion pass;
+  Spanish mobile screenshot inspected. All 32 regressions also pass in Los Angeles,
+  Madrid and Auckland timezones. Non-running compliance omits running dynamics, and
+  context refresh dismisses stale tooltips.
 - Project is a static client-side dashboard. No backend/build/CI; Node is only used for
   checks (Node v22.18.0 was available).
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
@@ -65,13 +80,30 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 - Localization architecture: English base data/schema stays unchanged; UI strings live in
   `locales.js` (identical `en`/`es` keys, `{placeholder}` templates, plural bases); Spanish
   Knowledge Center and plan text are display-only overlays merged by id/key. Internal
-  matching keys (phase/workout types, metric ids, tags) stay English. Only locale choice is
-  persisted (`localStorage` `apa.locale`); uploaded files never leave memory.
+  matching keys (phase/workout types, metric ids, tags) stay English. Only locale/sport
+  preference ids are persisted (`apa.locale`, `apa.sport`, `apa.planSport`); uploaded
+  files never leave memory.
 - Today uses `Plan.todaySchedule` (DOM-free) rather than the analytics reference date.
   Native `<details>/<summary>` gives one-action access without scrolling or sticky
   overlays. Missing days are not inferred rest days; no weekday fallback is invented.
   The season view still requires dated weeks, but that no longer blocks loading a plan
   for the independent Today card. Date changes refresh within a minute or on focus/return.
+- `Sports.rules` is the relevance source of truth; unlisted ids are common. Add new
+  sport-specific metric/chart/field ids there. `Plan.normalize(json, sportOverride)`
+  projects without mutating raw JSON; `Engine` filters compatible CSV activities first.
+  Narrowed weekly aggregates are recomputed from detailed compatible sessions, or left
+  unavailable when the split cannot be inferred. No station-specific analytics are added.
+- Auto-loaded plans honor a saved view only when its saved declared sport matches;
+  manual uploads start in the declared sport. Plan sport precedence is top-level
+  `sport`, then legacy `athlete.sport`, then triathlon with a warning. The sample's
+  existing `athlete.sport` alias and common `lthr.default` fallback remain intentionally.
+  See [README §9](../README.md#9-sport-aware-views) for the schema/profile table.
+- Added keys: `sport.select/context/filteredPlan/ignored/noMetrics/noActivities/missing/
+  unknown/ignoredWarning`, `sport.generalMetrics`, `sport.distance/ftp/css/power/
+  normalizedPower/speed/speedMetric/cyclingCadence/rpm/swolf/strokeRate`,
+  `sport.station/sets/reps/weightKg/distanceM/phasePurpose/phaseFatigue`,
+  eight `sportProfile.*` keys and eight `station.*` keys. All have matching EN/ES
+  placeholders. Custom authored plan text retains the existing exact-overlay fallback.
 - Recorded unverified/absent items as `TODO:` / `UNKNOWN:` rather than guessing.
 
 ## Assumptions
@@ -102,9 +134,9 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 ## Relevant files
 
 - Application:
-  - `index.html` — markup, language selector, scripts, tab list (11 tabs), Chart.js CDN.
-  - `script.js` — all logic; includes `I18N` core, localized Help/PlanView/UI; exports at bottom.
-  - `locales.js` — data-only EN/ES translation catalogue (1007 keys each).
+  - `index.html` — markup, language/sport selectors, scripts, sport-filtered tabs, Chart.js CDN.
+  - `script.js` — all logic; includes `I18N`/`Sports` core, localized Help/PlanView/UI; exports at bottom.
+  - `locales.js` — data-only EN/ES translation catalogue (1056 keys each).
   - `metrics_reference.js` — data-only English reference content (`window.METRICS_REFERENCE`).
   - `metrics_reference_es.js` — data-only Spanish reference overlay.
   - `plan_i18n_es.js` — data-only Spanish plan-content overlay.
@@ -115,7 +147,7 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
   - `.github/workflows/pages.yml` — GitHub Pages artifact/deploy workflow.
   - Remote branches `main` and `gh-pages` (both pushed to origin).
 - Tests:
-  - `tests/regression.js` — zero-dependency headless regression checks (24 checks, incl. i18n).
+  - `tests/regression.js` — zero-dependency headless regression checks (32 checks, incl. i18n/sport/Today).
   - `tests/fixtures/sample_activities.csv` — synthetic non-sensitive fixture.
 - Documentation:
   - `README.md` — formats, metrics formulas, extension points, security.
@@ -144,7 +176,7 @@ node -e "const A=require('./script.js'); console.log(Object.keys(A).join(','))"
 ```
 
 Open `index.html` (analysis interface) and `index.html?view=plan` (plan-only interface).
-There is no test/build command.
+There is no build command; the regression command above requires only Node built-ins.
 
 ## Warnings
 

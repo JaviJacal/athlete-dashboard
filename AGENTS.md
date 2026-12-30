@@ -88,7 +88,7 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
 - **Stay client-side.** No backend, no telemetry, no uploading user files. The only external
   resource is Chart.js from jsDelivr (`index.html`); keep it that way unless offline support
   is explicitly requested.
-- **Keep the analysis core DOM-free.** `I18N`, `CONFIG`, `U`, `CSV`, `Garmin`, `Plan`,
+- **Keep the analysis core DOM-free.** `I18N`, `CONFIG`, `U`, `CSV`, `Garmin`, `Sports`, `Plan`,
   `Metrics`, `LoadModel`, `Readiness`, `Score`, `Compare`, `Insights`, `Engine` must run in
   Node without `document`/`window`. Export new core modules through the existing `API` /
   `global.AthleteAnalyzer` / `module.exports` block at the bottom of `script.js`.
@@ -105,7 +105,12 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
   use `I18N.t`, `I18N.plural` and `{placeholder}` templates rather than concatenating
   translated fragments. Keep internal matching keys (metric ids, phase/workout types, tags)
   in English in data and translate only display text through overlays. Persist only the
-  locale choice (`localStorage` key `apa.locale`); never store uploaded user files.
+  locale/sport preference ids (`localStorage` keys `apa.locale`, `apa.sport`,
+  `apa.planSport`); never store uploaded user files.
+- **Centralize sport relevance.** Use `Sports` profiles/field rules for metrics, charts,
+  athlete data and plan content; do not scatter view-specific sport checks. New plans
+  declare top-level `sport` and scope thresholds under relevant `athlete.sport_data`
+  disciplines. Legacy plans remain supported (see README §9).
 - **Charts need help guides.** Every new chart canvas needs a matching `charts["<canvas id>"]`
   entry in `metrics_reference.js` so the automatic help icon / "What am I looking at?" works.
 - **New metrics need entries.** Add metric definitions to `metrics` in

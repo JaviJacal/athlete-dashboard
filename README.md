@@ -73,7 +73,7 @@ This is the standard *Activities* export from Garmin Connect. One row is one act
 
 \* The standard *Activities* CSV doesn't contain these columns. If they're present (for example from a custom or third-party export), the Garmin values are used. Otherwise the app estimates them (see §3). Columns it doesn't recognise are listed under **Insights → Data notes** and kept in `activity.raw`.
 
-**Sport classification** is based on the activity type (and the title as a fallback): `swim`, `bike`, `run`, `strength`, `hike`, or `other`. Indoor rides (`sala`, `indoor`, `virtual`, `trainer`…) have no distance in the export. Their distance is estimated as duration × the athlete's outdoor speed × 0.95. You can override this with `athlete.indoor_bike_speed_kmh`.
+**Sport classification** is based on the activity type (and the title as a fallback): `swim`, `bike`, `run`, `strength`, `hike`, or `other`. Hyrox/station activities map to strength. Indoor rides (`sala`, `indoor`, `virtual`, `trainer`…) have no distance in the export. Their distance is estimated as duration × the athlete's outdoor speed × 0.95. You can override this with `athlete.sport_data.cycling.indoor_bike_speed_kmh` (the legacy flat field still works).
 
 ---
 
@@ -83,13 +83,17 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
 
 ```jsonc
 {
+  "sport": "triathlon",
   "athlete": {
     "name": "Demo Athlete", "age": 35, "gender": "Female",
     "max_hr": 185, "resting_hr": 58,
-    "lthr": { "run": 166, "bike": 158, "swim": 154, "default": 164 },  // or a single number
+    "lthr": { "default": 164 },                    // optional shared calculation fallback
     "hr_zones": [ { "zone": 1, "min": 93, "max": 110 }, … 5 zones ],  // or [[lo,hi],…]
-    "threshold_pace": "5:35",
-    "indoor_bike_speed_kmh": 30
+    "sport_data": {
+      "running": { "lthr": 166, "threshold_pace": "5:35" },
+      "cycling": { "lthr": 158, "indoor_bike_speed_kmh": 30 },
+      "swimming": { "lthr": 154 }
+    }
   },
   "season_plan": {
     "start_date": "2026-10-12", "race_date": "2027-02-21", "event": "IRONMAN 70.3",
@@ -112,7 +116,6 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
     { "date": "2026-10-16", "sport": "run", "workout_type": "Steady", "title": "Steady aerobic run 7 km",
       "duration_min": 43, "distance_km": 7,
       "pace_range": ["5:55","6:20"],               // run: min/km, swim: min/100 m
-      "speed_range_kmh": [24, 28],                 // bike
       "hr_zone": "Z2",                             // or "hr_range": [150, 175]
       "time_in_zones": { "z1": 15, "z2": 70, "z3": 15, "z4": 0, "z5": 0 },
       "elevation_gain_m": 35, "training_load": 42, "cadence_range": [170, 180],
@@ -128,6 +131,9 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
   }
 }
 ```
+
+Cycling workouts may supply `speed_range_kmh` instead of `pace_range`. Sport-specific
+fields are filtered by the shared configuration described in [§9](#9-sport-aware-views).
 
 **Resolution rules**
 
@@ -145,7 +151,7 @@ JSON was chosen because it's hierarchical, easy to validate, easy to diff in Git
 |---|---|
 | Max HR | `athlete.max_hr` → max(highest recorded, Tanaka 208 − 0.7·age) |
 | Resting HR | `athlete.resting_hr` → 50 |
-| LTHR per sport | `athlete.lthr` → rest + 0.85·(max − rest), with offsets bike −6, swim −10 |
+| LTHR per sport | `athlete.sport_data.<discipline>.lthr` → legacy `athlete.lthr` → rest + 0.85·(max − rest), with offsets bike −6, swim −10 for unsupplied discipline values |
 | HR zones | `athlete.hr_zones` → Garmin default 50/60/70/80/90 % of max HR |
 
 ### Per activity (`Metrics.enrich`)
@@ -270,7 +276,7 @@ The radar chart combines Fitness, Freshness (100 − fatigue), Recovery, Efficie
 
 ## 6. Athlete Knowledge Center
 
-The dashboard explains itself. All of the content lives in `metrics_reference.js`: 102 entries (44 metrics, 24 concepts, 9 dashboard scores, 5 race objectives and 20 workout types) plus 39 chart guides. That file is plain JSON assigned to `window.METRICS_REFERENCE`, so it loads from `file://` without `fetch()`.
+The dashboard explains itself. All of the content lives in `metrics_reference.js`: 104 entries (46 metrics, 24 concepts, 9 dashboard scores, 5 race objectives and 20 workout types) plus 39 chart guides. That file is plain JSON assigned to `window.METRICS_REFERENCE`, so it loads from `file://` without `fetch()`. Entries and chart guides are filtered for the selected sport.
 
 * **ⓘ icons + tooltips:** KPI cards, gauges, table headers, economy cards and recovery cards each have an icon. Hovering shows a short definition, the athlete's own value with a grade (poor / average / good / excellent), and a *Learn more* link.
 * **Chart help:** the help icon and the *What am I looking at?* link are added automatically to every card that contains a chart. They open a modal covering what the chart represents, how to read it, warning signs, positive indicators and recommended actions.
@@ -287,7 +293,7 @@ The dashboard explains itself. All of the content lives in `metrics_reference.js
   "tags": ["garmin", "triathlon"],   // drive the Garmin / Triathlon terminology views
   "aliases": ["my metric", "mm"],    // extra words that become smart links
   "definition": "…simple first…", "advanced": "…for experienced athletes…", "example": "…",
-  "why_it_matters": "…", "triathlon_relevance": "…", "coach_use": "…",
+  "why_it_matters": "…", "coach_use": "…",
   "how_it_is_calculated": "…", "recommended_range": "…",
   "interpretation": { "poor": "…", "average": "…", "good": "…", "excellent": "…" },
   "assessment": { "better": "higher", "bands": [40, 60, 80] },  // optional auto-grading of the athlete's value
@@ -304,6 +310,8 @@ The dashboard explains itself. All of the content lives in `metrics_reference.js
 | `range` | `ranges.excellent`, `ranges.good`, `ranges.average` | Graded by which range the value falls in |
 
 To add a chart guide, add a `charts["<canvas id>"]` entry with `title`, `represents`, `interpret`, `warning_signs`, `positive_indicators`, `actions` and `related`. To show the athlete's own value for a new metric, add one line to `UI.helpValues` in `script.js`.
+Register sport-specific metric/chart ids in `Sports.rules` too; unlisted ids are treated
+as common. General IF/TSS/hrTSS entries share a neutral training category.
 
 ## 7. Training Plan view (virtual coach)
 
@@ -335,7 +343,7 @@ Scheduling rules:
 
 The tab contains:
 * Athlete profile, goal race and a countdown.
-* "Your coach's answers" to seven key questions.
+* "Your coach's answers" to relevant coaching questions.
 * Summary cards.
 * A clickable phase timeline with phase details.
 * A season chart.
@@ -348,7 +356,7 @@ The tab contains:
 | Plan content | Where its explanations come from |
 |---|---|
 | Phases (matched by name, e.g. "Base 2" → base) | `phases` and `phase_keywords` in `metrics_reference.js` |
-| Workouts (`sport` + `workout_type`) | `workout_types`, falling back to `sport_defaults`. Workout entries carry the *why*, the race-day link, execution notes and `contributes_to` objectives |
+| Workouts (`sport` + `workout_type`) | `workout_types`, falling back to `sport_defaults`. Workout entries carry the *why*, execution notes and `contributes_to` objectives |
 | Race objectives | `objectives` |
 | Training models and the pyramid | `training_models` |
 
@@ -371,7 +379,89 @@ Weeks without detailed workouts show representative sessions (long ride, long ru
 * **Intentionally untranslated terms:** brand/proper names (`Garmin`, `IRONMAN 70.3`, `Demo Athlete`), standard technical acronyms and terms without a universally used Spanish equivalent (`VO2max`, `FTP`, `CSS`, `CTL`, `ATL`, `TSB`, `ACWR`, `TSS`, `hrTSS`, `IF`, `NP`, `LTHR`, `GCT`, `SWOLF`, `DPS`, `HRV`/`VFC` where context permits, `brick`, `tempo`, `sweet spot`, `indoor`, `core`, `5K`/`10K`, `Half Ironman`), and file/format labels (`CSV`, `JSON`, `training_plan.json`). Phase names `Base 1` / `Base 2` keep the standard `Base` term; `Build 1` → `Construcción 1`, `Peak` → `Pico`, `Taper` → `Descarga`/`Afinamiento` depending on context.
 * Add new UI text to both `en` and `es` in `locales.js`; add new educational content to both `metrics_reference.js` and `metrics_reference_es.js`; add any new plan string to `plan_i18n_es.js`. `node tests/regression.js` checks key parity, placeholder parity, overlay completeness and localized engine output.
 
+## 9. Sport-aware views
+
+The top-bar **Sport** selector filters the plan, Today card, analytics, history, charts,
+targets, athlete fields and Knowledge Center without reloading. `Sports` in `script.js`
+is the single relevance configuration; internal activity ids remain `run`, `bike`, `swim`,
+`strength`, `hike` and `other`.
+
+All profiles retain applicable common duration, HR/zones, load, recovery and readiness
+information. Sport-specific cards are omitted rather than replaced with zero values;
+measured cycling/swimming KPI cards require actual data.
+
+| Plan/selector id | Included activities and specific metrics/content | Additional athlete fields in `sport_data` |
+|---|---|---|
+| `running` | Run: distance, pace, elevation, cadence, running dynamics/economy, VO2max and performance condition | `running`: `lthr`, `threshold_pace` |
+| `cycling` | Bike: distance, speed, elevation, cadence, power/NP, FTP and power-zone guidance | `cycling`: `lthr`, `ftp`, `indoor_bike_speed_kmh` |
+| `swimming` | Swim: distance, pace per 100 m, CSS, SWOLF, stroke rate/length and efficiency guidance | `swimming`: `lthr`, `css` |
+| `triathlon` | Running + cycling + swimming + strength; brick/transition/race content | Union of the running/cycling/swimming fields |
+| `hyrox` | Running + strength; running metrics and station prescriptions | Running fields only |
+| `strength` | Strength sessions and sets/reps/weight/station prescriptions | No additional threshold fields |
+| `hiking` | Hiking duration, distance/pace in history, elevation, HR and endurance guidance | No additional threshold fields |
+| `other` | Other activities and common metrics; explicit message that no sport-specific metrics are defined | No additional threshold fields |
+
+Max/resting HR and HR zones remain common athlete fields. Each discipline's optional
+`lthr` uses bpm, `threshold_pace` uses min/km, `ftp` uses watts, and `css` uses min/100 m.
+These are supplied thresholds, not invented performance measurements.
+
+### Schema and migration
+
+New plans should declare a top-level `sport` using the ids above and include only the
+relevant `athlete.sport_data` sections. For example, migrate this legacy subset:
+
+```json
+{"athlete":{"lthr":{"run":166},"threshold_pace":"5:35"}}
+```
+
+to a declared running plan:
+
+```json
+{"sport":"running","athlete":{"sport_data":{"running":{"lthr":166,"threshold_pace":"5:35"}}}}
+```
+
+A cycling plan instead uses, for example,
+`"sport_data":{"cycling":{"lthr":158,"ftp":220}}`; neither a running nor cycling plan
+should contain swimming CSS. The shipped `training_plan.json` is the only demo plan:
+it declares `triathlon`, scopes all discipline thresholds/speed accordingly, and retains
+its genuinely used cycling/swimming target series. Its existing `athlete.sport` alias
+is retained for compatibility, and `athlete.lthr.default` preserves the old common
+calculation fallback. Synthetic running/cycling/Hyrox examples are covered in the tests.
+
+Legacy flat threshold fields and `athlete.sport` remain readable. Top-level `sport`
+takes precedence; missing/unknown values fall back to **triathlon** with a localized
+console warning. Irrelevant known athlete fields/targets are ignored, never used in
+the view, and reported by a localized notice/warning; raw uploaded JSON is not modified.
+Missing fields are still optional.
+
+### Selection and filtering rules
+
+* A manually uploaded plan starts in its declared sport. An automatically loaded plan
+  uses a saved override only when the saved plan sport matches its declared sport.
+  Without a plan, the saved sport is used; otherwise the default is triathlon.
+* `apa.sport` stores the chosen view and `apa.planSport` its associated declared plan
+  sport in `localStorage`. These are non-sensitive ids only, alongside `apa.locale`.
+  Switching keeps language and valid week/phase/tab/search/window selections; invalid
+  sport-specific choices return to an available view. Uploaded files are never stored.
+* Switching narrows/changes the view; it does not convert or rewrite the plan. It filters
+  CSV activities **before** computing totals, load, scores and insights. If none match,
+  a friendly localized message replaces analytics; plan and Today remain available.
+* Narrowing multisport weeks recomputes hours/load/session counts from compatible detailed
+  workouts when those values exist. Unknown aggregate-only sport splits are unavailable,
+  rather than showing the original multisport totals. Authored objectives/event names
+  remain intact; canned triathlon phase advice is replaced with neutral advice elsewhere.
+* Today keeps the local-date rules in [§7](#7-training-plan-view-virtual-coach). It shows
+  every compatible session or the existing explicit-rest/missing/undated state.
+* Hyrox/strength workouts may include `station`, `sets`, `reps`, `weight_kg`, `distance_m`.
+  Supported localized station ids: `ski_erg`, `sled_push`, `sled_pull`,
+  `burpee_broad_jump`, `rowing`, `farmers_carry`, `sandbag_lunges`, `wall_balls`.
+  These display prescriptions only: no station-specific analytics or benchmarks are
+  fabricated. A station-only entry gets its localized station name automatically.
+* Custom titles/notes still use the existing exact-string Spanish overlay fallback.
+  Add new authored English text to `plan_i18n_es.js` when a Spanish version is required.
+
 ## Security & privacy
 * Files are read with the `File` API and never leave the browser.
+* Only locale/sport preference ids are persisted; uploaded CSV/JSON contents are not.
 * All CSV and JSON text is HTML-escaped before it's inserted into the DOM. Files larger than 25 MB are rejected.
 * The only external resource is Chart.js from the jsDelivr CDN. For fully offline use, download `chart.umd.min.js` next to `index.html` and update the `<script src>`.

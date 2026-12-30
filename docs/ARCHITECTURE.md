@@ -18,7 +18,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 
 | File | Responsibility |
 |---|---|
-| `index.html` | Markup for top bar (incl. language selector), upload panel, tabs, chart canvases, modals, guide and plan view. Loads Chart.js plus `metrics_reference.js`, `metrics_reference_es.js`, `locales.js`, `plan_i18n_es.js`, `script.js` (`defer`, in that order). |
+| `index.html` | Markup for top bar (language/sport selectors), upload panel, tabs, chart canvases, modals, guide and plan view. Loads Chart.js plus `metrics_reference.js`, `metrics_reference_es.js`, `locales.js`, `plan_i18n_es.js`, `script.js` (`defer`, in that order). |
 | `styles.css` | Dark responsive theme, component styles, language selector, `.plan-only` mode, print styles, responsive breakpoints at 1200/960/720 px. |
 | `script.js` | One IIFE containing the analysis core (incl. `I18N`), Help, PlanView and all UI logic. Exported as `window.AthleteAnalyzer` and `module.exports` (see §4). |
 | `locales.js` | Data-only translation catalogue (`window.APP_LOCALES`) with matching `en`/`es` keys, `{placeholder}` templates and plural bases (`<base>One`/`<base>Other`). |
@@ -41,6 +41,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `U` | Pure helpers: text normalization, number/date/pace parsing, locale-aware formatting, escape (`esc`), stats. |
 | `CSV` | RFC-4180 CSV parser, auto-detects `,` or `;`, handles quotes/BOM. |
 | `Garmin` | Maps multi-language CSV headers via `FIELD_ALIASES` to normalized activity objects; records unmapped columns. |
+| `Sports` | Shared profiles/relevance rules for activities, metrics, athlete fields, plan fields, charts, history and help; localized station prescriptions, legacy fallback warnings and non-mutating plan projection. |
 | `Plan` | Normalizes optional plan JSON: athlete profile, phases, weeks, workouts, targets, recovery targets, interpolation, defaults. `todaySchedule` selects all workouts by local calendar date and distinguishes explicit rest, missing sessions and unscheduled targets. |
 | `Metrics` | Per-activity derived metrics: IF, load, intensity, zone times, EF, performance condition, VO2max, recovery, pace variability. |
 | `LoadModel` | Daily load series, CTL/ATL/TSB, ACWR, monotony, strain, recovery remaining, training status (localized labels). |
@@ -73,15 +74,20 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
   without dated weeks; the season explorer still requires them. Weekly-only/undated
   sessions are never assigned to today by inference (see [README §7](../README.md#7-training-plan-view-virtual-coach)).
 - **Persistence boundary:** uploaded files live in memory only (`UI.state`) and are never
-  written to storage or sent over the network. The only persisted value is the selected UI
-  locale in `localStorage` (`apa.locale`).
+  written to storage or sent over the network. Only selected UI locale/sport preference
+  ids are persisted in `localStorage` (`apa.locale`, `apa.sport`,
+  `apa.planSport`). No athlete/file data is persisted.
+- **Sport boundary:** `Engine` filters compatible activities before analysis; `Plan.normalize`
+  resolves declared sport and scoped thresholds, then `Sports.projectPlan` filters relevant
+  fields/workouts. Charts, Help, PlanView and declarative UI visibility consult the same
+  rules. Unavailable aggregate splits are not presented as sport-specific totals.
 
 ## 4. Data flow
 
 ```
 User upload / auto-load (HTTP)
-  CSV text ──► CSV.parse ──► Garmin.parse/normalize ──► activities[]
-  Plan JSON ─► Plan.normalize ──► normalized plan ──► Plan.resolveProfile(plan, acts)
+  CSV text ──► CSV.parse ──► Garmin.parse/normalize ──► Sports activity filter
+  Plan JSON ─► Plan.normalize ──► Sports.projectPlan ──► Plan.resolveProfile(plan, acts)
 
 Engine.analyze(csvText, planJson, opts)
   ├─ Metrics.enrich(acts, profile)          → derived per-activity metrics
@@ -105,6 +111,11 @@ Language switch (UI.setLocale)
   ├─ Help.loadRef() (merge ES overlay) + refresh open modal / guide
   ├─ re-run Engine.analyze(csvText, planJson) when an analysis is loaded
   └─ re-render preserving plan/week/phase, active tab, inputs and scroll
+
+Sport switch (UI.setSport)
+  ├─ update Sports.active + persist preference ids
+  ├─ project raw plan into selected profile + filter help/chart/UI relevance
+  └─ reanalyze loaded CSV + rerender Today/plan, preserving compatible UI state
 ```
 
 Reference date rule (`Engine.referenceDate`): if `now` is within 14 days after the last
@@ -151,6 +162,12 @@ local assets, so it can be hosted at a domain root or subpath without a build st
     display overlays (`metrics_reference_es.js`, `plan_i18n_es.js`) merged by id/key. This
     preserves English behavior and avoids duplicating logic or translating internal keys
     used for matching/filtering.
+11. **Shared sport configuration** — full profile ids live in `Sports.profiles`; activity
+    ids remain backward compatible. Top-level plan `sport` wins over legacy
+    `athlete.sport`; absent/unknown values warn and default to triathlon. Scoped athlete
+    thresholds live under `athlete.sport_data`; irrelevant data is ignored and noted.
+    See [README §9](../README.md#9-sport-aware-views) for selection/persistence precedence
+    and the supported-sport table.
 
 ## 7. Invariants
 
@@ -160,6 +177,8 @@ local assets, so it can be hosted at a domain root or subpath without a build st
 - All CSV/JSON-derived text inserted into the DOM is escaped with `U.esc` (also help/modal
   content) to prevent HTML injection.
 - Uploaded files > 25 MB are rejected (`UI.readText`).
+- Sport switches never mutate/persist uploaded data or include incompatible activities
+  in analytics; new sport-specific metric/chart ids must be registered in `Sports.rules`.
 - No network transmission of user files; only external request is the Chart.js CDN script.
 - Garmin-provided values override estimates for load, zones, VO2max, recovery, and
   performance condition.

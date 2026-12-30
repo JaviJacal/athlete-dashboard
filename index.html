@@ -23,6 +23,10 @@
       </div>
     </div>
     <div class="top-actions">
+      <label class="select-wrap lang-wrap" for="sportSelect">
+        <span data-i18n="sport.select">Sport</span>
+        <select id="sportSelect" data-i18n-aria-label="sport.select" aria-label="Sport"></select>
+      </label>
       <label class="select-wrap lang-wrap" for="langSelect">
         <span data-i18n="nav.language">Language</span>
         <select id="langSelect" data-i18n-aria-label="nav.language" aria-label="Language">
@@ -49,6 +53,7 @@
     </div>
   </header>
 
+  <section id="sportContext" class="sport-context" aria-live="polite"></section>
   <section id="todayTraining" class="card today-training" aria-labelledby="todayTrainingTitle" hidden></section>
 
   <!-- Upload -->
@@ -83,7 +88,7 @@
     <button class="tab" data-tab="plan" data-i18n="tab.plan">Plan vs Actual</button>
     <button class="tab" data-tab="load" data-i18n="tab.load">Training Load</button>
     <button class="tab" data-tab="heart" data-i18n="tab.heart">Heart Rate</button>
-    <button class="tab" data-tab="running" data-i18n="tab.running">Running</button>
+    <button class="tab" data-tab="running" data-sport-metric="running_economy" data-i18n="tab.running">Running</button>
     <button class="tab" data-tab="recovery" data-i18n="tab.recovery">Recovery</button>
     <button class="tab" data-tab="insights" data-i18n="tab.insights">Insights</button>
     <button class="tab" data-tab="history" data-i18n="tab.history">History</button>
@@ -91,6 +96,7 @@
   </nav>
 
   <main id="dashboard" hidden>
+    <p id="sportEmpty" class="card" data-i18n="sport.noActivities" hidden>No activities for this sport in the loaded CSV. Your plan and Today view are still available.</p>
     <section id="kpiGrid" class="kpi-grid" aria-label="Key performance indicators" data-i18n-aria-label="overview.kpiAria"></section>
 
     <!-- OVERVIEW -->
@@ -163,7 +169,7 @@
           <h3><span data-i18n="plan.weeklyCompliance">Weekly compliance</span> <small class="muted" data-i18n="plan.actualSlashPlanned">(actual / planned)</small></h3>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th data-i18n="plan.colWeek">Week</th><th data-help-icon="base_phase" data-i18n="plan.colPhase">Phase</th><th data-i18n="plan.colStart">Start</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colHours">Hours</th><th data-help-icon="swim_efficiency" data-i18n="plan.colSwimKm">Swim km</th><th data-help-icon="long_session" data-i18n="plan.colBikeKm">Bike km</th><th data-help-icon="long_session" data-i18n="plan.colRunKm">Run km</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="intensity_distribution" data-i18n="plan.colZ12">Z1–Z2 %</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
+              <thead><tr><th data-i18n="plan.colWeek">Week</th><th data-help-icon="base_phase" data-i18n="plan.colPhase">Phase</th><th data-i18n="plan.colStart">Start</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colHours">Hours</th><th data-sport-week="swimKm" data-help-icon="swim_efficiency" data-i18n="plan.colSwimKm">Swim km</th><th data-sport-week="bikeKm" data-help-icon="long_session" data-i18n="plan.colBikeKm">Bike km</th><th data-sport-week="runKm" data-help-icon="long_session" data-i18n="plan.colRunKm">Run km</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="intensity_distribution" data-i18n="plan.colZ12">Z1–Z2 %</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
               <tbody id="weekTable"></tbody>
             </table>
           </div>
@@ -187,6 +193,7 @@
                 <option value="duration" data-i18n="plan.metricDuration">Duration</option>
                 <option value="distance" data-i18n="plan.metricDistance">Distance</option>
                 <option value="pace" data-i18n="plan.metricPace">Pace</option>
+                <option value="speed" data-i18n="sport.speedMetric">Speed</option>
                 <option value="hr" data-i18n="plan.metricHr">Heart rate</option>
                 <option value="load" data-i18n="plan.metricLoad">Training load</option>
                 <option value="cadence" data-i18n="plan.metricCadence">Cadence</option>
@@ -198,7 +205,7 @@
           <div class="chart-box tall"><canvas id="ch-workoutCmp"></canvas></div>
           <div class="table-wrap">
             <table class="table">
-              <thead><tr><th data-i18n="plan.colDate">Date</th><th data-i18n="plan.colSport">Sport</th><th data-help-icon="key_session" data-i18n="plan.colWorkout">Workout</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colMin">Min</th><th data-i18n="plan.colKm">Km</th><th data-help-icon="pace" data-i18n="plan.colPaceSpeed">Pace/Speed</th><th data-help-icon="hr_zones" data-i18n="plan.colHr">HR</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
+              <thead><tr><th data-i18n="plan.colDate">Date</th><th data-i18n="plan.colSport">Sport</th><th data-help-icon="key_session" data-i18n="plan.colWorkout">Workout</th><th data-help-icon="compliance_score" data-i18n="plan.colStatus">Status</th><th data-help-icon="training_volume" data-i18n="plan.colMin">Min</th><th data-sport-workout-metric="distance" data-i18n="plan.colKm">Km</th><th data-sport-workout-metric="paceSpeed" data-help-icon="pace" data-i18n="plan.colPaceSpeed">Pace/Speed</th><th data-help-icon="hr_zones" data-i18n="plan.colHr">HR</th><th data-help-icon="training_load" data-i18n="plan.colLoad">Load</th><th data-help-icon="compliance_score" data-i18n="plan.colScore">Score</th></tr></thead>
               <tbody id="workoutTable"></tbody>
             </table>
           </div>
@@ -232,7 +239,7 @@
     </section>
 
     <!-- RUNNING -->
-    <section class="tab-panel" data-tab="running">
+    <section class="tab-panel" data-tab="running" data-sport-metric="running_economy">
       <div class="card"><h3 data-i18n="running.paceEvolution">Pace evolution</h3><div class="chart-box tall"><canvas id="ch-pace"></canvas></div></div>
       <div class="grid grid-2">
         <div class="card"><h3 data-i18n="running.performanceCondition">Performance condition</h3><div class="chart-box"><canvas id="ch-pc"></canvas></div></div>
@@ -337,7 +344,7 @@
           <h3 data-i18n="planView.dailyWorkouts">🗒 Daily workouts</h3>
           <div id="pvDays"></div>
         </div>
-        <div class="card">
+        <div class="card" data-sport-content="enduranceModel">
           <h3 data-i18n="planView.pyramidTitle">📖 What is pyramidal training?</h3>
           <div class="grid grid-2">
             <div id="pvPyramidText" class="pyr-text"></div>
@@ -367,7 +374,7 @@
           <button type="button" data-view="training" data-i18n="guide.viewTraining">Training glossary</button>
           <button type="button" data-view="acronyms" data-i18n="guide.viewAcronyms">Acronym dictionary</button>
           <button type="button" data-view="garmin" data-i18n="guide.viewGarmin">Garmin terminology</button>
-          <button type="button" data-view="triathlon" data-i18n="guide.viewTriathlon">Triathlon terminology</button>
+          <button type="button" data-view="triathlon" data-sport-metric="half_ironman" data-i18n="guide.viewTriathlon">Triathlon terminology</button>
           <button type="button" data-view="charts" data-i18n="guide.viewCharts">Chart guide</button>
         </div>
         <div id="guideCats" class="chips"></div>
