@@ -11,6 +11,7 @@
   <script src="metrics_reference_es.js" defer></script>
   <script src="locales.js" defer></script>
   <script src="plan_i18n_es.js" defer></script>
+  <script src="assets/fit/manifest.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -55,6 +56,17 @@
 
   <section id="sportContext" class="sport-context" aria-live="polite"></section>
   <section id="todayTraining" class="card today-training" aria-labelledby="todayTrainingTitle" hidden></section>
+  <aside id="garminHelp" class="card garmin-help" hidden>
+    <details>
+      <summary data-i18n="garmin.helpTitle">How to load it on your Garmin watch</summary>
+      <ol>
+        <li data-i18n="garmin.usb1">Download the FIT file, then connect your watch to your computer by USB.</li>
+        <li data-i18n="garmin.usb2">Copy the file to GARMIN/NEWFILES/ (or Workouts/ if your model requires it).</li>
+        <li data-i18n="garmin.usb3">Safely eject the watch. Find the session under Training → Workouts.</li>
+      </ol>
+      <p class="muted small" data-i18n="garmin.compatibility">Workout and USB support vary by watch model and sport. This downloads a file; it does not sync with Garmin Connect.</p>
+    </details>
+  </aside>
 
   <!-- Upload -->
   <section id="uploadPanel" class="upload-panel">

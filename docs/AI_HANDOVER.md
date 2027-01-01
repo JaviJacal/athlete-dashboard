@@ -72,6 +72,17 @@ Pair it with [AGENTS.md](../AGENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md) and
 - **Deployment is blocked:** GitHub Pages is not enabled on the private repo and no valid
   hosting API token/CLI login is available in the environment. No live URL yet.
 
+## Latest session: Garmin FIT export
+
+- Details: [README §10](../README.md#10-garmin-fit-workout-export) and
+  [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md).
+- User decisions: use explicit `workout_steps` when present, otherwise one summary step (no
+  invented intervals); generate EN and ES variants, download follows the active language.
+- Commands: `npm ci`, `npm run export:fit`, `npm test`. Re-export after editing the plan or
+  translations, and commit `assets/fit/`.
+- Not verified: physical watch import, third-party FIT viewer, Pages run, physical phones,
+  non-Chromium browsers.
+
 ## Decisions made
 
 - Kept documentation to four files: root `AGENTS.md` plus `docs/ARCHITECTURE.md`,

@@ -1,0 +1,15 @@
+{
+  "name": "athlete-performance-analyzer",
+  "private": true,
+  "scripts": {
+    "export:fit": "node tools/export-fit.mjs",
+    "test:fit": "node tests/fit-export.mjs",
+    "test": "node tests/regression.js && node tests/fit-export.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@garmin/fitsdk": "21.225.0"
+  }
+}

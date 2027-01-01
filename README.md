@@ -14,6 +14,9 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 | `training_plan.json` | Fictional demo plan for a fictional IRONMAN 70.3 athlete ("Demo Athlete") |
 | `favicon.svg` | Site icon |
 | `tests/regression.js` | Zero-dependency headless regression checks for the analysis core |
+| `tools/export-fit.mjs` | Build-time [Garmin FIT export](#10-garmin-fit-workout-export) |
+| `assets/fit/` | Generated workouts and manifests (do not edit) |
+| `tests/fit-export.mjs` | FIT export and download tests (needs `npm ci`) |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture used by the regression checks |
 
 ## Quick start
@@ -26,8 +29,9 @@ A browser-based dashboard for coaches. It compares a **Garmin Connect CSV export
 The tabs are Overview · Training Plan · Readiness · Plan vs Actual · Training Load · Heart Rate · Running · Recovery · Insights · History · Athlete Guide (9 analysis tabs plus Training Plan and Athlete Guide).
 
 ### Static hosting
-The repository root is deployment-ready for any static host (no build step). All asset paths are
-relative, so the site works at a domain root or a subpath. Served over `http(s)`:
+The repository root is deployment-ready for any static host: the generated FIT files are
+committed, so hosting needs no build (re-export after plan changes, see [§10](#10-garmin-fit-workout-export)).
+All asset paths are relative, so the site works at a domain root or a subpath. Served over `http(s)`:
 
 * The root URL (`index.html`) automatically loads `training_plan.json` and opens the
   **Training Plan** view.
@@ -37,7 +41,8 @@ relative, so the site works at a domain root or a subpath. Served over `http(s)`
 
 GitHub Pages deployment is prepared in `.github/workflows/pages.yml`; enable it once under
 repository **Settings → Pages → Source: GitHub Actions**. Alternatively, publish from the
-`gh-pages` branch root. No build step or environment variables are required.
+`gh-pages` branch root. The Pages workflow runs the export and tests before publishing; no
+environment variables are required.
 
 ---
 
@@ -498,6 +503,97 @@ Missing fields are still optional.
   fabricated. A station-only entry gets its localized station name automatically.
 * Custom titles/notes still use the existing exact-string Spanish overlay fallback.
   Add new authored English text to `plan_i18n_es.js` when a Spanish version is required.
+
+## 10. Garmin FIT workout export
+
+Each scheduled session can be downloaded as a `.FIT` workout in the active language, from the
+Today card, weekly session cards and workout help. Files are generated **at build time**; the
+browser only downloads them.
+
+### Running the export
+
+Requires Node.js 22+ (CI uses 24).
+
+```powershell
+npm ci
+npm run export:fit   # writes assets/fit/*.fit, manifest.json and manifest.js
+npm test             # regression + FIT tests
+```
+
+Commit the regenerated `assets/fit/` files. Re-run the export after editing
+`training_plan.json`, `plan_i18n_es.js` or `locales.js`: the manifest stores a hash of all
+three, and the tests fail if the shipped files are stale. A different or edited plan loaded in
+the browser shows "download unavailable". Custom input/output:
+`node tools/export-fit.mjs <plan.json> <output-dir>` (the site only reads `assets/fit/`).
+
+The only dependency is the official [`@garmin/fitsdk`](https://www.npmjs.com/package/@garmin/fitsdk)
+(pinned, build-only): it is maintained by Garmin, is pure JavaScript and includes a decoder,
+used to validate every generated file.
+
+### Mapping
+
+| Plan | FIT |
+|---|---|
+| session `date` | `file_id.time_created` (keeps output deterministic; it does **not** schedule the workout) |
+| `title` / `workout_type` | `workout.wkt_name` (32 UTF-8 bytes max) |
+| `sport` | run → running, bike → cycling, swim → swimming, strength → training/strength, hike → hiking, other → generic |
+| `notes`, all targets, `distance_km` | `workout.wkt_description` (254 bytes max) |
+| `duration_min`, else `distance_km` | one step with a time or distance duration |
+| `how_to_execute`, `notes` | step `notes` (254 bytes max) |
+| `intensity`, else `workout_type` | step `intensity` (Warmup/Recovery/Rest/Cooldown, otherwise active) |
+
+A session has **one** primary target, the first usable of: `power_range_watts`,
+`power_range_pct_ftp`, `pace_range`, `speed_range_kmh`, `hr_range`, `hr_zone`,
+`cadence_range`. HR zones use measured `athlete.hr_zones` when available, otherwise the watch's
+zones. Relative targets need a measured `athlete.sport_data` threshold (`ftp`, `lthr`, `css`,
+`threshold_pace`); without it the target is omitted and reported. `target_metrics` goals are
+never used as thresholds.
+
+### Optional explicit steps
+
+Without `workout_steps`, a session exports as a single summary step: intervals described in
+prose are **not** turned into timed watch prompts. Add steps to get them:
+
+```json
+{
+  "id": "bike-intervals", "date": "2026-11-03", "sport": "bike", "title": "3 x 10 min",
+  "workout_steps": [
+    { "name": "Warm up", "duration": { "type": "time", "value": 600 }, "intensity": "warmup" },
+    { "duration": { "type": "time", "value": 600 }, "repeat": 3,
+      "target": { "type": "percent_ftp", "range": [85, 95] } },
+    { "duration": { "type": "open" }, "intensity": "cooldown" }
+  ]
+}
+```
+
+* Duration: `time` (seconds), `distance` (metres), `reps`, `open`.
+* Target types: `open`, `hr_zone`, `heart_rate`, `power_watts`, `percent_ftp`, `percent_lthr`,
+  `percent_css_speed`, `percent_threshold_speed`, `pace`, `speed_kmh`, `speed` (m/s), `cadence`.
+* `repeat` expands one step consecutively (not a repeating block of several steps).
+* Optional per step: `name`, `intensity`, `how_to_execute`, `notes`; per swim session:
+  `pool_length_m`.
+* `id` must be unique; sessions without one get `pw<position>`.
+
+### Diagnostics and limits
+
+Malformed values, duplicate ids, invalid dates or failed validation stop the export with the
+session id and field. Sessions without steps/duration/distance, with unsupported targets or
+sport, undated sessions and rest days are listed under `skipped` in `manifest.json`; partial
+mappings are listed under `warnings`. Unscheduled `session_templates` are never exported.
+
+Not represented: calendar scheduling, training load, recovery hours, time-in-zone split,
+elevation gain, key-session flag, secondary targets on the watch, strength exercise/weight
+identifiers, and text beyond the byte limits. There is no Garmin Connect sync (that needs a
+backend and partner API access).
+
+### Loading a workout on the watch
+
+1. Download the file and connect the watch by USB.
+2. Copy it to `GARMIN/NEWFILES/` (or `Workouts/` if your model requires it).
+3. Safely eject the watch and look under **Training → Workouts**.
+
+Support for USB import and swim/strength workouts varies by model. The files are validated with
+the Garmin SDK decoder but have **not** been tested on a physical watch.
 
 ## Security & privacy
 * Files are read with the `File` API and never leave the browser.

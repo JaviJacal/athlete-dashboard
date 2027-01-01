@@ -555,6 +555,14 @@
       other: { activities: ['other'], disciplines: [] }
     },
     activityIds: { running: 'run', cycling: 'bike', swimming: 'swim', strength: 'strength', hiking: 'hike' },
+    fitSports: {
+      run: { sport: 'running', paceDistanceM: 1000 },
+      bike: { sport: 'cycling' },
+      swim: { sport: 'swimming', paceDistanceM: 100 },
+      strength: { sport: 'training', subSport: 'strengthTraining' },
+      hike: { sport: 'hiking', paceDistanceM: 1000 },
+      other: { sport: 'generic' }
+    },
     distanceActivities: ['run', 'bike', 'swim', 'hike'],
     commonMetrics: ['intensity_factor', 'tss', 'hrtss'],
     athleteFields: {
@@ -697,6 +705,8 @@
 
   const Plan = {
     instructionWarnings: new Set(),
+    sessionId(workout, index) { return String(workout.id || `pw${index + 1}`); },
+    fitSource(json) { return JSON.stringify([json, I18N.planOverlay(), I18N.data]); },
     executionSteps(value) {
       if (value == null) return [];
       if (!Array.isArray(value) || value.some(step => typeof step !== 'string' || !step.trim())) {
@@ -869,7 +879,7 @@
           U.warnOnce(this.instructionWarnings, 'plan', 'plan.executionMissing');
         }
         return {
-          id: w.id || `pw${i + 1}`,
+          id: this.sessionId(w, i),
           date,
           sport: Garmin.classifySport(w.sport || w.type || ''),
           type: w.workout_type || w.type || '',
@@ -2112,6 +2122,7 @@
           ${sec(I18N.t('help.example'), p(m.example))}
         </div>
         ${m.type === 'workout' ? sec(I18N.t('help.execution'), PlanView.helpExecution(m.id, this.current && this.current.workoutId)) : ''}
+        ${m.type === 'workout' && this.current && this.current.workoutId ? GarminDownloads.slot(this.current.workoutId) : ''}
         ${sec(I18N.t('help.contributesTo'), contrib ? `<div class="chips">${contrib}</div>` : '')}
         ${sec(I18N.t('help.principles'), list(m.principles))}
         ${sec(I18N.t('help.benefits'), list(m.benefits))}
@@ -2330,8 +2341,10 @@
       $('planViewEmpty').hidden = has;
       $('planView').hidden = !has;
       $('todayTraining').hidden = !has;
+      $('garminHelp').hidden = !has;
       if (!has) return;
       if (json !== this.json) { this.json = json; this.week = null; this.phase = null; }
+      GarminDownloads.check(json);
       this.plan = Plan.normalize(json, Sports.active);
       this.R = R || null;
       this.safe('renderToday');
@@ -2757,6 +2770,7 @@
           </div>
           ${objs.length ? `<div class="wo-goals"><span>${U.esc(I18N.t('planView.contributesTo'))}</span>${objs.map(o => `<a href="#" class="goal-chip term" data-help="${o.help}" style="--c:${o.color}">${o.icon} ${U.esc(o.label)}</a>`).join('')}</div>` : ''}
           ${e ? `<a href="#" class="learn-more" data-help="${e.id}">${U.esc(I18N.t('planView.learnMoreArrow'))}</a>` : ''}
+          ${GarminDownloads.slot(x.id, x.title)}
         </article>`;
     },
 
@@ -2874,6 +2888,83 @@
     }
   };
 
+  const GarminDownloads = {
+    manifest: global.GARMIN_FIT_MANIFEST,
+    json: null, ready: false, pending: false, failed: new Set(),
+    file(manifest, id, locale) {
+      if (manifest && manifest.version === 1 && Object.prototype.hasOwnProperty.call(manifest.sessions || {}, id)) {
+        const entry = manifest.sessions[id];
+        const file = entry && entry.files && entry.files[locale];
+        if (typeof file === 'string' && /^assets\/fit\/[a-zA-Z0-9_-]+-[a-f0-9]{16}-(en|es)\.fit$/.test(file) &&
+            file.endsWith(`-${locale}.fit`)) return file;
+      }
+      return null;
+    },
+    async check(json) {
+      if (json === this.json) return;
+      this.json = json; this.ready = false; this.pending = true;
+      try {
+        if (!this.manifest || this.manifest.version !== 1) throw new Error(I18N.t('garmin.unavailable'));
+        if (!global.crypto || !global.crypto.subtle) throw new Error('Local SHA-256 unavailable; use HTTPS or localhost');
+        const bytes = new TextEncoder().encode(Plan.fitSource(json));
+        const hash = Array.from(new Uint8Array(await global.crypto.subtle.digest('SHA-256', bytes)),
+          byte => byte.toString(16).padStart(2, '0')).join('');
+        if (json !== this.json) return;
+        this.ready = hash === this.manifest.sourceSha256;
+        if (!this.ready) console.warn('[FIT]', I18N.t('garmin.unavailable'));
+      } catch (error) {
+        if (json !== this.json) return;
+        console.warn('[FIT]', error);
+      }
+      if (json === this.json) { this.pending = false; this.refresh(); }
+    },
+    action(id, title) {
+      const file = this.ready && this.file(this.manifest, id, I18N.locale);
+      const entry = this.manifest && this.manifest.sessions && this.manifest.sessions[id];
+      if (file && !this.failed.has(file)) {
+        return `<a class="btn ghost" href="${U.esc(file)}" download="${U.esc(file.split('/').pop())}"
+          data-garmin-download="${U.esc(id)}" aria-label="${U.esc(I18N.t('garmin.downloadNamed', { name: I18N.planTitle(title || id) }))}">${U.esc(I18N.t('garmin.download'))}</a>
+          ${entry.summary ? `<small>${U.esc(I18N.t('garmin.summaryNote'))}</small>` : ''}`;
+      }
+      return `<small role="status">${U.esc(I18N.t(file && this.failed.has(file) ? 'garmin.failed' :
+        this.pending ? 'garmin.checking' : 'garmin.unavailable'))}</small>`;
+    },
+    slot(id, title) {
+      if (!id) return '';
+      return `<div class="garmin-download" data-garmin-session="${U.esc(id)}" data-session-title="${U.esc(title || id)}" aria-live="polite">${this.action(id, title)}</div>`;
+    },
+    refresh() {
+      document.querySelectorAll('[data-garmin-session]').forEach(slot => {
+        slot.innerHTML = this.action(slot.dataset.garminSession, slot.dataset.sessionTitle);
+      });
+    },
+    init() {
+      document.addEventListener('click', async event => {
+        const link = event.target.closest('[data-garmin-download]');
+        if (!link) return;
+        const file = this.ready && this.file(this.manifest, link.dataset.garminDownload, I18N.locale);
+        if (!file || this.failed.has(file)) { event.preventDefault(); return; }
+        if (global.location.protocol === 'file:') return;
+        event.preventDefault();
+        link.setAttribute('aria-busy', 'true');
+        try {
+          const response = await fetch(file, { redirect: 'error' });
+          if (!response.ok) throw new Error(`FIT HTTP ${response.status}: ${file}`);
+          const blob = await response.blob();
+          const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+          if (blob.size < 16 || String.fromCharCode(...header.slice(8, 12)) !== '.FIT') throw new Error(`Invalid FIT response: ${file}`);
+          const url = URL.createObjectURL(blob), download = document.createElement('a');
+          download.href = url; download.download = file.split('/').pop();
+          document.body.appendChild(download); download.click(); download.remove();
+          global.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (error) {
+          console.warn('[FIT]', error);
+          this.failed.add(file); this.refresh();
+        } finally { link.removeAttribute('aria-busy'); }
+      });
+    }
+  };
+
   const UI = {
     state: { csvText: null, planJson: null, csvLabel: null, planLabel: null, result: null, windowDays: 42, tab: 'overview', sort: { key: 'date', dir: -1 } },
     planOnly: false,
@@ -2893,6 +2984,7 @@
       Sports.active = Sports.resolve(this.sportChoice.sport || 'triathlon');
       this.applyStaticI18n();
       Help.init();
+      GarminDownloads.init();
       if (typeof global.Chart === 'undefined') this.error(I18N.t('error.chartjs'));
       else Charts.setup();
       this.setupDrop('dropCsv', 'fileCsv', f => this.loadCsv(f));
@@ -4074,7 +4166,7 @@
   /* =====================================================================
    * Exports / bootstrap
    * ===================================================================== */
-  const API = { CONFIG, U, CSV, Garmin, Plan, Sports, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, I18N, Help, PlanView };
+  const API = { CONFIG, U, CSV, Garmin, Plan, Sports, Metrics, LoadModel, Readiness, Compare, Insights, Engine, Score, I18N, Help, PlanView, GarminDownloads };
   global.AthleteAnalyzer = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof document !== 'undefined') {

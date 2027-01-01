@@ -32,6 +32,13 @@
 .top-actions a.btn { text-decoration: none; }
 .sport-context { margin: .6rem 1.5rem; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
 .sport-context p { margin: .2rem 0; }
+.garmin-help { margin: 1rem 1.5rem; }
+.garmin-help summary { cursor: pointer; font-weight: 600; }
+.garmin-help summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.garmin-help li { margin: .4rem 0; overflow-wrap: anywhere; }
+.garmin-download { display: grid; justify-items: start; gap: .45rem; margin-top: .8rem; }
+.garmin-download a { max-width: 100%; text-decoration: none; white-space: normal; }
+.garmin-download small { color: var(--muted); }
 #dashboard[data-no-sport-data="true"] > .tab-panel:not([data-tab="season"]):not([data-tab="guide"]),
 #dashboard[data-no-sport-data="true"] > #kpiGrid { display: none; }
 .grid:has(> [hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }

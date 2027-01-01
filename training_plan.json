@@ -511,6 +511,7 @@
   ],
   "planned_workouts": [
     {
+      "id": "pw1",
       "date": "2026-10-12",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -532,6 +533,7 @@
       ]
     },
     {
+      "id": "pw2",
       "date": "2026-10-12",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -557,6 +559,7 @@
       ]
     },
     {
+      "id": "pw3",
       "date": "2026-10-13",
       "sport": "run",
       "workout_type": "Tempo",
@@ -591,6 +594,7 @@
       ]
     },
     {
+      "id": "pw4",
       "date": "2026-10-13",
       "sport": "swim",
       "workout_type": "Technique",
@@ -617,6 +621,7 @@
       ]
     },
     {
+      "id": "pw5",
       "date": "2026-10-14",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -644,6 +649,7 @@
       ]
     },
     {
+      "id": "pw6",
       "date": "2026-10-15",
       "sport": "run",
       "workout_type": "Easy",
@@ -676,6 +682,7 @@
       ]
     },
     {
+      "id": "pw7",
       "date": "2026-10-15",
       "sport": "strength",
       "workout_type": "Strength",
@@ -688,6 +695,7 @@
       ]
     },
     {
+      "id": "pw8",
       "date": "2026-10-16",
       "sport": "run",
       "workout_type": "Steady",
@@ -718,6 +726,7 @@
       ]
     },
     {
+      "id": "pw9",
       "date": "2026-10-16",
       "sport": "swim",
       "workout_type": "CSS",
@@ -745,6 +754,7 @@
       ]
     },
     {
+      "id": "pw10",
       "date": "2026-10-17",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -772,6 +782,7 @@
       ]
     },
     {
+      "id": "pw11",
       "date": "2026-10-18",
       "sport": "run",
       "workout_type": "Long run",
@@ -805,6 +816,7 @@
       ]
     },
     {
+      "id": "pw12",
       "date": "2026-10-19",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -826,6 +838,7 @@
       ]
     },
     {
+      "id": "pw13",
       "date": "2026-10-19",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -851,6 +864,7 @@
       ]
     },
     {
+      "id": "pw14",
       "date": "2026-10-20",
       "sport": "run",
       "workout_type": "Intervals",
@@ -885,6 +899,7 @@
       ]
     },
     {
+      "id": "pw15",
       "date": "2026-10-20",
       "sport": "swim",
       "workout_type": "Technique",
@@ -911,6 +926,7 @@
       ]
     },
     {
+      "id": "pw16",
       "date": "2026-10-21",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -938,6 +954,7 @@
       ]
     },
     {
+      "id": "pw17",
       "date": "2026-10-22",
       "sport": "run",
       "workout_type": "Easy",
@@ -970,6 +987,7 @@
       ]
     },
     {
+      "id": "pw18",
       "date": "2026-10-22",
       "sport": "strength",
       "workout_type": "Strength",
@@ -982,6 +1000,7 @@
       ]
     },
     {
+      "id": "pw19",
       "date": "2026-10-23",
       "sport": "run",
       "workout_type": "Steady",
@@ -1012,6 +1031,7 @@
       ]
     },
     {
+      "id": "pw20",
       "date": "2026-10-23",
       "sport": "swim",
       "workout_type": "CSS",
@@ -1039,6 +1059,7 @@
       ]
     },
     {
+      "id": "pw21",
       "date": "2026-10-24",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -1066,6 +1087,7 @@
       ]
     },
     {
+      "id": "pw22",
       "date": "2026-10-25",
       "sport": "run",
       "workout_type": "Long run",
@@ -1099,6 +1121,7 @@
       ]
     },
     {
+      "id": "pw23",
       "date": "2026-10-26",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -1120,6 +1143,7 @@
       ]
     },
     {
+      "id": "pw24",
       "date": "2026-10-26",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -1145,6 +1169,7 @@
       ]
     },
     {
+      "id": "pw25",
       "date": "2026-10-27",
       "sport": "run",
       "workout_type": "Threshold",
@@ -1178,6 +1203,7 @@
       ]
     },
     {
+      "id": "pw26",
       "date": "2026-10-27",
       "sport": "swim",
       "workout_type": "Technique",
@@ -1204,6 +1230,7 @@
       ]
     },
     {
+      "id": "pw27",
       "date": "2026-10-28",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -1231,6 +1258,7 @@
       ]
     },
     {
+      "id": "pw28",
       "date": "2026-10-29",
       "sport": "run",
       "workout_type": "Easy",
@@ -1263,6 +1291,7 @@
       ]
     },
     {
+      "id": "pw29",
       "date": "2026-10-29",
       "sport": "strength",
       "workout_type": "Strength",
@@ -1275,6 +1304,7 @@
       ]
     },
     {
+      "id": "pw30",
       "date": "2026-10-30",
       "sport": "run",
       "workout_type": "Steady",
@@ -1305,6 +1335,7 @@
       ]
     },
     {
+      "id": "pw31",
       "date": "2026-10-30",
       "sport": "swim",
       "workout_type": "CSS",
@@ -1332,6 +1363,7 @@
       ]
     },
     {
+      "id": "pw32",
       "date": "2026-10-31",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -1359,6 +1391,7 @@
       ]
     },
     {
+      "id": "pw33",
       "date": "2026-11-01",
       "sport": "run",
       "workout_type": "Long run",
@@ -1392,6 +1425,7 @@
       ]
     },
     {
+      "id": "pw34",
       "date": "2026-11-02",
       "sport": "bike",
       "workout_type": "Recovery",
@@ -1413,6 +1447,7 @@
       ]
     },
     {
+      "id": "pw35",
       "date": "2026-11-03",
       "sport": "run",
       "workout_type": "Easy",
@@ -1445,6 +1480,7 @@
       ]
     },
     {
+      "id": "pw36",
       "date": "2026-11-03",
       "sport": "swim",
       "workout_type": "Technique",
@@ -1471,6 +1507,7 @@
       ]
     },
     {
+      "id": "pw37",
       "date": "2026-11-04",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -1498,6 +1535,7 @@
       ]
     },
     {
+      "id": "pw38",
       "date": "2026-11-05",
       "sport": "strength",
       "workout_type": "Strength",
@@ -1510,6 +1548,7 @@
       ]
     },
     {
+      "id": "pw39",
       "date": "2026-11-07",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -1536,6 +1575,7 @@
       ]
     },
     {
+      "id": "pw40",
       "date": "2026-11-08",
       "sport": "run",
       "workout_type": "Long run",
@@ -1568,6 +1608,7 @@
       ]
     },
     {
+      "id": "pw41",
       "date": "2026-11-09",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -1589,6 +1630,7 @@
       ]
     },
     {
+      "id": "pw42",
       "date": "2026-11-09",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -1614,6 +1656,7 @@
       ]
     },
     {
+      "id": "pw43",
       "date": "2026-11-10",
       "sport": "run",
       "workout_type": "Tempo",
@@ -1648,6 +1691,7 @@
       ]
     },
     {
+      "id": "pw44",
       "date": "2026-11-10",
       "sport": "swim",
       "workout_type": "Technique",
@@ -1674,6 +1718,7 @@
       ]
     },
     {
+      "id": "pw45",
       "date": "2026-11-11",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -1701,6 +1746,7 @@
       ]
     },
     {
+      "id": "pw46",
       "date": "2026-11-12",
       "sport": "run",
       "workout_type": "Easy",
@@ -1733,6 +1779,7 @@
       ]
     },
     {
+      "id": "pw47",
       "date": "2026-11-12",
       "sport": "strength",
       "workout_type": "Strength",
@@ -1745,6 +1792,7 @@
       ]
     },
     {
+      "id": "pw48",
       "date": "2026-11-13",
       "sport": "run",
       "workout_type": "Steady",
@@ -1775,6 +1823,7 @@
       ]
     },
     {
+      "id": "pw49",
       "date": "2026-11-13",
       "sport": "swim",
       "workout_type": "CSS",
@@ -1802,6 +1851,7 @@
       ]
     },
     {
+      "id": "pw50",
       "date": "2026-11-14",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -1829,6 +1879,7 @@
       ]
     },
     {
+      "id": "pw51",
       "date": "2026-11-15",
       "sport": "run",
       "workout_type": "Long run",
@@ -1862,6 +1913,7 @@
       ]
     },
     {
+      "id": "pw52",
       "date": "2026-11-16",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -1883,6 +1935,7 @@
       ]
     },
     {
+      "id": "pw53",
       "date": "2026-11-16",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -1908,6 +1961,7 @@
       ]
     },
     {
+      "id": "pw54",
       "date": "2026-11-17",
       "sport": "run",
       "workout_type": "Intervals",
@@ -1942,6 +1996,7 @@
       ]
     },
     {
+      "id": "pw55",
       "date": "2026-11-17",
       "sport": "swim",
       "workout_type": "Technique",
@@ -1968,6 +2023,7 @@
       ]
     },
     {
+      "id": "pw56",
       "date": "2026-11-18",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -1995,6 +2051,7 @@
       ]
     },
     {
+      "id": "pw57",
       "date": "2026-11-19",
       "sport": "run",
       "workout_type": "Easy",
@@ -2027,6 +2084,7 @@
       ]
     },
     {
+      "id": "pw58",
       "date": "2026-11-19",
       "sport": "strength",
       "workout_type": "Strength",
@@ -2039,6 +2097,7 @@
       ]
     },
     {
+      "id": "pw59",
       "date": "2026-11-20",
       "sport": "run",
       "workout_type": "Steady",
@@ -2069,6 +2128,7 @@
       ]
     },
     {
+      "id": "pw60",
       "date": "2026-11-20",
       "sport": "swim",
       "workout_type": "CSS",
@@ -2096,6 +2156,7 @@
       ]
     },
     {
+      "id": "pw61",
       "date": "2026-11-21",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -2123,6 +2184,7 @@
       ]
     },
     {
+      "id": "pw62",
       "date": "2026-11-22",
       "sport": "run",
       "workout_type": "Long run",
@@ -2156,6 +2218,7 @@
       ]
     },
     {
+      "id": "pw63",
       "date": "2026-11-23",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -2177,6 +2240,7 @@
       ]
     },
     {
+      "id": "pw64",
       "date": "2026-11-23",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -2202,6 +2266,7 @@
       ]
     },
     {
+      "id": "pw65",
       "date": "2026-11-24",
       "sport": "run",
       "workout_type": "Threshold",
@@ -2235,6 +2300,7 @@
       ]
     },
     {
+      "id": "pw66",
       "date": "2026-11-24",
       "sport": "swim",
       "workout_type": "Technique",
@@ -2261,6 +2327,7 @@
       ]
     },
     {
+      "id": "pw67",
       "date": "2026-11-25",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -2288,6 +2355,7 @@
       ]
     },
     {
+      "id": "pw68",
       "date": "2026-11-26",
       "sport": "run",
       "workout_type": "Easy",
@@ -2320,6 +2388,7 @@
       ]
     },
     {
+      "id": "pw69",
       "date": "2026-11-26",
       "sport": "strength",
       "workout_type": "Strength",
@@ -2332,6 +2401,7 @@
       ]
     },
     {
+      "id": "pw70",
       "date": "2026-11-27",
       "sport": "run",
       "workout_type": "Steady",
@@ -2362,6 +2432,7 @@
       ]
     },
     {
+      "id": "pw71",
       "date": "2026-11-27",
       "sport": "swim",
       "workout_type": "CSS",
@@ -2389,6 +2460,7 @@
       ]
     },
     {
+      "id": "pw72",
       "date": "2026-11-28",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -2416,6 +2488,7 @@
       ]
     },
     {
+      "id": "pw73",
       "date": "2026-11-28",
       "sport": "run",
       "workout_type": "Brick",
@@ -2449,6 +2522,7 @@
       ]
     },
     {
+      "id": "pw74",
       "date": "2026-11-29",
       "sport": "run",
       "workout_type": "Long run",
@@ -2482,6 +2556,7 @@
       ]
     },
     {
+      "id": "pw75",
       "date": "2026-11-30",
       "sport": "bike",
       "workout_type": "Recovery",
@@ -2503,6 +2578,7 @@
       ]
     },
     {
+      "id": "pw76",
       "date": "2026-12-01",
       "sport": "run",
       "workout_type": "Easy",
@@ -2535,6 +2611,7 @@
       ]
     },
     {
+      "id": "pw77",
       "date": "2026-12-01",
       "sport": "swim",
       "workout_type": "Technique",
@@ -2561,6 +2638,7 @@
       ]
     },
     {
+      "id": "pw78",
       "date": "2026-12-02",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -2588,6 +2666,7 @@
       ]
     },
     {
+      "id": "pw79",
       "date": "2026-12-03",
       "sport": "strength",
       "workout_type": "Strength",
@@ -2600,6 +2679,7 @@
       ]
     },
     {
+      "id": "pw80",
       "date": "2026-12-05",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -2626,6 +2706,7 @@
       ]
     },
     {
+      "id": "pw81",
       "date": "2026-12-06",
       "sport": "run",
       "workout_type": "Long run",
@@ -2658,6 +2739,7 @@
       ]
     },
     {
+      "id": "pw82",
       "date": "2026-12-07",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -2679,6 +2761,7 @@
       ]
     },
     {
+      "id": "pw83",
       "date": "2026-12-07",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -2704,6 +2787,7 @@
       ]
     },
     {
+      "id": "pw84",
       "date": "2026-12-08",
       "sport": "run",
       "workout_type": "Tempo",
@@ -2738,6 +2822,7 @@
       ]
     },
     {
+      "id": "pw85",
       "date": "2026-12-08",
       "sport": "swim",
       "workout_type": "Technique",
@@ -2764,6 +2849,7 @@
       ]
     },
     {
+      "id": "pw86",
       "date": "2026-12-09",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -2791,6 +2877,7 @@
       ]
     },
     {
+      "id": "pw87",
       "date": "2026-12-10",
       "sport": "run",
       "workout_type": "Easy",
@@ -2823,6 +2910,7 @@
       ]
     },
     {
+      "id": "pw88",
       "date": "2026-12-10",
       "sport": "strength",
       "workout_type": "Strength",
@@ -2835,6 +2923,7 @@
       ]
     },
     {
+      "id": "pw89",
       "date": "2026-12-11",
       "sport": "run",
       "workout_type": "Steady",
@@ -2865,6 +2954,7 @@
       ]
     },
     {
+      "id": "pw90",
       "date": "2026-12-11",
       "sport": "swim",
       "workout_type": "CSS",
@@ -2892,6 +2982,7 @@
       ]
     },
     {
+      "id": "pw91",
       "date": "2026-12-12",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -2919,6 +3010,7 @@
       ]
     },
     {
+      "id": "pw92",
       "date": "2026-12-12",
       "sport": "run",
       "workout_type": "Brick",
@@ -2952,6 +3044,7 @@
       ]
     },
     {
+      "id": "pw93",
       "date": "2026-12-13",
       "sport": "run",
       "workout_type": "Long run",
@@ -2985,6 +3078,7 @@
       ]
     },
     {
+      "id": "pw94",
       "date": "2026-12-14",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -3006,6 +3100,7 @@
       ]
     },
     {
+      "id": "pw95",
       "date": "2026-12-14",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -3031,6 +3126,7 @@
       ]
     },
     {
+      "id": "pw96",
       "date": "2026-12-15",
       "sport": "run",
       "workout_type": "Intervals",
@@ -3065,6 +3161,7 @@
       ]
     },
     {
+      "id": "pw97",
       "date": "2026-12-15",
       "sport": "swim",
       "workout_type": "Technique",
@@ -3091,6 +3188,7 @@
       ]
     },
     {
+      "id": "pw98",
       "date": "2026-12-16",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -3118,6 +3216,7 @@
       ]
     },
     {
+      "id": "pw99",
       "date": "2026-12-17",
       "sport": "run",
       "workout_type": "Easy",
@@ -3150,6 +3249,7 @@
       ]
     },
     {
+      "id": "pw100",
       "date": "2026-12-17",
       "sport": "strength",
       "workout_type": "Strength",
@@ -3162,6 +3262,7 @@
       ]
     },
     {
+      "id": "pw101",
       "date": "2026-12-18",
       "sport": "run",
       "workout_type": "Steady",
@@ -3192,6 +3293,7 @@
       ]
     },
     {
+      "id": "pw102",
       "date": "2026-12-18",
       "sport": "swim",
       "workout_type": "CSS",
@@ -3219,6 +3321,7 @@
       ]
     },
     {
+      "id": "pw103",
       "date": "2026-12-19",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -3246,6 +3349,7 @@
       ]
     },
     {
+      "id": "pw104",
       "date": "2026-12-19",
       "sport": "run",
       "workout_type": "Brick",
@@ -3279,6 +3383,7 @@
       ]
     },
     {
+      "id": "pw105",
       "date": "2026-12-20",
       "sport": "run",
       "workout_type": "Long run",
@@ -3312,6 +3417,7 @@
       ]
     },
     {
+      "id": "pw106",
       "date": "2026-12-21",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -3333,6 +3439,7 @@
       ]
     },
     {
+      "id": "pw107",
       "date": "2026-12-21",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -3358,6 +3465,7 @@
       ]
     },
     {
+      "id": "pw108",
       "date": "2026-12-22",
       "sport": "run",
       "workout_type": "Threshold",
@@ -3391,6 +3499,7 @@
       ]
     },
     {
+      "id": "pw109",
       "date": "2026-12-22",
       "sport": "swim",
       "workout_type": "Technique",
@@ -3417,6 +3526,7 @@
       ]
     },
     {
+      "id": "pw110",
       "date": "2026-12-23",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -3444,6 +3554,7 @@
       ]
     },
     {
+      "id": "pw111",
       "date": "2026-12-24",
       "sport": "run",
       "workout_type": "Easy",
@@ -3476,6 +3587,7 @@
       ]
     },
     {
+      "id": "pw112",
       "date": "2026-12-24",
       "sport": "strength",
       "workout_type": "Strength",
@@ -3488,6 +3600,7 @@
       ]
     },
     {
+      "id": "pw113",
       "date": "2026-12-25",
       "sport": "run",
       "workout_type": "Steady",
@@ -3518,6 +3631,7 @@
       ]
     },
     {
+      "id": "pw114",
       "date": "2026-12-25",
       "sport": "swim",
       "workout_type": "CSS",
@@ -3545,6 +3659,7 @@
       ]
     },
     {
+      "id": "pw115",
       "date": "2026-12-26",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -3572,6 +3687,7 @@
       ]
     },
     {
+      "id": "pw116",
       "date": "2026-12-26",
       "sport": "run",
       "workout_type": "Brick",
@@ -3605,6 +3721,7 @@
       ]
     },
     {
+      "id": "pw117",
       "date": "2026-12-27",
       "sport": "run",
       "workout_type": "Long run",
@@ -3638,6 +3755,7 @@
       ]
     },
     {
+      "id": "pw118",
       "date": "2026-12-28",
       "sport": "bike",
       "workout_type": "Recovery",
@@ -3659,6 +3777,7 @@
       ]
     },
     {
+      "id": "pw119",
       "date": "2026-12-29",
       "sport": "run",
       "workout_type": "Easy",
@@ -3691,6 +3810,7 @@
       ]
     },
     {
+      "id": "pw120",
       "date": "2026-12-29",
       "sport": "swim",
       "workout_type": "Technique",
@@ -3717,6 +3837,7 @@
       ]
     },
     {
+      "id": "pw121",
       "date": "2026-12-30",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -3744,6 +3865,7 @@
       ]
     },
     {
+      "id": "pw122",
       "date": "2026-12-31",
       "sport": "strength",
       "workout_type": "Strength",
@@ -3756,6 +3878,7 @@
       ]
     },
     {
+      "id": "pw123",
       "date": "2027-01-02",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -3782,6 +3905,7 @@
       ]
     },
     {
+      "id": "pw124",
       "date": "2027-01-03",
       "sport": "run",
       "workout_type": "Long run",
@@ -3814,6 +3938,7 @@
       ]
     },
     {
+      "id": "pw125",
       "date": "2027-01-04",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -3835,6 +3960,7 @@
       ]
     },
     {
+      "id": "pw126",
       "date": "2027-01-04",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -3860,6 +3986,7 @@
       ]
     },
     {
+      "id": "pw127",
       "date": "2027-01-05",
       "sport": "run",
       "workout_type": "Tempo",
@@ -3894,6 +4021,7 @@
       ]
     },
     {
+      "id": "pw128",
       "date": "2027-01-05",
       "sport": "swim",
       "workout_type": "Technique",
@@ -3920,6 +4048,7 @@
       ]
     },
     {
+      "id": "pw129",
       "date": "2027-01-06",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -3947,6 +4076,7 @@
       ]
     },
     {
+      "id": "pw130",
       "date": "2027-01-07",
       "sport": "run",
       "workout_type": "Easy",
@@ -3979,6 +4109,7 @@
       ]
     },
     {
+      "id": "pw131",
       "date": "2027-01-07",
       "sport": "strength",
       "workout_type": "Strength",
@@ -3991,6 +4122,7 @@
       ]
     },
     {
+      "id": "pw132",
       "date": "2027-01-08",
       "sport": "run",
       "workout_type": "Steady",
@@ -4021,6 +4153,7 @@
       ]
     },
     {
+      "id": "pw133",
       "date": "2027-01-08",
       "sport": "swim",
       "workout_type": "CSS",
@@ -4048,6 +4181,7 @@
       ]
     },
     {
+      "id": "pw134",
       "date": "2027-01-09",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -4075,6 +4209,7 @@
       ]
     },
     {
+      "id": "pw135",
       "date": "2027-01-09",
       "sport": "run",
       "workout_type": "Brick",
@@ -4108,6 +4243,7 @@
       ]
     },
     {
+      "id": "pw136",
       "date": "2027-01-10",
       "sport": "run",
       "workout_type": "Long run",
@@ -4141,6 +4277,7 @@
       ]
     },
     {
+      "id": "pw137",
       "date": "2027-01-11",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -4162,6 +4299,7 @@
       ]
     },
     {
+      "id": "pw138",
       "date": "2027-01-11",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -4187,6 +4325,7 @@
       ]
     },
     {
+      "id": "pw139",
       "date": "2027-01-12",
       "sport": "run",
       "workout_type": "Intervals",
@@ -4221,6 +4360,7 @@
       ]
     },
     {
+      "id": "pw140",
       "date": "2027-01-12",
       "sport": "swim",
       "workout_type": "Technique",
@@ -4247,6 +4387,7 @@
       ]
     },
     {
+      "id": "pw141",
       "date": "2027-01-13",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -4274,6 +4415,7 @@
       ]
     },
     {
+      "id": "pw142",
       "date": "2027-01-14",
       "sport": "run",
       "workout_type": "Easy",
@@ -4306,6 +4448,7 @@
       ]
     },
     {
+      "id": "pw143",
       "date": "2027-01-14",
       "sport": "strength",
       "workout_type": "Strength",
@@ -4318,6 +4461,7 @@
       ]
     },
     {
+      "id": "pw144",
       "date": "2027-01-15",
       "sport": "run",
       "workout_type": "Steady",
@@ -4348,6 +4492,7 @@
       ]
     },
     {
+      "id": "pw145",
       "date": "2027-01-15",
       "sport": "swim",
       "workout_type": "CSS",
@@ -4375,6 +4520,7 @@
       ]
     },
     {
+      "id": "pw146",
       "date": "2027-01-16",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -4402,6 +4548,7 @@
       ]
     },
     {
+      "id": "pw147",
       "date": "2027-01-16",
       "sport": "run",
       "workout_type": "Brick",
@@ -4435,6 +4582,7 @@
       ]
     },
     {
+      "id": "pw148",
       "date": "2027-01-17",
       "sport": "run",
       "workout_type": "Long run",
@@ -4468,6 +4616,7 @@
       ]
     },
     {
+      "id": "pw149",
       "date": "2027-01-18",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -4489,6 +4638,7 @@
       ]
     },
     {
+      "id": "pw150",
       "date": "2027-01-18",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -4514,6 +4664,7 @@
       ]
     },
     {
+      "id": "pw151",
       "date": "2027-01-19",
       "sport": "run",
       "workout_type": "Threshold",
@@ -4547,6 +4698,7 @@
       ]
     },
     {
+      "id": "pw152",
       "date": "2027-01-19",
       "sport": "swim",
       "workout_type": "Technique",
@@ -4573,6 +4725,7 @@
       ]
     },
     {
+      "id": "pw153",
       "date": "2027-01-20",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -4600,6 +4753,7 @@
       ]
     },
     {
+      "id": "pw154",
       "date": "2027-01-21",
       "sport": "run",
       "workout_type": "Easy",
@@ -4632,6 +4786,7 @@
       ]
     },
     {
+      "id": "pw155",
       "date": "2027-01-21",
       "sport": "strength",
       "workout_type": "Strength",
@@ -4644,6 +4799,7 @@
       ]
     },
     {
+      "id": "pw156",
       "date": "2027-01-22",
       "sport": "run",
       "workout_type": "Steady",
@@ -4674,6 +4830,7 @@
       ]
     },
     {
+      "id": "pw157",
       "date": "2027-01-22",
       "sport": "swim",
       "workout_type": "CSS",
@@ -4701,6 +4858,7 @@
       ]
     },
     {
+      "id": "pw158",
       "date": "2027-01-23",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -4728,6 +4886,7 @@
       ]
     },
     {
+      "id": "pw159",
       "date": "2027-01-23",
       "sport": "run",
       "workout_type": "Brick",
@@ -4761,6 +4920,7 @@
       ]
     },
     {
+      "id": "pw160",
       "date": "2027-01-24",
       "sport": "run",
       "workout_type": "Long run",
@@ -4794,6 +4954,7 @@
       ]
     },
     {
+      "id": "pw161",
       "date": "2027-01-25",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -4815,6 +4976,7 @@
       ]
     },
     {
+      "id": "pw162",
       "date": "2027-01-25",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -4840,6 +5002,7 @@
       ]
     },
     {
+      "id": "pw163",
       "date": "2027-01-26",
       "sport": "run",
       "workout_type": "Race rehearsal",
@@ -4874,6 +5037,7 @@
       ]
     },
     {
+      "id": "pw164",
       "date": "2027-01-26",
       "sport": "swim",
       "workout_type": "Technique",
@@ -4900,6 +5064,7 @@
       ]
     },
     {
+      "id": "pw165",
       "date": "2027-01-27",
       "sport": "bike",
       "workout_type": "Threshold",
@@ -4927,6 +5092,7 @@
       ]
     },
     {
+      "id": "pw166",
       "date": "2027-01-28",
       "sport": "run",
       "workout_type": "Easy",
@@ -4959,6 +5125,7 @@
       ]
     },
     {
+      "id": "pw167",
       "date": "2027-01-28",
       "sport": "strength",
       "workout_type": "Strength",
@@ -4971,6 +5138,7 @@
       ]
     },
     {
+      "id": "pw168",
       "date": "2027-01-29",
       "sport": "run",
       "workout_type": "Steady",
@@ -5001,6 +5169,7 @@
       ]
     },
     {
+      "id": "pw169",
       "date": "2027-01-29",
       "sport": "swim",
       "workout_type": "CSS",
@@ -5028,6 +5197,7 @@
       ]
     },
     {
+      "id": "pw170",
       "date": "2027-01-30",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -5055,6 +5225,7 @@
       ]
     },
     {
+      "id": "pw171",
       "date": "2027-01-30",
       "sport": "run",
       "workout_type": "Brick",
@@ -5088,6 +5259,7 @@
       ]
     },
     {
+      "id": "pw172",
       "date": "2027-01-31",
       "sport": "run",
       "workout_type": "Long run",
@@ -5121,6 +5293,7 @@
       ]
     },
     {
+      "id": "pw173",
       "date": "2027-02-01",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -5142,6 +5315,7 @@
       ]
     },
     {
+      "id": "pw174",
       "date": "2027-02-01",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -5167,6 +5341,7 @@
       ]
     },
     {
+      "id": "pw175",
       "date": "2027-02-02",
       "sport": "run",
       "workout_type": "Tempo",
@@ -5201,6 +5376,7 @@
       ]
     },
     {
+      "id": "pw176",
       "date": "2027-02-02",
       "sport": "swim",
       "workout_type": "Technique",
@@ -5227,6 +5403,7 @@
       ]
     },
     {
+      "id": "pw177",
       "date": "2027-02-03",
       "sport": "bike",
       "workout_type": "Sweet spot",
@@ -5254,6 +5431,7 @@
       ]
     },
     {
+      "id": "pw178",
       "date": "2027-02-04",
       "sport": "run",
       "workout_type": "Easy",
@@ -5286,6 +5464,7 @@
       ]
     },
     {
+      "id": "pw179",
       "date": "2027-02-04",
       "sport": "strength",
       "workout_type": "Strength",
@@ -5298,6 +5477,7 @@
       ]
     },
     {
+      "id": "pw180",
       "date": "2027-02-05",
       "sport": "run",
       "workout_type": "Steady",
@@ -5328,6 +5508,7 @@
       ]
     },
     {
+      "id": "pw181",
       "date": "2027-02-05",
       "sport": "swim",
       "workout_type": "CSS",
@@ -5355,6 +5536,7 @@
       ]
     },
     {
+      "id": "pw182",
       "date": "2027-02-06",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -5382,6 +5564,7 @@
       ]
     },
     {
+      "id": "pw183",
       "date": "2027-02-07",
       "sport": "run",
       "workout_type": "Long run",
@@ -5415,6 +5598,7 @@
       ]
     },
     {
+      "id": "pw184",
       "date": "2027-02-08",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -5436,6 +5620,7 @@
       ]
     },
     {
+      "id": "pw185",
       "date": "2027-02-08",
       "sport": "swim",
       "workout_type": "Endurance",
@@ -5461,6 +5646,7 @@
       ]
     },
     {
+      "id": "pw186",
       "date": "2027-02-09",
       "sport": "run",
       "workout_type": "Strides",
@@ -5495,6 +5681,7 @@
       ]
     },
     {
+      "id": "pw187",
       "date": "2027-02-09",
       "sport": "swim",
       "workout_type": "Technique",
@@ -5521,6 +5708,7 @@
       ]
     },
     {
+      "id": "pw188",
       "date": "2027-02-10",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -5548,6 +5736,7 @@
       ]
     },
     {
+      "id": "pw189",
       "date": "2027-02-11",
       "sport": "run",
       "workout_type": "Easy",
@@ -5580,6 +5769,7 @@
       ]
     },
     {
+      "id": "pw190",
       "date": "2027-02-11",
       "sport": "strength",
       "workout_type": "Strength",
@@ -5592,6 +5782,7 @@
       ]
     },
     {
+      "id": "pw191",
       "date": "2027-02-12",
       "sport": "run",
       "workout_type": "Steady",
@@ -5622,6 +5813,7 @@
       ]
     },
     {
+      "id": "pw192",
       "date": "2027-02-12",
       "sport": "swim",
       "workout_type": "CSS",
@@ -5649,6 +5841,7 @@
       ]
     },
     {
+      "id": "pw193",
       "date": "2027-02-13",
       "sport": "bike",
       "workout_type": "Long ride",
@@ -5676,6 +5869,7 @@
       ]
     },
     {
+      "id": "pw194",
       "date": "2027-02-14",
       "sport": "run",
       "workout_type": "Long run",
@@ -5709,6 +5903,7 @@
       ]
     },
     {
+      "id": "pw195",
       "date": "2027-02-15",
       "sport": "run",
       "workout_type": "Easy",
@@ -5741,6 +5936,7 @@
       ]
     },
     {
+      "id": "pw196",
       "date": "2027-02-15",
       "sport": "swim",
       "workout_type": "Technique",
@@ -5767,6 +5963,7 @@
       ]
     },
     {
+      "id": "pw197",
       "date": "2027-02-16",
       "sport": "run",
       "workout_type": "Openers",
@@ -5801,6 +5998,7 @@
       ]
     },
     {
+      "id": "pw198",
       "date": "2027-02-17",
       "sport": "bike",
       "workout_type": "Endurance",
@@ -5822,6 +6020,7 @@
       ]
     },
     {
+      "id": "pw199",
       "date": "2027-02-17",
       "sport": "swim",
       "workout_type": "Technique",
@@ -5848,6 +6047,7 @@
       ]
     },
     {
+      "id": "pw200",
       "date": "2027-02-18",
       "sport": "run",
       "workout_type": "Easy",
@@ -5880,6 +6080,7 @@
       ]
     },
     {
+      "id": "pw201",
       "date": "2027-02-19",
       "sport": "bike",
       "workout_type": "Recovery",
@@ -5901,6 +6102,7 @@
       ]
     },
     {
+      "id": "pw202",
       "date": "2027-02-20",
       "sport": "swim",
       "workout_type": "Recovery",

@@ -1,0 +1,5827 @@
+{
+  "version": 1,
+  "sourceSha256": "61a57f3bbf48e1049ca6cfdef734ce0626f056ba420851df3a87cf1d5b9f4e35",
+  "sessions": {
+    "pw1": {
+      "files": {
+        "en": "assets/fit/pw1-c592df4a86933b92-en.fit",
+        "es": "assets/fit/pw1-c592df4a86933b92-es.fit"
+      },
+      "summary": true
+    },
+    "pw2": {
+      "files": {
+        "en": "assets/fit/pw2-93915a0a4bf8f634-en.fit",
+        "es": "assets/fit/pw2-93915a0a4bf8f634-es.fit"
+      },
+      "summary": true
+    },
+    "pw3": {
+      "files": {
+        "en": "assets/fit/pw3-072aa9e9fb9d5162-en.fit",
+        "es": "assets/fit/pw3-072aa9e9fb9d5162-es.fit"
+      },
+      "summary": true
+    },
+    "pw4": {
+      "files": {
+        "en": "assets/fit/pw4-0c2e7ac34c9a4f2c-en.fit",
+        "es": "assets/fit/pw4-0c2e7ac34c9a4f2c-es.fit"
+      },
+      "summary": true
+    },
+    "pw5": {
+      "files": {
+        "en": "assets/fit/pw5-96e8866d1b7224b5-en.fit",
+        "es": "assets/fit/pw5-96e8866d1b7224b5-es.fit"
+      },
+      "summary": true
+    },
+    "pw6": {
+      "files": {
+        "en": "assets/fit/pw6-414e473c518c7b56-en.fit",
+        "es": "assets/fit/pw6-414e473c518c7b56-es.fit"
+      },
+      "summary": true
+    },
+    "pw7": {
+      "files": {
+        "en": "assets/fit/pw7-63de0166a3a7896d-en.fit",
+        "es": "assets/fit/pw7-63de0166a3a7896d-es.fit"
+      },
+      "summary": true
+    },
+    "pw8": {
+      "files": {
+        "en": "assets/fit/pw8-b03032a6093b3d86-en.fit",
+        "es": "assets/fit/pw8-b03032a6093b3d86-es.fit"
+      },
+      "summary": true
+    },
+    "pw9": {
+      "files": {
+        "en": "assets/fit/pw9-084cb59677d000b2-en.fit",
+        "es": "assets/fit/pw9-084cb59677d000b2-es.fit"
+      },
+      "summary": true
+    },
+    "pw10": {
+      "files": {
+        "en": "assets/fit/pw10-1c5fc56db289c512-en.fit",
+        "es": "assets/fit/pw10-1c5fc56db289c512-es.fit"
+      },
+      "summary": true
+    },
+    "pw11": {
+      "files": {
+        "en": "assets/fit/pw11-6f54a6cb1544d58d-en.fit",
+        "es": "assets/fit/pw11-6f54a6cb1544d58d-es.fit"
+      },
+      "summary": true
+    },
+    "pw12": {
+      "files": {
+        "en": "assets/fit/pw12-9376ec45800be1ee-en.fit",
+        "es": "assets/fit/pw12-9376ec45800be1ee-es.fit"
+      },
+      "summary": true
+    },
+    "pw13": {
+      "files": {
+        "en": "assets/fit/pw13-4d3c8cc2ec628976-en.fit",
+        "es": "assets/fit/pw13-4d3c8cc2ec628976-es.fit"
+      },
+      "summary": true
+    },
+    "pw14": {
+      "files": {
+        "en": "assets/fit/pw14-04e237f4d9cef397-en.fit",
+        "es": "assets/fit/pw14-04e237f4d9cef397-es.fit"
+      },
+      "summary": true
+    },
+    "pw15": {
+      "files": {
+        "en": "assets/fit/pw15-5a274cfd42ccde36-en.fit",
+        "es": "assets/fit/pw15-5a274cfd42ccde36-es.fit"
+      },
+      "summary": true
+    },
+    "pw16": {
+      "files": {
+        "en": "assets/fit/pw16-3596e323428f7c24-en.fit",
+        "es": "assets/fit/pw16-3596e323428f7c24-es.fit"
+      },
+      "summary": true
+    },
+    "pw17": {
+      "files": {
+        "en": "assets/fit/pw17-9f82ec3e57a982e5-en.fit",
+        "es": "assets/fit/pw17-9f82ec3e57a982e5-es.fit"
+      },
+      "summary": true
+    },
+    "pw18": {
+      "files": {
+        "en": "assets/fit/pw18-f57a5229c907498e-en.fit",
+        "es": "assets/fit/pw18-f57a5229c907498e-es.fit"
+      },
+      "summary": true
+    },
+    "pw19": {
+      "files": {
+        "en": "assets/fit/pw19-cc1731972ea5e14b-en.fit",
+        "es": "assets/fit/pw19-cc1731972ea5e14b-es.fit"
+      },
+      "summary": true
+    },
+    "pw20": {
+      "files": {
+        "en": "assets/fit/pw20-c9eecf48b2c5a7ba-en.fit",
+        "es": "assets/fit/pw20-c9eecf48b2c5a7ba-es.fit"
+      },
+      "summary": true
+    },
+    "pw21": {
+      "files": {
+        "en": "assets/fit/pw21-ab319f9b916f524f-en.fit",
+        "es": "assets/fit/pw21-ab319f9b916f524f-es.fit"
+      },
+      "summary": true
+    },
+    "pw22": {
+      "files": {
+        "en": "assets/fit/pw22-d32f485e593c5f3e-en.fit",
+        "es": "assets/fit/pw22-d32f485e593c5f3e-es.fit"
+      },
+      "summary": true
+    },
+    "pw23": {
+      "files": {
+        "en": "assets/fit/pw23-c9ccbed493dc9a77-en.fit",
+        "es": "assets/fit/pw23-c9ccbed493dc9a77-es.fit"
+      },
+      "summary": true
+    },
+    "pw24": {
+      "files": {
+        "en": "assets/fit/pw24-c2dad9bc0ab5690e-en.fit",
+        "es": "assets/fit/pw24-c2dad9bc0ab5690e-es.fit"
+      },
+      "summary": true
+    },
+    "pw25": {
+      "files": {
+        "en": "assets/fit/pw25-b58ce90f5ad4b85b-en.fit",
+        "es": "assets/fit/pw25-b58ce90f5ad4b85b-es.fit"
+      },
+      "summary": true
+    },
+    "pw26": {
+      "files": {
+        "en": "assets/fit/pw26-a9917d99e6c10151-en.fit",
+        "es": "assets/fit/pw26-a9917d99e6c10151-es.fit"
+      },
+      "summary": true
+    },
+    "pw27": {
+      "files": {
+        "en": "assets/fit/pw27-028d4a56a63dc0bf-en.fit",
+        "es": "assets/fit/pw27-028d4a56a63dc0bf-es.fit"
+      },
+      "summary": true
+    },
+    "pw28": {
+      "files": {
+        "en": "assets/fit/pw28-99590172a4a0c936-en.fit",
+        "es": "assets/fit/pw28-99590172a4a0c936-es.fit"
+      },
+      "summary": true
+    },
+    "pw29": {
+      "files": {
+        "en": "assets/fit/pw29-971cc4923460d8fe-en.fit",
+        "es": "assets/fit/pw29-971cc4923460d8fe-es.fit"
+      },
+      "summary": true
+    },
+    "pw30": {
+      "files": {
+        "en": "assets/fit/pw30-9618d97035606d56-en.fit",
+        "es": "assets/fit/pw30-9618d97035606d56-es.fit"
+      },
+      "summary": true
+    },
+    "pw31": {
+      "files": {
+        "en": "assets/fit/pw31-a4abc45b256a13ee-en.fit",
+        "es": "assets/fit/pw31-a4abc45b256a13ee-es.fit"
+      },
+      "summary": true
+    },
+    "pw32": {
+      "files": {
+        "en": "assets/fit/pw32-ec0995993d5dd5ba-en.fit",
+        "es": "assets/fit/pw32-ec0995993d5dd5ba-es.fit"
+      },
+      "summary": true
+    },
+    "pw33": {
+      "files": {
+        "en": "assets/fit/pw33-7634fc50fb53d1b4-en.fit",
+        "es": "assets/fit/pw33-7634fc50fb53d1b4-es.fit"
+      },
+      "summary": true
+    },
+    "pw34": {
+      "files": {
+        "en": "assets/fit/pw34-d8dea454d6087deb-en.fit",
+        "es": "assets/fit/pw34-d8dea454d6087deb-es.fit"
+      },
+      "summary": true
+    },
+    "pw35": {
+      "files": {
+        "en": "assets/fit/pw35-4bd69e83e56ea9d0-en.fit",
+        "es": "assets/fit/pw35-4bd69e83e56ea9d0-es.fit"
+      },
+      "summary": true
+    },
+    "pw36": {
+      "files": {
+        "en": "assets/fit/pw36-abddcdc8414c773b-en.fit",
+        "es": "assets/fit/pw36-abddcdc8414c773b-es.fit"
+      },
+      "summary": true
+    },
+    "pw37": {
+      "files": {
+        "en": "assets/fit/pw37-5039a152315ff7b9-en.fit",
+        "es": "assets/fit/pw37-5039a152315ff7b9-es.fit"
+      },
+      "summary": true
+    },
+    "pw38": {
+      "files": {
+        "en": "assets/fit/pw38-9ed622f2a3f322ae-en.fit",
+        "es": "assets/fit/pw38-9ed622f2a3f322ae-es.fit"
+      },
+      "summary": true
+    },
+    "pw39": {
+      "files": {
+        "en": "assets/fit/pw39-9c9f717cc34d6d51-en.fit",
+        "es": "assets/fit/pw39-9c9f717cc34d6d51-es.fit"
+      },
+      "summary": true
+    },
+    "pw40": {
+      "files": {
+        "en": "assets/fit/pw40-bab0e055e28a3bd2-en.fit",
+        "es": "assets/fit/pw40-bab0e055e28a3bd2-es.fit"
+      },
+      "summary": true
+    },
+    "pw41": {
+      "files": {
+        "en": "assets/fit/pw41-55c9d5d5d3c23c9c-en.fit",
+        "es": "assets/fit/pw41-55c9d5d5d3c23c9c-es.fit"
+      },
+      "summary": true
+    },
+    "pw42": {
+      "files": {
+        "en": "assets/fit/pw42-c352496c4f4265fe-en.fit",
+        "es": "assets/fit/pw42-c352496c4f4265fe-es.fit"
+      },
+      "summary": true
+    },
+    "pw43": {
+      "files": {
+        "en": "assets/fit/pw43-bf1b447e79d51f6d-en.fit",
+        "es": "assets/fit/pw43-bf1b447e79d51f6d-es.fit"
+      },
+      "summary": true
+    },
+    "pw44": {
+      "files": {
+        "en": "assets/fit/pw44-87ddaf84b84db291-en.fit",
+        "es": "assets/fit/pw44-87ddaf84b84db291-es.fit"
+      },
+      "summary": true
+    },
+    "pw45": {
+      "files": {
+        "en": "assets/fit/pw45-fe106f5341b3b09b-en.fit",
+        "es": "assets/fit/pw45-fe106f5341b3b09b-es.fit"
+      },
+      "summary": true
+    },
+    "pw46": {
+      "files": {
+        "en": "assets/fit/pw46-483807b23821132a-en.fit",
+        "es": "assets/fit/pw46-483807b23821132a-es.fit"
+      },
+      "summary": true
+    },
+    "pw47": {
+      "files": {
+        "en": "assets/fit/pw47-05068df08f94df71-en.fit",
+        "es": "assets/fit/pw47-05068df08f94df71-es.fit"
+      },
+      "summary": true
+    },
+    "pw48": {
+      "files": {
+        "en": "assets/fit/pw48-541a87d2d4faf38b-en.fit",
+        "es": "assets/fit/pw48-541a87d2d4faf38b-es.fit"
+      },
+      "summary": true
+    },
+    "pw49": {
+      "files": {
+        "en": "assets/fit/pw49-0faa91a7b41436d3-en.fit",
+        "es": "assets/fit/pw49-0faa91a7b41436d3-es.fit"
+      },
+      "summary": true
+    },
+    "pw50": {
+      "files": {
+        "en": "assets/fit/pw50-5a48ec17f5b52ec5-en.fit",
+        "es": "assets/fit/pw50-5a48ec17f5b52ec5-es.fit"
+      },
+      "summary": true
+    },
+    "pw51": {
+      "files": {
+        "en": "assets/fit/pw51-2ceab8f6cb904ddb-en.fit",
+        "es": "assets/fit/pw51-2ceab8f6cb904ddb-es.fit"
+      },
+      "summary": true
+    },
+    "pw52": {
+      "files": {
+        "en": "assets/fit/pw52-cf5abc00fd8f9661-en.fit",
+        "es": "assets/fit/pw52-cf5abc00fd8f9661-es.fit"
+      },
+      "summary": true
+    },
+    "pw53": {
+      "files": {
+        "en": "assets/fit/pw53-b0c74b8625aaa79e-en.fit",
+        "es": "assets/fit/pw53-b0c74b8625aaa79e-es.fit"
+      },
+      "summary": true
+    },
+    "pw54": {
+      "files": {
+        "en": "assets/fit/pw54-5845f51bfb726901-en.fit",
+        "es": "assets/fit/pw54-5845f51bfb726901-es.fit"
+      },
+      "summary": true
+    },
+    "pw55": {
+      "files": {
+        "en": "assets/fit/pw55-5d29706009bb67a4-en.fit",
+        "es": "assets/fit/pw55-5d29706009bb67a4-es.fit"
+      },
+      "summary": true
+    },
+    "pw56": {
+      "files": {
+        "en": "assets/fit/pw56-622b08fd348e21bd-en.fit",
+        "es": "assets/fit/pw56-622b08fd348e21bd-es.fit"
+      },
+      "summary": true
+    },
+    "pw57": {
+      "files": {
+        "en": "assets/fit/pw57-df31494d2e02cef3-en.fit",
+        "es": "assets/fit/pw57-df31494d2e02cef3-es.fit"
+      },
+      "summary": true
+    },
+    "pw58": {
+      "files": {
+        "en": "assets/fit/pw58-9c0125658f2074c1-en.fit",
+        "es": "assets/fit/pw58-9c0125658f2074c1-es.fit"
+      },
+      "summary": true
+    },
+    "pw59": {
+      "files": {
+        "en": "assets/fit/pw59-f2e27fc65f693537-en.fit",
+        "es": "assets/fit/pw59-f2e27fc65f693537-es.fit"
+      },
+      "summary": true
+    },
+    "pw60": {
+      "files": {
+        "en": "assets/fit/pw60-8067aefaccd8b2a4-en.fit",
+        "es": "assets/fit/pw60-8067aefaccd8b2a4-es.fit"
+      },
+      "summary": true
+    },
+    "pw61": {
+      "files": {
+        "en": "assets/fit/pw61-d7004d9864b312ef-en.fit",
+        "es": "assets/fit/pw61-d7004d9864b312ef-es.fit"
+      },
+      "summary": true
+    },
+    "pw62": {
+      "files": {
+        "en": "assets/fit/pw62-466631af67137368-en.fit",
+        "es": "assets/fit/pw62-466631af67137368-es.fit"
+      },
+      "summary": true
+    },
+    "pw63": {
+      "files": {
+        "en": "assets/fit/pw63-8fc9b2d10e197835-en.fit",
+        "es": "assets/fit/pw63-8fc9b2d10e197835-es.fit"
+      },
+      "summary": true
+    },
+    "pw64": {
+      "files": {
+        "en": "assets/fit/pw64-c3736525963c53e2-en.fit",
+        "es": "assets/fit/pw64-c3736525963c53e2-es.fit"
+      },
+      "summary": true
+    },
+    "pw65": {
+      "files": {
+        "en": "assets/fit/pw65-0c233d63883afa8d-en.fit",
+        "es": "assets/fit/pw65-0c233d63883afa8d-es.fit"
+      },
+      "summary": true
+    },
+    "pw66": {
+      "files": {
+        "en": "assets/fit/pw66-f1bff7f39f331f59-en.fit",
+        "es": "assets/fit/pw66-f1bff7f39f331f59-es.fit"
+      },
+      "summary": true
+    },
+    "pw67": {
+      "files": {
+        "en": "assets/fit/pw67-c7b3aca31fdf8bbb-en.fit",
+        "es": "assets/fit/pw67-c7b3aca31fdf8bbb-es.fit"
+      },
+      "summary": true
+    },
+    "pw68": {
+      "files": {
+        "en": "assets/fit/pw68-ff906b6ef2403fc0-en.fit",
+        "es": "assets/fit/pw68-ff906b6ef2403fc0-es.fit"
+      },
+      "summary": true
+    },
+    "pw69": {
+      "files": {
+        "en": "assets/fit/pw69-826e04abebe6e5c4-en.fit",
+        "es": "assets/fit/pw69-826e04abebe6e5c4-es.fit"
+      },
+      "summary": true
+    },
+    "pw70": {
+      "files": {
+        "en": "assets/fit/pw70-bbe4945fc4dfa8c7-en.fit",
+        "es": "assets/fit/pw70-bbe4945fc4dfa8c7-es.fit"
+      },
+      "summary": true
+    },
+    "pw71": {
+      "files": {
+        "en": "assets/fit/pw71-6b30f8a23036afeb-en.fit",
+        "es": "assets/fit/pw71-6b30f8a23036afeb-es.fit"
+      },
+      "summary": true
+    },
+    "pw72": {
+      "files": {
+        "en": "assets/fit/pw72-63942a55ccee9a1e-en.fit",
+        "es": "assets/fit/pw72-63942a55ccee9a1e-es.fit"
+      },
+      "summary": true
+    },
+    "pw73": {
+      "files": {
+        "en": "assets/fit/pw73-8e94a3f5e708dacf-en.fit",
+        "es": "assets/fit/pw73-8e94a3f5e708dacf-es.fit"
+      },
+      "summary": true
+    },
+    "pw74": {
+      "files": {
+        "en": "assets/fit/pw74-a86caaca7717e640-en.fit",
+        "es": "assets/fit/pw74-a86caaca7717e640-es.fit"
+      },
+      "summary": true
+    },
+    "pw75": {
+      "files": {
+        "en": "assets/fit/pw75-502a032524658f8c-en.fit",
+        "es": "assets/fit/pw75-502a032524658f8c-es.fit"
+      },
+      "summary": true
+    },
+    "pw76": {
+      "files": {
+        "en": "assets/fit/pw76-4108a353d483fb69-en.fit",
+        "es": "assets/fit/pw76-4108a353d483fb69-es.fit"
+      },
+      "summary": true
+    },
+    "pw77": {
+      "files": {
+        "en": "assets/fit/pw77-4ecad1183a6d9a1b-en.fit",
+        "es": "assets/fit/pw77-4ecad1183a6d9a1b-es.fit"
+      },
+      "summary": true
+    },
+    "pw78": {
+      "files": {
+        "en": "assets/fit/pw78-59966c4c57a3c439-en.fit",
+        "es": "assets/fit/pw78-59966c4c57a3c439-es.fit"
+      },
+      "summary": true
+    },
+    "pw79": {
+      "files": {
+        "en": "assets/fit/pw79-3f32ab1105c886d5-en.fit",
+        "es": "assets/fit/pw79-3f32ab1105c886d5-es.fit"
+      },
+      "summary": true
+    },
+    "pw80": {
+      "files": {
+        "en": "assets/fit/pw80-05e8171f799ada4e-en.fit",
+        "es": "assets/fit/pw80-05e8171f799ada4e-es.fit"
+      },
+      "summary": true
+    },
+    "pw81": {
+      "files": {
+        "en": "assets/fit/pw81-c4d5c611db1323e8-en.fit",
+        "es": "assets/fit/pw81-c4d5c611db1323e8-es.fit"
+      },
+      "summary": true
+    },
+    "pw82": {
+      "files": {
+        "en": "assets/fit/pw82-97703ab3d7b35a25-en.fit",
+        "es": "assets/fit/pw82-97703ab3d7b35a25-es.fit"
+      },
+      "summary": true
+    },
+    "pw83": {
+      "files": {
+        "en": "assets/fit/pw83-5e6dbe54699b0340-en.fit",
+        "es": "assets/fit/pw83-5e6dbe54699b0340-es.fit"
+      },
+      "summary": true
+    },
+    "pw84": {
+      "files": {
+        "en": "assets/fit/pw84-7548bba089f293ee-en.fit",
+        "es": "assets/fit/pw84-7548bba089f293ee-es.fit"
+      },
+      "summary": true
+    },
+    "pw85": {
+      "files": {
+        "en": "assets/fit/pw85-fe85db307ec0af9a-en.fit",
+        "es": "assets/fit/pw85-fe85db307ec0af9a-es.fit"
+      },
+      "summary": true
+    },
+    "pw86": {
+      "files": {
+        "en": "assets/fit/pw86-6bd03a2f0fe8b42e-en.fit",
+        "es": "assets/fit/pw86-6bd03a2f0fe8b42e-es.fit"
+      },
+      "summary": true
+    },
+    "pw87": {
+      "files": {
+        "en": "assets/fit/pw87-67cfd6859c3da441-en.fit",
+        "es": "assets/fit/pw87-67cfd6859c3da441-es.fit"
+      },
+      "summary": true
+    },
+    "pw88": {
+      "files": {
+        "en": "assets/fit/pw88-f775cc042b228440-en.fit",
+        "es": "assets/fit/pw88-f775cc042b228440-es.fit"
+      },
+      "summary": true
+    },
+    "pw89": {
+      "files": {
+        "en": "assets/fit/pw89-5f203f1d2f8b5331-en.fit",
+        "es": "assets/fit/pw89-5f203f1d2f8b5331-es.fit"
+      },
+      "summary": true
+    },
+    "pw90": {
+      "files": {
+        "en": "assets/fit/pw90-89e9e1b292ff174f-en.fit",
+        "es": "assets/fit/pw90-89e9e1b292ff174f-es.fit"
+      },
+      "summary": true
+    },
+    "pw91": {
+      "files": {
+        "en": "assets/fit/pw91-89af47c96657eb44-en.fit",
+        "es": "assets/fit/pw91-89af47c96657eb44-es.fit"
+      },
+      "summary": true
+    },
+    "pw92": {
+      "files": {
+        "en": "assets/fit/pw92-adcaed0b858ab306-en.fit",
+        "es": "assets/fit/pw92-adcaed0b858ab306-es.fit"
+      },
+      "summary": true
+    },
+    "pw93": {
+      "files": {
+        "en": "assets/fit/pw93-996b2c709b765ff6-en.fit",
+        "es": "assets/fit/pw93-996b2c709b765ff6-es.fit"
+      },
+      "summary": true
+    },
+    "pw94": {
+      "files": {
+        "en": "assets/fit/pw94-1adab9b79344ced1-en.fit",
+        "es": "assets/fit/pw94-1adab9b79344ced1-es.fit"
+      },
+      "summary": true
+    },
+    "pw95": {
+      "files": {
+        "en": "assets/fit/pw95-9d41d1a7139d1698-en.fit",
+        "es": "assets/fit/pw95-9d41d1a7139d1698-es.fit"
+      },
+      "summary": true
+    },
+    "pw96": {
+      "files": {
+        "en": "assets/fit/pw96-e8014292c962956f-en.fit",
+        "es": "assets/fit/pw96-e8014292c962956f-es.fit"
+      },
+      "summary": true
+    },
+    "pw97": {
+      "files": {
+        "en": "assets/fit/pw97-332b318b769e2d38-en.fit",
+        "es": "assets/fit/pw97-332b318b769e2d38-es.fit"
+      },
+      "summary": true
+    },
+    "pw98": {
+      "files": {
+        "en": "assets/fit/pw98-30901fe7e9ae00ea-en.fit",
+        "es": "assets/fit/pw98-30901fe7e9ae00ea-es.fit"
+      },
+      "summary": true
+    },
+    "pw99": {
+      "files": {
+        "en": "assets/fit/pw99-20cfe9eedfdcf942-en.fit",
+        "es": "assets/fit/pw99-20cfe9eedfdcf942-es.fit"
+      },
+      "summary": true
+    },
+    "pw100": {
+      "files": {
+        "en": "assets/fit/pw100-a3b677b2c785892a-en.fit",
+        "es": "assets/fit/pw100-a3b677b2c785892a-es.fit"
+      },
+      "summary": true
+    },
+    "pw101": {
+      "files": {
+        "en": "assets/fit/pw101-961a830a64792662-en.fit",
+        "es": "assets/fit/pw101-961a830a64792662-es.fit"
+      },
+      "summary": true
+    },
+    "pw102": {
+      "files": {
+        "en": "assets/fit/pw102-8191cea45b3ccb17-en.fit",
+        "es": "assets/fit/pw102-8191cea45b3ccb17-es.fit"
+      },
+      "summary": true
+    },
+    "pw103": {
+      "files": {
+        "en": "assets/fit/pw103-45661a0cfc6bbafb-en.fit",
+        "es": "assets/fit/pw103-45661a0cfc6bbafb-es.fit"
+      },
+      "summary": true
+    },
+    "pw104": {
+      "files": {
+        "en": "assets/fit/pw104-a894c61539239e36-en.fit",
+        "es": "assets/fit/pw104-a894c61539239e36-es.fit"
+      },
+      "summary": true
+    },
+    "pw105": {
+      "files": {
+        "en": "assets/fit/pw105-c0e04b197291c506-en.fit",
+        "es": "assets/fit/pw105-c0e04b197291c506-es.fit"
+      },
+      "summary": true
+    },
+    "pw106": {
+      "files": {
+        "en": "assets/fit/pw106-45f675253d774283-en.fit",
+        "es": "assets/fit/pw106-45f675253d774283-es.fit"
+      },
+      "summary": true
+    },
+    "pw107": {
+      "files": {
+        "en": "assets/fit/pw107-9797770502eda594-en.fit",
+        "es": "assets/fit/pw107-9797770502eda594-es.fit"
+      },
+      "summary": true
+    },
+    "pw108": {
+      "files": {
+        "en": "assets/fit/pw108-c384552e3af41f16-en.fit",
+        "es": "assets/fit/pw108-c384552e3af41f16-es.fit"
+      },
+      "summary": true
+    },
+    "pw109": {
+      "files": {
+        "en": "assets/fit/pw109-b34f8ef54a472d41-en.fit",
+        "es": "assets/fit/pw109-b34f8ef54a472d41-es.fit"
+      },
+      "summary": true
+    },
+    "pw110": {
+      "files": {
+        "en": "assets/fit/pw110-1cdb9dda94ae070d-en.fit",
+        "es": "assets/fit/pw110-1cdb9dda94ae070d-es.fit"
+      },
+      "summary": true
+    },
+    "pw111": {
+      "files": {
+        "en": "assets/fit/pw111-3f0374552f25c885-en.fit",
+        "es": "assets/fit/pw111-3f0374552f25c885-es.fit"
+      },
+      "summary": true
+    },
+    "pw112": {
+      "files": {
+        "en": "assets/fit/pw112-3160d526d649a1e5-en.fit",
+        "es": "assets/fit/pw112-3160d526d649a1e5-es.fit"
+      },
+      "summary": true
+    },
+    "pw113": {
+      "files": {
+        "en": "assets/fit/pw113-d3786f2b30c1402f-en.fit",
+        "es": "assets/fit/pw113-d3786f2b30c1402f-es.fit"
+      },
+      "summary": true
+    },
+    "pw114": {
+      "files": {
+        "en": "assets/fit/pw114-f59b934d5d0c7b38-en.fit",
+        "es": "assets/fit/pw114-f59b934d5d0c7b38-es.fit"
+      },
+      "summary": true
+    },
+    "pw115": {
+      "files": {
+        "en": "assets/fit/pw115-0f067531a934aa8e-en.fit",
+        "es": "assets/fit/pw115-0f067531a934aa8e-es.fit"
+      },
+      "summary": true
+    },
+    "pw116": {
+      "files": {
+        "en": "assets/fit/pw116-aeebfefe9d1b1e2f-en.fit",
+        "es": "assets/fit/pw116-aeebfefe9d1b1e2f-es.fit"
+      },
+      "summary": true
+    },
+    "pw117": {
+      "files": {
+        "en": "assets/fit/pw117-33099bd58b546a3c-en.fit",
+        "es": "assets/fit/pw117-33099bd58b546a3c-es.fit"
+      },
+      "summary": true
+    },
+    "pw118": {
+      "files": {
+        "en": "assets/fit/pw118-a4d40053332f854d-en.fit",
+        "es": "assets/fit/pw118-a4d40053332f854d-es.fit"
+      },
+      "summary": true
+    },
+    "pw119": {
+      "files": {
+        "en": "assets/fit/pw119-fa43f94ee5673f47-en.fit",
+        "es": "assets/fit/pw119-fa43f94ee5673f47-es.fit"
+      },
+      "summary": true
+    },
+    "pw120": {
+      "files": {
+        "en": "assets/fit/pw120-651b42616ac0e723-en.fit",
+        "es": "assets/fit/pw120-651b42616ac0e723-es.fit"
+      },
+      "summary": true
+    },
+    "pw121": {
+      "files": {
+        "en": "assets/fit/pw121-61983c3bc79ded49-en.fit",
+        "es": "assets/fit/pw121-61983c3bc79ded49-es.fit"
+      },
+      "summary": true
+    },
+    "pw122": {
+      "files": {
+        "en": "assets/fit/pw122-dedbbd9c79245df4-en.fit",
+        "es": "assets/fit/pw122-dedbbd9c79245df4-es.fit"
+      },
+      "summary": true
+    },
+    "pw123": {
+      "files": {
+        "en": "assets/fit/pw123-23d47445adfb8991-en.fit",
+        "es": "assets/fit/pw123-23d47445adfb8991-es.fit"
+      },
+      "summary": true
+    },
+    "pw124": {
+      "files": {
+        "en": "assets/fit/pw124-76513ec1d694fbf6-en.fit",
+        "es": "assets/fit/pw124-76513ec1d694fbf6-es.fit"
+      },
+      "summary": true
+    },
+    "pw125": {
+      "files": {
+        "en": "assets/fit/pw125-6fea824a86f85bcb-en.fit",
+        "es": "assets/fit/pw125-6fea824a86f85bcb-es.fit"
+      },
+      "summary": true
+    },
+    "pw126": {
+      "files": {
+        "en": "assets/fit/pw126-8967faa017ce81e0-en.fit",
+        "es": "assets/fit/pw126-8967faa017ce81e0-es.fit"
+      },
+      "summary": true
+    },
+    "pw127": {
+      "files": {
+        "en": "assets/fit/pw127-2e5f76366710cf2f-en.fit",
+        "es": "assets/fit/pw127-2e5f76366710cf2f-es.fit"
+      },
+      "summary": true
+    },
+    "pw128": {
+      "files": {
+        "en": "assets/fit/pw128-946b59942670b01b-en.fit",
+        "es": "assets/fit/pw128-946b59942670b01b-es.fit"
+      },
+      "summary": true
+    },
+    "pw129": {
+      "files": {
+        "en": "assets/fit/pw129-c7dd12adc55f978c-en.fit",
+        "es": "assets/fit/pw129-c7dd12adc55f978c-es.fit"
+      },
+      "summary": true
+    },
+    "pw130": {
+      "files": {
+        "en": "assets/fit/pw130-83c02d6482527da2-en.fit",
+        "es": "assets/fit/pw130-83c02d6482527da2-es.fit"
+      },
+      "summary": true
+    },
+    "pw131": {
+      "files": {
+        "en": "assets/fit/pw131-bbf03861926ce823-en.fit",
+        "es": "assets/fit/pw131-bbf03861926ce823-es.fit"
+      },
+      "summary": true
+    },
+    "pw132": {
+      "files": {
+        "en": "assets/fit/pw132-857bb5991165fb7a-en.fit",
+        "es": "assets/fit/pw132-857bb5991165fb7a-es.fit"
+      },
+      "summary": true
+    },
+    "pw133": {
+      "files": {
+        "en": "assets/fit/pw133-d622ac5b5199593c-en.fit",
+        "es": "assets/fit/pw133-d622ac5b5199593c-es.fit"
+      },
+      "summary": true
+    },
+    "pw134": {
+      "files": {
+        "en": "assets/fit/pw134-5c835175938e31f0-en.fit",
+        "es": "assets/fit/pw134-5c835175938e31f0-es.fit"
+      },
+      "summary": true
+    },
+    "pw135": {
+      "files": {
+        "en": "assets/fit/pw135-f0d6a368d496fccf-en.fit",
+        "es": "assets/fit/pw135-f0d6a368d496fccf-es.fit"
+      },
+      "summary": true
+    },
+    "pw136": {
+      "files": {
+        "en": "assets/fit/pw136-4ca14a46e1cca404-en.fit",
+        "es": "assets/fit/pw136-4ca14a46e1cca404-es.fit"
+      },
+      "summary": true
+    },
+    "pw137": {
+      "files": {
+        "en": "assets/fit/pw137-dc1ff41f68d15586-en.fit",
+        "es": "assets/fit/pw137-dc1ff41f68d15586-es.fit"
+      },
+      "summary": true
+    },
+    "pw138": {
+      "files": {
+        "en": "assets/fit/pw138-7405056fc1bcf4e4-en.fit",
+        "es": "assets/fit/pw138-7405056fc1bcf4e4-es.fit"
+      },
+      "summary": true
+    },
+    "pw139": {
+      "files": {
+        "en": "assets/fit/pw139-0c2e048abeceb287-en.fit",
+        "es": "assets/fit/pw139-0c2e048abeceb287-es.fit"
+      },
+      "summary": true
+    },
+    "pw140": {
+      "files": {
+        "en": "assets/fit/pw140-1b1c975e7e98e1cf-en.fit",
+        "es": "assets/fit/pw140-1b1c975e7e98e1cf-es.fit"
+      },
+      "summary": true
+    },
+    "pw141": {
+      "files": {
+        "en": "assets/fit/pw141-cb813a7c426c96b2-en.fit",
+        "es": "assets/fit/pw141-cb813a7c426c96b2-es.fit"
+      },
+      "summary": true
+    },
+    "pw142": {
+      "files": {
+        "en": "assets/fit/pw142-00dba10ee7253edc-en.fit",
+        "es": "assets/fit/pw142-00dba10ee7253edc-es.fit"
+      },
+      "summary": true
+    },
+    "pw143": {
+      "files": {
+        "en": "assets/fit/pw143-63d8ec209fab607a-en.fit",
+        "es": "assets/fit/pw143-63d8ec209fab607a-es.fit"
+      },
+      "summary": true
+    },
+    "pw144": {
+      "files": {
+        "en": "assets/fit/pw144-9adfe87542fb1a6f-en.fit",
+        "es": "assets/fit/pw144-9adfe87542fb1a6f-es.fit"
+      },
+      "summary": true
+    },
+    "pw145": {
+      "files": {
+        "en": "assets/fit/pw145-e3d061851b8e86f9-en.fit",
+        "es": "assets/fit/pw145-e3d061851b8e86f9-es.fit"
+      },
+      "summary": true
+    },
+    "pw146": {
+      "files": {
+        "en": "assets/fit/pw146-53b6c5cf3fa09f72-en.fit",
+        "es": "assets/fit/pw146-53b6c5cf3fa09f72-es.fit"
+      },
+      "summary": true
+    },
+    "pw147": {
+      "files": {
+        "en": "assets/fit/pw147-cf28d106727dccbc-en.fit",
+        "es": "assets/fit/pw147-cf28d106727dccbc-es.fit"
+      },
+      "summary": true
+    },
+    "pw148": {
+      "files": {
+        "en": "assets/fit/pw148-78a56ff2836480b6-en.fit",
+        "es": "assets/fit/pw148-78a56ff2836480b6-es.fit"
+      },
+      "summary": true
+    },
+    "pw149": {
+      "files": {
+        "en": "assets/fit/pw149-401df7fdb22a9d16-en.fit",
+        "es": "assets/fit/pw149-401df7fdb22a9d16-es.fit"
+      },
+      "summary": true
+    },
+    "pw150": {
+      "files": {
+        "en": "assets/fit/pw150-092b686dfba2da32-en.fit",
+        "es": "assets/fit/pw150-092b686dfba2da32-es.fit"
+      },
+      "summary": true
+    },
+    "pw151": {
+      "files": {
+        "en": "assets/fit/pw151-dca154c1273fd07a-en.fit",
+        "es": "assets/fit/pw151-dca154c1273fd07a-es.fit"
+      },
+      "summary": true
+    },
+    "pw152": {
+      "files": {
+        "en": "assets/fit/pw152-21a4cb9297425b74-en.fit",
+        "es": "assets/fit/pw152-21a4cb9297425b74-es.fit"
+      },
+      "summary": true
+    },
+    "pw153": {
+      "files": {
+        "en": "assets/fit/pw153-41ee0b778a619379-en.fit",
+        "es": "assets/fit/pw153-41ee0b778a619379-es.fit"
+      },
+      "summary": true
+    },
+    "pw154": {
+      "files": {
+        "en": "assets/fit/pw154-1500920599789903-en.fit",
+        "es": "assets/fit/pw154-1500920599789903-es.fit"
+      },
+      "summary": true
+    },
+    "pw155": {
+      "files": {
+        "en": "assets/fit/pw155-d0a50043a1e8bd98-en.fit",
+        "es": "assets/fit/pw155-d0a50043a1e8bd98-es.fit"
+      },
+      "summary": true
+    },
+    "pw156": {
+      "files": {
+        "en": "assets/fit/pw156-62419bc0386b438d-en.fit",
+        "es": "assets/fit/pw156-62419bc0386b438d-es.fit"
+      },
+      "summary": true
+    },
+    "pw157": {
+      "files": {
+        "en": "assets/fit/pw157-783e93d7a90d55a7-en.fit",
+        "es": "assets/fit/pw157-783e93d7a90d55a7-es.fit"
+      },
+      "summary": true
+    },
+    "pw158": {
+      "files": {
+        "en": "assets/fit/pw158-03f0bbeeeda18607-en.fit",
+        "es": "assets/fit/pw158-03f0bbeeeda18607-es.fit"
+      },
+      "summary": true
+    },
+    "pw159": {
+      "files": {
+        "en": "assets/fit/pw159-f43f55254debe45e-en.fit",
+        "es": "assets/fit/pw159-f43f55254debe45e-es.fit"
+      },
+      "summary": true
+    },
+    "pw160": {
+      "files": {
+        "en": "assets/fit/pw160-8dac0171a92712bf-en.fit",
+        "es": "assets/fit/pw160-8dac0171a92712bf-es.fit"
+      },
+      "summary": true
+    },
+    "pw161": {
+      "files": {
+        "en": "assets/fit/pw161-9530dc22f9327c30-en.fit",
+        "es": "assets/fit/pw161-9530dc22f9327c30-es.fit"
+      },
+      "summary": true
+    },
+    "pw162": {
+      "files": {
+        "en": "assets/fit/pw162-cdd5dec9b14e84ae-en.fit",
+        "es": "assets/fit/pw162-cdd5dec9b14e84ae-es.fit"
+      },
+      "summary": true
+    },
+    "pw163": {
+      "files": {
+        "en": "assets/fit/pw163-8332027857e46cbf-en.fit",
+        "es": "assets/fit/pw163-8332027857e46cbf-es.fit"
+      },
+      "summary": true
+    },
+    "pw164": {
+      "files": {
+        "en": "assets/fit/pw164-be1bf70bf6809e36-en.fit",
+        "es": "assets/fit/pw164-be1bf70bf6809e36-es.fit"
+      },
+      "summary": true
+    },
+    "pw165": {
+      "files": {
+        "en": "assets/fit/pw165-eeaa7631bd70679a-en.fit",
+        "es": "assets/fit/pw165-eeaa7631bd70679a-es.fit"
+      },
+      "summary": true
+    },
+    "pw166": {
+      "files": {
+        "en": "assets/fit/pw166-f01f195965d3e7e1-en.fit",
+        "es": "assets/fit/pw166-f01f195965d3e7e1-es.fit"
+      },
+      "summary": true
+    },
+    "pw167": {
+      "files": {
+        "en": "assets/fit/pw167-5ad37393bfbf99d2-en.fit",
+        "es": "assets/fit/pw167-5ad37393bfbf99d2-es.fit"
+      },
+      "summary": true
+    },
+    "pw168": {
+      "files": {
+        "en": "assets/fit/pw168-71f420c9c5d32307-en.fit",
+        "es": "assets/fit/pw168-71f420c9c5d32307-es.fit"
+      },
+      "summary": true
+    },
+    "pw169": {
+      "files": {
+        "en": "assets/fit/pw169-405e4e2b470c7bb0-en.fit",
+        "es": "assets/fit/pw169-405e4e2b470c7bb0-es.fit"
+      },
+      "summary": true
+    },
+    "pw170": {
+      "files": {
+        "en": "assets/fit/pw170-59b427fab4a45b8a-en.fit",
+        "es": "assets/fit/pw170-59b427fab4a45b8a-es.fit"
+      },
+      "summary": true
+    },
+    "pw171": {
+      "files": {
+        "en": "assets/fit/pw171-3c19f4b1ccf3504c-en.fit",
+        "es": "assets/fit/pw171-3c19f4b1ccf3504c-es.fit"
+      },
+      "summary": true
+    },
+    "pw172": {
+      "files": {
+        "en": "assets/fit/pw172-88586913a4649935-en.fit",
+        "es": "assets/fit/pw172-88586913a4649935-es.fit"
+      },
+      "summary": true
+    },
+    "pw173": {
+      "files": {
+        "en": "assets/fit/pw173-8e9233909b4383d2-en.fit",
+        "es": "assets/fit/pw173-8e9233909b4383d2-es.fit"
+      },
+      "summary": true
+    },
+    "pw174": {
+      "files": {
+        "en": "assets/fit/pw174-a8ec685c8f217435-en.fit",
+        "es": "assets/fit/pw174-a8ec685c8f217435-es.fit"
+      },
+      "summary": true
+    },
+    "pw175": {
+      "files": {
+        "en": "assets/fit/pw175-851a8fc46446e9b9-en.fit",
+        "es": "assets/fit/pw175-851a8fc46446e9b9-es.fit"
+      },
+      "summary": true
+    },
+    "pw176": {
+      "files": {
+        "en": "assets/fit/pw176-19aae1ba83b46ba9-en.fit",
+        "es": "assets/fit/pw176-19aae1ba83b46ba9-es.fit"
+      },
+      "summary": true
+    },
+    "pw177": {
+      "files": {
+        "en": "assets/fit/pw177-a6fe3b9284df4d83-en.fit",
+        "es": "assets/fit/pw177-a6fe3b9284df4d83-es.fit"
+      },
+      "summary": true
+    },
+    "pw178": {
+      "files": {
+        "en": "assets/fit/pw178-65c1c515db7bc54d-en.fit",
+        "es": "assets/fit/pw178-65c1c515db7bc54d-es.fit"
+      },
+      "summary": true
+    },
+    "pw179": {
+      "files": {
+        "en": "assets/fit/pw179-98578d11b86ad68d-en.fit",
+        "es": "assets/fit/pw179-98578d11b86ad68d-es.fit"
+      },
+      "summary": true
+    },
+    "pw180": {
+      "files": {
+        "en": "assets/fit/pw180-3aff38e93104ac97-en.fit",
+        "es": "assets/fit/pw180-3aff38e93104ac97-es.fit"
+      },
+      "summary": true
+    },
+    "pw181": {
+      "files": {
+        "en": "assets/fit/pw181-ce72ffd11691e5f5-en.fit",
+        "es": "assets/fit/pw181-ce72ffd11691e5f5-es.fit"
+      },
+      "summary": true
+    },
+    "pw182": {
+      "files": {
+        "en": "assets/fit/pw182-576f1875f96e6027-en.fit",
+        "es": "assets/fit/pw182-576f1875f96e6027-es.fit"
+      },
+      "summary": true
+    },
+    "pw183": {
+      "files": {
+        "en": "assets/fit/pw183-8842610d4c1b0a8d-en.fit",
+        "es": "assets/fit/pw183-8842610d4c1b0a8d-es.fit"
+      },
+      "summary": true
+    },
+    "pw184": {
+      "files": {
+        "en": "assets/fit/pw184-be2afbb9a7966e6b-en.fit",
+        "es": "assets/fit/pw184-be2afbb9a7966e6b-es.fit"
+      },
+      "summary": true
+    },
+    "pw185": {
+      "files": {
+        "en": "assets/fit/pw185-3cb7b9981e6280ef-en.fit",
+        "es": "assets/fit/pw185-3cb7b9981e6280ef-es.fit"
+      },
+      "summary": true
+    },
+    "pw186": {
+      "files": {
+        "en": "assets/fit/pw186-d720280774a0e7d3-en.fit",
+        "es": "assets/fit/pw186-d720280774a0e7d3-es.fit"
+      },
+      "summary": true
+    },
+    "pw187": {
+      "files": {
+        "en": "assets/fit/pw187-ed0108e07475ca56-en.fit",
+        "es": "assets/fit/pw187-ed0108e07475ca56-es.fit"
+      },
+      "summary": true
+    },
+    "pw188": {
+      "files": {
+        "en": "assets/fit/pw188-0c182fee624b83fc-en.fit",
+        "es": "assets/fit/pw188-0c182fee624b83fc-es.fit"
+      },
+      "summary": true
+    },
+    "pw189": {
+      "files": {
+        "en": "assets/fit/pw189-a128334ca785de38-en.fit",
+        "es": "assets/fit/pw189-a128334ca785de38-es.fit"
+      },
+      "summary": true
+    },
+    "pw190": {
+      "files": {
+        "en": "assets/fit/pw190-c9537b04f11b85cf-en.fit",
+        "es": "assets/fit/pw190-c9537b04f11b85cf-es.fit"
+      },
+      "summary": true
+    },
+    "pw191": {
+      "files": {
+        "en": "assets/fit/pw191-76b3ecb0151aa8a7-en.fit",
+        "es": "assets/fit/pw191-76b3ecb0151aa8a7-es.fit"
+      },
+      "summary": true
+    },
+    "pw192": {
+      "files": {
+        "en": "assets/fit/pw192-6443cdad2456cb33-en.fit",
+        "es": "assets/fit/pw192-6443cdad2456cb33-es.fit"
+      },
+      "summary": true
+    },
+    "pw193": {
+      "files": {
+        "en": "assets/fit/pw193-76e7a581b1d6612b-en.fit",
+        "es": "assets/fit/pw193-76e7a581b1d6612b-es.fit"
+      },
+      "summary": true
+    },
+    "pw194": {
+      "files": {
+        "en": "assets/fit/pw194-0f132e5a5db332f4-en.fit",
+        "es": "assets/fit/pw194-0f132e5a5db332f4-es.fit"
+      },
+      "summary": true
+    },
+    "pw195": {
+      "files": {
+        "en": "assets/fit/pw195-971b97b4f7225956-en.fit",
+        "es": "assets/fit/pw195-971b97b4f7225956-es.fit"
+      },
+      "summary": true
+    },
+    "pw196": {
+      "files": {
+        "en": "assets/fit/pw196-4c756878ad4681a5-en.fit",
+        "es": "assets/fit/pw196-4c756878ad4681a5-es.fit"
+      },
+      "summary": true
+    },
+    "pw197": {
+      "files": {
+        "en": "assets/fit/pw197-13ae62d67af93d62-en.fit",
+        "es": "assets/fit/pw197-13ae62d67af93d62-es.fit"
+      },
+      "summary": true
+    },
+    "pw198": {
+      "files": {
+        "en": "assets/fit/pw198-f6b3064bbf897d6d-en.fit",
+        "es": "assets/fit/pw198-f6b3064bbf897d6d-es.fit"
+      },
+      "summary": true
+    },
+    "pw199": {
+      "files": {
+        "en": "assets/fit/pw199-3685340559c80f36-en.fit",
+        "es": "assets/fit/pw199-3685340559c80f36-es.fit"
+      },
+      "summary": true
+    },
+    "pw200": {
+      "files": {
+        "en": "assets/fit/pw200-3735fbcf1d1adaaa-en.fit",
+        "es": "assets/fit/pw200-3735fbcf1d1adaaa-es.fit"
+      },
+      "summary": true
+    },
+    "pw201": {
+      "files": {
+        "en": "assets/fit/pw201-38670e34be33f5af-en.fit",
+        "es": "assets/fit/pw201-38670e34be33f5af-es.fit"
+      },
+      "summary": true
+    },
+    "pw202": {
+      "files": {
+        "en": "assets/fit/pw202-76999cc3627caa08-en.fit",
+        "es": "assets/fit/pw202-76999cc3627caa08-es.fit"
+      },
+      "summary": true
+    }
+  },
+  "skipped": [],
+  "warnings": [
+    {
+      "id": "pw1",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw1",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw2",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw2",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw2",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw2",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw3",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw3",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw3",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw3",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw4",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw4",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw4",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw4",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw5",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw5",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw5",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw5",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw6",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw6",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw6",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw6",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw7",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw7",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw8",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw8",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw8",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw8",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw9",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw9",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw9",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw9",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw10",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw10",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw10",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw10",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw11",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw11",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw11",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw11",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw12",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw12",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw13",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw13",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw13",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw13",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw14",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw14",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw14",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw14",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw15",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw15",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw15",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw15",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw16",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw16",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw16",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw16",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw17",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw17",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw17",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw17",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw18",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw18",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw19",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw19",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw19",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw19",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw20",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw20",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw20",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw20",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw21",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw21",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw21",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw21",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw22",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw22",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw22",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw22",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw23",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw23",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw24",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw24",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw24",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw24",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw25",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw25",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw25",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw25",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw26",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw26",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw26",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw26",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw27",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw27",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw27",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw27",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw28",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw28",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw28",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw28",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw29",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw29",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw30",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw30",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw30",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw30",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw31",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw31",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw31",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw31",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw32",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw32",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw32",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw32",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw33",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw33",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw33",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw33",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw34",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw34",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw35",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw35",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw35",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw35",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw36",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw36",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw36",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw36",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw37",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw37",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw37",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw37",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw38",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw38",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw39",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw39",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw39",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw39",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw40",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw40",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw40",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw40",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw41",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw41",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw42",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw42",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw42",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw42",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw43",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw43",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw43",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw43",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw44",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw44",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw44",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw44",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw45",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw45",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw45",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw45",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw46",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw46",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw46",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw46",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw47",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw47",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw48",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw48",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw48",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw48",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw49",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw49",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw49",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw49",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw50",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw50",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw50",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw50",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw51",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw51",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw51",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw51",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw52",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw52",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw53",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw53",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw53",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw53",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw54",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw54",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw54",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw54",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw55",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw55",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw55",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw55",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw56",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw56",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw56",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw56",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw57",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw57",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw57",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw57",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw58",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw58",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw59",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw59",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw59",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw59",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw60",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw60",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw60",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw60",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw61",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw61",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw61",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw61",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw62",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw62",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw62",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw62",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw63",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw63",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw64",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw64",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw64",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw64",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw65",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw65",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw65",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw65",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw66",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw66",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw66",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw66",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw67",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw67",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw67",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw67",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw68",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw68",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw68",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw68",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw69",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw69",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw70",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw70",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw70",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw70",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw71",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw71",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw71",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw71",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw72",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw72",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw72",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw72",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw73",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw73",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw73",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw73",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw74",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw74",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw74",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw74",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw75",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw75",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw76",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw76",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw76",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw76",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw77",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw77",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw77",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw77",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw78",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw78",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw78",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw78",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw79",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw79",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw80",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw80",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw80",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw80",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw81",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw81",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw81",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw81",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw82",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw82",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw83",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw83",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw83",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw83",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw84",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw84",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw84",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw84",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw85",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw85",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw85",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw85",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw86",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw86",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw86",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw86",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw87",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw87",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw87",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw87",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw88",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw88",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw89",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw89",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw89",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw89",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw90",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw90",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw90",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw90",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw91",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw91",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw91",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw91",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw92",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw92",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw92",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw92",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw93",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw93",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw93",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw93",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw94",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw94",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw95",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw95",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw95",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw95",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw96",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw96",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw96",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw96",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw97",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw97",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw97",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw97",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw98",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw98",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw98",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw98",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw99",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw99",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw99",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw99",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw100",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw100",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw101",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw101",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw101",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw101",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw102",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw102",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw102",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw102",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw103",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw103",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw103",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw103",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw104",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw104",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw104",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw104",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw105",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw105",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw105",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw105",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw106",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw106",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw107",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw107",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw107",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw107",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw108",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw108",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw108",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw108",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw109",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw109",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw109",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw109",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw110",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw110",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw110",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw110",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw111",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw111",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw111",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw111",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw112",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw112",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw113",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw113",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw113",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw113",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw114",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw114",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw114",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw114",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw115",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw115",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw115",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw115",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw116",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw116",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw116",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw116",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw117",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw117",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw117",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw117",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw118",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw118",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw119",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw119",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw119",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw119",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw120",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw120",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw120",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw120",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw121",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw121",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw121",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw121",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw122",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw122",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw123",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw123",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw123",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw123",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw124",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw124",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw124",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw124",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw125",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw125",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw126",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw126",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw126",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw126",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw127",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw127",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw127",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw127",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw128",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw128",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw128",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw128",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw129",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw129",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw129",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw129",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw130",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw130",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw130",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw130",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw131",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw131",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw132",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw132",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw132",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw132",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw133",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw133",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw133",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw133",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw134",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw134",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw134",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw134",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw135",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw135",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw135",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw135",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw136",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw136",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw136",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw136",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw137",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw137",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw138",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw138",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw138",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw138",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw139",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw139",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw139",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw139",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw140",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw140",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw140",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw140",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw141",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw141",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw141",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw141",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw142",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw142",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw142",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw142",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw143",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw143",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw144",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw144",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw144",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw144",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw145",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw145",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw145",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw145",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw146",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw146",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw146",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw146",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw147",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw147",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw147",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw147",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw148",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw148",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw148",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw148",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw149",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw149",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw150",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw150",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw150",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw150",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw151",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw151",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw151",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw151",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw152",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw152",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw152",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw152",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw153",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw153",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw153",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw153",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw154",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw154",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw154",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw154",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw155",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw155",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw156",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw156",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw156",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw156",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw157",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw157",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw157",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw157",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw158",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw158",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw158",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw158",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw159",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw159",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw159",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw159",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw160",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw160",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw160",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw160",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw161",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw161",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw162",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw162",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw162",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw162",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw163",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw163",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw163",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw163",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw163",
+      "locale": "es",
+      "field": "title",
+      "message": "truncated to 32 UTF-8 bytes for FIT/device compatibility; full text remains on site"
+    },
+    {
+      "id": "pw164",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw164",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw164",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw164",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw165",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw165",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw165",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw165",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw166",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw166",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw166",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw166",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw167",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw167",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw168",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw168",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw168",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw168",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw169",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw169",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw169",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw169",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw170",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw170",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw170",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw170",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw171",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw171",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw171",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw171",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw172",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw172",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw172",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw172",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw173",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw173",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw174",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw174",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw174",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw174",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw175",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw175",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw175",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw175",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw176",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw176",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw176",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw176",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw177",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw177",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw177",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw177",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw178",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw178",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw178",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw178",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw179",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw179",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw180",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw180",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw180",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw180",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw181",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw181",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw181",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw181",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw182",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw182",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw182",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw182",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw183",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw183",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw183",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw183",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw184",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw184",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw185",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw185",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw185",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw185",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw186",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw186",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw186",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw186",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw186",
+      "locale": "es",
+      "field": "title",
+      "message": "truncated to 32 UTF-8 bytes for FIT/device compatibility; full text remains on site"
+    },
+    {
+      "id": "pw187",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw187",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw187",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw187",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw188",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw188",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw188",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw188",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw189",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw189",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw189",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw189",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw190",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw190",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw191",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw191",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw191",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw191",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw192",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw192",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw192",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw192",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw193",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw193",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw193",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw193",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw194",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw194",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw194",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw194",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw195",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw195",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw195",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw195",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw196",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw196",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw196",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw196",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw197",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw197",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw197",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw197",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw198",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw198",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw199",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw199",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw199",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw199",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw200",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw200",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw200",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw200",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw201",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw201",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw202",
+      "locale": "en",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw202",
+      "locale": "en",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    },
+    {
+      "id": "pw202",
+      "locale": "es",
+      "field": "workout_steps",
+      "message": "Summary only: one total-duration/distance step; prose intervals are not timed prompts"
+    },
+    {
+      "id": "pw202",
+      "locale": "es",
+      "field": "targets",
+      "message": "FIT uses one primary target; all session target ranges are retained in workout description"
+    }
+  ]
+}

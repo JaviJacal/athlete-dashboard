@@ -6,7 +6,21 @@ Related: [AGENTS.md](../AGENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) ·
 Last updated: 2026-12-30 (per-session execution migration + EN/ES desktop/mobile verification). Basis:
 git history on `main`, current files.
 
-## Latest change: per-session execution instructions
+## Latest change: Garmin FIT export
+
+- `npm run export:fit` writes 404 files (202 sessions × EN/ES), `manifest.json` and
+  `manifest.js` to `assets/fit/`; 0 skipped. All are single summary steps (no session defines
+  `workout_steps` yet). Sessions with several targets keep one primary target; 2 titles are
+  truncated. All sessions gained an explicit `id`.
+- Localized download action on Today/weekly cards and workout help, plus USB help;
+  17 `garmin.*` keys per locale. Pages workflow exports and tests before publishing.
+- Validation: 35 regression checks and 10 FIT tests; EN/ES, 1280/390 px, all eight sports;
+  download failure states; real Chrome downloads over HTTP and `file://`; no app console
+  errors (a missing file still logs the browser's own 404) or horizontal overflow.
+- **Next step:** load a file on a physical Garmin watch (not yet done); then add
+  `workout_steps` to interval sessions. The updated Pages workflow has not run yet.
+
+## Previous change: per-session execution instructions
 
 - Moved execution instructions out of both reference datasets into per-session
   `how_to_execute` English step arrays. Spanish exact-step translations are in

@@ -24,10 +24,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up export tooling
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Validate and export Garmin workouts
+        run: |
+          npm ci --ignore-scripts
+          npm run export:fit
+          npm test
+
       - name: Prepare static site
         run: |
           mkdir -p _site
           cp index.html styles.css script.js locales.js metrics_reference.js metrics_reference_es.js plan_i18n_es.js training_plan.json favicon.svg _site/
+          cp -R assets _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -7,8 +7,8 @@ Read it before changing code or documentation.
 
 **Athlete Performance Analyzer** is a 100% client-side browser dashboard that compares a
 Garmin Connect Activities CSV against an optional training-plan JSON. There is no backend,
-build step, package manager or test framework. Everything (parsing, metrics, charts, help
-content, training-plan view) lives in static files. See [README.md](README.md) for the user
+framework or bundler. Everything (parsing, metrics, charts, help content, training-plan view)
+lives in static files; npm is used only for the build-time Garmin FIT export and its tests. See [README.md](README.md) for the user
 guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for structure,
 [docs/DEVELOPMENT_STATE.md](docs/DEVELOPMENT_STATE.md) for status, and
 [docs/AI_HANDOVER.md](docs/AI_HANDOVER.md) for session context.
@@ -28,15 +28,23 @@ guide and metric formulas, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for stru
 | `favicon.svg` | Static site icon |
 | `.github/workflows/pages.yml` | GitHub Pages static deployment workflow |
 | `tests/regression.js` | Zero-dependency headless regression checks (Node built-ins only) |
+| `tools/export-fit.mjs` | Build-time Garmin FIT exporter (`@garmin/fitsdk`) |
+| `assets/fit/` | Generated FIT files and manifests; committed, never hand-edited |
+| `tests/fit-export.mjs` | FIT export/download tests (`node:test`) |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format CSV fixture |
 | `README.md` | User/format/metric documentation (authoritative for formulas and schema) |
 | `docs/` | AI continuity documentation (architecture, state, handover) |
 
 ## Required commands
 
-There is no `package.json`, no npm scripts, no build tool. Node.js (if available) is used
-only for syntax/smoke checks. Do not introduce a bundler or dependency system unless the
-task explicitly requires it.
+The site has no bundler or runtime dependencies. `package.json` exists only for the FIT
+export (Node 22+). Do not add other dependencies unless the task explicitly requires it.
+
+```powershell
+npm ci
+npm run export:fit   # required after editing training_plan.json, plan_i18n_es.js or locales.js
+npm test             # regression suite + FIT tests
+```
 
 ```powershell
 # Syntax checks (run after editing JS)
@@ -132,7 +140,7 @@ be uploaded manually. `?view=plan` opens the plan-only interface.
 - `.git/` internals — never edit or delete git metadata.
 - Do not commit user-uploaded Garmin CSVs, real training plans, screenshots with personal
   data, or generated build artifacts.
-- Do not add `node_modules/`, lockfiles or a bundler config without an explicit requirement.
+- Do not commit `node_modules/` or add a bundler config. Keep `package-lock.json` in sync.
 - Avoid editing `metrics_reference.js` by hand for logic changes — it is data only; code
   belongs in `script.js`.
 - Avoid rewriting `README.md` formula/schema sections without verifying against `script.js`.

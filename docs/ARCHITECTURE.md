@@ -6,8 +6,8 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 
 ## 1. System overview
 
-- **Type:** static, single-page, 100% client-side web application. No backend, no build
-  step, no package manager, no runtime data storage.
+- **Type:** static, single-page, 100% client-side web application. No backend, bundler or
+  runtime data storage. npm is used only for the build-time FIT export.
 - **Inputs:** Garmin Connect *Activities* CSV export + optional training-plan JSON.
 - **Outputs:** interactive dashboard (11 tabs incl. Athlete Guide and Training Plan) and
   print/PDF layout.
@@ -27,6 +27,9 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `plan_i18n_es.js` | Data-only Spanish display overlay (`window.PLAN_I18N_ES`) mapping exact English plan content strings/keys to Spanish. |
 | `training_plan.json` | Fictional demo IRONMAN 70.3 plan ("Demo Athlete") demonstrating the optional plan schema; also auto-loaded over HTTP. |
 | `favicon.svg` | Static site icon referenced with a relative path. |
+| `tools/export-fit.mjs` | Build-time exporter: plan + translations → validated FIT files and manifests in `assets/fit/`. |
+| `assets/fit/` | Generated, committed output. `manifest.js` is the classic-script copy of `manifest.json` (loaded before `script.js`, works over `file://`). |
+| `tests/fit-export.mjs` | `node:test` FIT mapping, lookup and stale-output tests. |
 | `tests/regression.js` | Zero-dependency Node regression script (`assert`) exercising `Engine.analyze` headlessly. |
 | `tests/fixtures/sample_activities.csv` | Synthetic, non-sensitive Garmin-format fixture (English headers, mixed sports, edge cases). |
 | `README.md` | Authoritative user/format/metric documentation. |
@@ -53,6 +56,7 @@ Related docs: [README.md](../README.md) (formats & formulas), [AGENTS.md](../AGE
 | `Charts` | Chart.js wrapper with registry/destroy, gauges, localized empty states, resize. |
 | `Help` | Athlete Knowledge Center UI: tooltips, modals, smart term links, guide views; merges English `METRICS_REFERENCE` with `METRICS_REFERENCE_ES` when Spanish is active. |
 | `PlanView` | "Training Plan" virtual coach view plus the independent Today card below the page header (visible across tabs); shares full workout-card rendering and uses the existing reference/plan display overlays. |
+| `GarminDownloads` | Validates manifest paths and that the manifest hash matches the loaded plan/translations (Web Crypto), renders per-session download actions and handles failures. |
 | `UI` | App state, locale init/switch/persistence, static DOM translation, file upload/drop handling, event wiring, tab switching, rendering, plan-only mode, bootstrap. |
 
 ## 3. Boundaries
@@ -131,7 +135,7 @@ activity, use `now`; otherwise use the end of the last activity day.
 Over `file://`, `fetch` of the local plan is blocked by browsers, so the plan must be uploaded.
 Over `http(s)`, the root URL opens the plan-only Training Plan view; `?view=analysis` exposes
 the upload/analysis interface. The root contains `index.html` and uses relative paths for all
-local assets, so it can be hosted at a domain root or subpath without a build step.
+local assets, so it can be hosted at a domain root or subpath; FIT files are pre-generated.
 
 ## 5. Key dependencies
 
@@ -140,7 +144,8 @@ local assets, so it can be hosted at a domain root or subpath without a build st
 | Chart.js 4.4.1 | CDN in `index.html` | Only external runtime resource; missing CDN shows an error and charts are unavailable. |
 | Browser APIs | `script.js` | File API/drag-drop, `fetch` (http only), `URLSearchParams`, `print()`, DOM, `requestAnimationFrame`. |
 | Node.js (dev only) | `AGENTS.md` checks, `tests/regression.js` | Optional; used for `node --check`, headless `require('./script.js')` and the regression suite (built-in `assert`/`fs`/`path` only). |
-| Plain JS/JSON data files | repo | No bundler, transpiler, framework or npm dependency. |
+| `@garmin/fitsdk` 21.225.0 (dev only) | `tools/export-fit.mjs` | Official FIT encoder/decoder; never shipped to the browser. |
+| Plain JS/JSON data files | repo | No bundler, transpiler, framework or runtime npm dependency. |
 
 ## 6. Architectural decisions
 
@@ -177,7 +182,14 @@ local assets, so it can be hosted at a domain root or subpath without a build st
     See [README §9](../README.md#9-sport-aware-views) for selection/persistence precedence
     and the supported-sport table.
 
+12. **Build-time FIT export** — the official SDK runs in Node, not the browser. No intervals
+    are inferred from prose; only explicit `workout_steps` create multiple steps. See
+    [README §10](../README.md#10-garmin-fit-workout-export).
+
 ## 7. Invariants
+
+- `assets/fit/` matches a fresh export of the shipped plan and translations; downloads are
+  offered only when the loaded plan matches the manifest hash.
 
 - Analysis core has no DOM dependency and remains exported via `window.AthleteAnalyzer` /
   `module.exports`.
